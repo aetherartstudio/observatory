@@ -42,7 +42,8 @@ const WaveSystem = (function() {
   let state = {
     uvLampFound: false,   // discovered the hidden clickable
     uvLampUsed: false,    // actually toggled UV on pinboard
-    safeOpened: false,    // entered 3-17-58
+    safeOpened: false,    // entered the right combination
+    safeKey: null,        // key derived from that combination — decrypts the dossier
     liveEntryShown: false, // the one-time "live typing" terminal moment
     debugOverride: null
   };
@@ -57,8 +58,9 @@ const WaveSystem = (function() {
     cassette:      1,
     uvLampObject:  3, // the hidden lamp appears in the clutter from W3, with the first UV writing
     uv:            1, // UV toggle appears after uvLampFound, not wave-gated
-    safe:          1, // safe visible (locked) from launch — it is in the desk art
-    safeDial:      4, // dial becomes interactive at W4 (anomalies carry the code)
+    safe:          1, // safe is in the desk art from launch
+    safeDial:      1, // dial turns from launch; code hints arrive W3 (hard) → W5 (easy)
+    safeDossier:   3, // opened earlier, the safe holds only a teaser
     sourceMonitor: 5
   };
 
@@ -98,7 +100,8 @@ const WaveSystem = (function() {
       }
       state.uvLampFound = !!saved.uvLampFound;
       state.uvLampUsed = !!saved.uvLampUsed;
-      state.safeOpened = !!saved.safeOpened;
+      state.safeKey = (typeof saved.safeKey === 'string') ? saved.safeKey : null;
+      state.safeOpened = !!saved.safeOpened && !!state.safeKey;
       state.liveEntryShown = !!saved.liveEntryShown;
       state.debugOverride = (typeof saved.debugOverride === 'number') ? saved.debugOverride : null;
     } catch (err) {
@@ -113,6 +116,7 @@ const WaveSystem = (function() {
         uvLampFound: state.uvLampFound,
         uvLampUsed: state.uvLampUsed,
         safeOpened: state.safeOpened,
+        safeKey: state.safeKey,
         liveEntryShown: state.liveEntryShown,
         debugOverride: state.debugOverride
       }));
@@ -124,6 +128,7 @@ const WaveSystem = (function() {
     state.uvLampFound = false;
     state.uvLampUsed = false;
     state.safeOpened = false;
+    state.safeKey = null;
     state.liveEntryShown = false;
     state.debugOverride = null;
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
@@ -136,17 +141,21 @@ const WaveSystem = (function() {
   }
 
   // Debug override — preview any wave. The safe keeps its state (use the
-  // panel's SAFE button), except that it cannot be open before the dial exists.
+  // panel's SAFE button).
   function setWaveDebug(n) {
     state.debugOverride = Math.max(1, Math.min(MAX_WAVE, n));
-    if (state.debugOverride < featureWaves.safeDial) state.safeOpened = false;
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
     updateDebugPanel();
   }
 
+  // Debug safe toggle. Opening needs the real combination (the dossier is
+  // encrypted with it): app.js asks for it once, then the key is remembered.
   function toggleSafeDebug() {
-    if (!isSafeDialAvailable()) return;
+    if (!state.safeOpened && !state.safeKey) {
+      document.dispatchEvent(new CustomEvent('debugsafeunlock'));
+      return;
+    }
     state.safeOpened = !state.safeOpened;
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
@@ -217,7 +226,7 @@ const WaveSystem = (function() {
     switch (type) {
       case 'uvLampFind': state.uvLampFound = true; break;
       case 'uvLamp':     state.uvLampUsed = true; break;
-      case 'safe':       state.safeOpened = true; break;
+      case 'safe':       if (!id) return; state.safeOpened = true; state.safeKey = id; break;
       case 'liveEntry':  state.liveEntryShown = true; break;
       default: return; // journal/tape/mapDot/… — accepted, no longer stored
     }
@@ -228,6 +237,7 @@ const WaveSystem = (function() {
   // ===== GATE QUERIES =====
   function isSafeDialAvailable() { return getWave() >= featureWaves.safeDial; }
   function isSafeOpened() { return state.safeOpened; }
+  function getSafeKey() { return state.safeKey; }
   function isUVLampFound() { return state.uvLampFound; }
   function isLiveEntryShown() { return state.liveEntryShown; }
   function hasTapePlayed() { return true; } // no per-tape history in v12
@@ -295,7 +305,6 @@ const WaveSystem = (function() {
     set('debug-safe-open', state.safeOpened ? 'YES' : 'NO');
     const safeBtn = document.getElementById('debug-safe-toggle');
     if (safeBtn) {
-      safeBtn.style.display = isSafeDialAvailable() ? '' : 'none';
       safeBtn.textContent = state.safeOpened ? 'CLOSE SAFE' : 'OPEN SAFE';
     }
 
@@ -348,6 +357,7 @@ const WaveSystem = (function() {
     isFeatureAvailable,
     isSafeDialAvailable,
     isSafeOpened,
+    getSafeKey,
     isUVLampFound,
     isLiveEntryShown,
     isGalleryLive,

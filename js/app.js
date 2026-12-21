@@ -110,9 +110,12 @@
   function updateRoomBackground() {
     const bg = document.querySelector('.room-bg');
     if (!bg) return;
+    // The opened-safe render has the torch on the desk, so before the lamp's
+    // wave the room keeps the no-lamp picture even if the safe has been opened.
     let src = 'assets/room-bg_no-lamp.jpg';
-    if (WaveSystem.isSafeOpened()) src = 'assets/Room-bg_opened safe.jpg';
-    else if (WaveSystem.isFeatureAvailable('uvLampObject')) src = 'assets/room-bg.jpg';
+    if (WaveSystem.isFeatureAvailable('uvLampObject')) {
+      src = WaveSystem.isSafeOpened() ? 'assets/Room-bg_opened safe.jpg' : 'assets/room-bg.jpg';
+    }
     src += '?v=2';
     if (bg.getAttribute('src') !== src) bg.src = src;
   }
@@ -132,7 +135,7 @@
   function updateZoneVisibility() {
     const wave = WaveSystem.getWave();
 
-    // Safe: visible (locked) from launch — it is part of the desk. Dial activates at W4.
+    // Safe: part of the desk from launch, dial usable from the start.
     const safezone = document.getElementById('zone-safe');
     if (safezone) safezone.style.display = '';
 
@@ -985,8 +988,59 @@
   }
 
   // ===== SAFE + DOSSIER =====
-  const CORRECT_CODE = [3, 17, 58];
-  let safeDialValue = 0;       // current number the dial points to (0-99)
+  // The combination is not stored anywhere in the site. The dossier is
+  // encrypted with a key derived from it (slow PBKDF2, so trying all 10^6
+  // combinations offline is expensive); a successful decrypt IS the check.
+  let safeDossierData = null;  // decrypted dossier, memory only
+  const b64ToBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const bytesToB64 = u8 => btoa(String.fromCharCode(...u8));
+
+  async function decryptDossierWith(rawKey) {
+    const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(SAFE_DOSSIER_ENC.iv) }, key, b64ToBytes(SAFE_DOSSIER_ENC.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  // Resolves to the derived key (base64) if the numbers open the safe, else null.
+  async function tryUnlockSafe(numbers) {
+    try {
+      const base = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(numbers.join('-')), 'PBKDF2', false, ['deriveBits']);
+      const rawKey = new Uint8Array(await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: b64ToBytes(SAFE_DOSSIER_ENC.salt), iterations: SAFE_DOSSIER_ENC.iterations, hash: 'SHA-256' },
+        base, 256));
+      safeDossierData = await decryptDossierWith(rawKey);
+      return bytesToB64(rawKey);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function loadDossier() {
+    if (safeDossierData) return safeDossierData;
+    const stored = WaveSystem.getSafeKey();
+    if (!stored) return null;
+    try {
+      safeDossierData = await decryptDossierWith(b64ToBytes(stored));
+    } catch (e) {
+      return null;
+    }
+    return safeDossierData;
+  }
+
+  // Debug panel "OPEN SAFE": there is no bypass — it needs the combination too.
+  document.addEventListener('debugsafeunlock', async () => {
+    const input = window.prompt('Safe combination (three numbers):');
+    if (!input) return;
+    const nums = input.split(/[^0-9]+/).filter(Boolean).map(Number);
+    const key = nums.length === 3 ? await tryUnlockSafe(nums) : null;
+    if (!key) { window.alert('Wrong combination.'); return; }
+    WaveSystem.trackEngagement('safe', key);
+    if (isDetailOpen) pendingRepopulate = true; else populateAll();
+  });
+
+  let safeDialValue = 0;      // current number the dial points to (0-99)
   let safeCodeEntries = [];    // numbers confirmed so far
   let safeDialRotation = 0;    // visual rotation in degrees
   let safeDoorClickable = false; // flag: door click opens dossier
@@ -1043,15 +1097,9 @@
       return;
     }
 
-    if (WaveSystem.isSafeDialAvailable()) {
-      display.textContent = 'PULL HANDLE TO CONFIRM';
-      container.classList.add('safe-dial-active');
-      setupSafeDial();
-    } else {
-      // Visible from launch, locked until Wave 4
-      display.textContent = 'LOCKED';
-      container.classList.remove('safe-dial-active');
-    }
+    display.textContent = 'PULL HANDLE TO CONFIRM';
+    container.classList.add('safe-dial-active');
+    setupSafeDial();
   }
 
   function setupSafeDial() {
@@ -1183,15 +1231,16 @@
       return;
     }
 
-    // All 3 entered — check code
-    const correct = safeCodeEntries[0] === CORRECT_CODE[0] &&
-                    safeCodeEntries[1] === CORRECT_CODE[1] &&
-                    safeCodeEntries[2] === CORRECT_CODE[2];
+    // All 3 entered — check code (takes a moment: the key derivation is slow on purpose)
+    display.textContent = 'CHECKING…';
+    tryUnlockSafe(safeCodeEntries.slice()).then(key => finishSafeAttempt(key, display));
+  }
 
-    if (correct) {
+  function finishSafeAttempt(key, display) {
+    if (key) {
       display.textContent = 'ACCESS GRANTED';
       display.classList.add('granted');
-      WaveSystem.trackEngagement('safe');
+      WaveSystem.trackEngagement('safe', key);
 
       setTimeout(() => {
         const door = document.getElementById('safe-door');
@@ -1231,13 +1280,22 @@
     }
   }
 
-  function renderDossier() {
+  async function renderDossier() {
     const dossier = document.getElementById('safe-dossier');
     if (!dossier) return;
     dossier.classList.remove('hidden');
 
+    // Before the dossier's wave, an opened safe holds only the teaser
+    const data = WaveSystem.isFeatureAvailable('safeDossier') ? await loadDossier() : null;
+    if (!data) {
+      dossier.innerHTML = `<div class="dossier-content"><div class="dossier-section">
+        <div class="dossier-section-title">${SAFE_TEASER.title}</div>
+        <div class="dossier-text">${SAFE_TEASER.text}</div></div></div>`;
+      return;
+    }
+
     let html = '<div class="dossier-content">';
-    SAFE_DOSSIER.sections.forEach(section => {
+    data.sections.forEach(section => {
       html += `<div class="dossier-section">`;
       html += `<div class="dossier-section-title">${section.title}</div>`;
       if (Array.isArray(section.content)) {
@@ -1254,7 +1312,7 @@
       }
       html += `</div>`;
     });
-    html += `<div class="dossier-final">${SAFE_DOSSIER.finalPage}</div>`;
+    html += `<div class="dossier-final">${data.finalPage}</div>`;
     html += '</div>';
     dossier.innerHTML = html;
   }

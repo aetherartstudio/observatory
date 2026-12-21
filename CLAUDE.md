@@ -33,13 +33,18 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - `GALLERY_DATE` (LAUNCH_DATE + 44d default) flips the Source Monitor from
   installation footage to the live feed — set to the real gallery opening date
 - localStorage (`kanaputz_observatory_state`) keeps ONLY cosmetic flags:
-  uvLampFound / uvLampUsed / safeOpened / liveEntryShown. Safe to lose (in-app browsers wipe it)
-- Feature waves: safe visible (locked) from W1, safeDial W4, sourceMonitor W5,
-  Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
+  uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown. Safe to lose (in-app browsers wipe it)
+- Feature waves: safe + working dial from W1, real dossier from W3 (`safeDossier`;
+  opened earlier the safe holds `SAFE_TEASER`), sourceMonitor W5, Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
   without the torch (`room-bg_no-lamp.jpg`), W3+ `room-bg.jpg`; bump the `?v=` in
   `updateRoomBackground()` and index.html when replacing either
-- Only T-06 and the dossier are behind the safe (code 3-17-58); the safe gates
-  content, never wave progression
+- Only T-06 and the dossier are behind the safe; the safe gates content, never
+  wave progression. THE COMBINATION IS DELIBERATELY NOT WRITTEN IN THIS REPO
+  (it is public) — ask the user; never add it to code, comments or docs here
+- Safe-code hint ladder (the only places the code appears, in data.js): W3 terminal
+  anomaly whose timestamp is the code (hard) → W4 two anomalies with the code as
+  location + UV "check the terminal feed" (medium) → W5 UV note on the
+  "Three numbers" post-it giving it outright (easy)
 - `WaveSystem.getVisibleContent(array)` filters by wave + releaseDay
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
@@ -63,11 +68,18 @@ All zones are positioned as percentage-based overlays on the room background ima
 | `.uv-lamp-hidden` | Hidden UV lamp (discovery) | left:71%, top:79% |
 
 ### Safe Mechanics (app.js)
-- Combination: **[3, 17, 58]** — 100 ticks (0–99), 3.6° per tick
-- Flow: rotate dial → pull handle to confirm each digit → 3 correct → video animation → click to view dossier
+- Dial: 100 ticks (0–99), 3.6° per tick, usable from Wave 1
+- No combination in the code: the dossier ships encrypted (`SAFE_DOSSIER_ENC` in data.js,
+  AES-GCM, key = PBKDF2-SHA256 of "N-N-N", 2,000,000 iterations). A successful decrypt
+  is the check; the derived key is kept in localStorage so return visits can re-read it
+- Editing the dossier: edit `safe-dossier.json` in "text assets for observatory" (outside
+  the repo), then `node tools/encrypt-dossier.mjs <that file> <code>` rewrites the block
+- Flow: rotate dial → pull handle to confirm each digit → after the 3rd, "CHECKING…" →
+  video animation → click to view dossier (teaser before Wave 3)
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets
 - `WaveSystem.isSafeOpened()` persists in localStorage; return visits show static opened-safe image
-- Room background swaps to `Room-bg_opened safe.jpg` when safe is opened
+- Room background swaps to `Room-bg_opened safe.jpg` when safe is opened — only from W3,
+  because that render has the torch on the desk (W1–2 keep the no-lamp picture)
 
 ### Cassette Player
 - 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Naming Them (W1+3d),
@@ -105,7 +117,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Adds `.debug` class** to `#room` and `#detail-overlay`
 - **Shows:** Red dashed outlines on all zones, purple outline on UV lamp, wave control panel
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
-- **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button appears from wave 4 (the safe is force-closed below wave 4)
+- **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button toggles the safe (first open asks for the combination — there is no bypass)
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions
