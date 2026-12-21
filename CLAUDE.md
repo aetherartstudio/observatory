@@ -36,7 +36,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
   uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown. Safe to lose (in-app browsers wipe it)
 - Feature waves: safe + working dial from W1, real dossier from W3 (`safeDossier`;
   opened earlier the safe holds `SAFE_TEASER`), sourceMonitor W5, Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
-  without the torch (`room-bg_no-lamp.jpg`), W3+ `room-bg.jpg`; bump the `?v=` in
+  without the torch (`room-bg_no-lamp.jpg`), W3+ `room-bg-lamp.jpg`; bump the `?v=` in
   `updateRoomBackground()` and index.html when replacing either
 - Only T-06 and the dossier are behind the safe; the safe gates content, never
   wave progression. THE COMBINATION IS DELIBERATELY NOT WRITTEN IN THIS REPO
@@ -55,7 +55,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
   lists what changed from the previous version
 
 ### Interactive Elements (Clickable Zones)
-All zones are positioned as percentage-based overlays on the room background image (`room-bg.jpg`, 3840×2160).
+All zones are positioned as percentage-based overlays on the room background image (`room-bg-lamp.jpg`, 3840×2160).
 
 | Zone ID | Element | Approx Position |
 |---------|---------|-----------------|
@@ -80,9 +80,9 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets
 - `WaveSystem.isSafeOpened()` persists in localStorage; return visits show static opened-safe image
 - Room background (`updateRoomBackground()`): W1–2 always `room-bg_no-lamp.jpg` (even with the safe
-  opened); from W3 one of four torch renders — safe closed: `room-bg.jpg` / `room-bg_monitor.jpg`
+  opened); from W3 one of four torch renders — safe closed: `room-bg-lamp.jpg` / `room-bg_safe closed_monitor.jpg`
   (W5, Source monitor on the desk); safe opened: `Room-bg_opened safe_no-monitor.jpg` (W3–4) /
-  `Room-bg_opened safe.jpg` (W5)
+  `Room-bg_opened safe-monitor.jpg` (W5)
 
 ### Cassette Player
 - 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Naming Them (W1+3d),
@@ -141,7 +141,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 
 ### Updating room background
 1. Place new TIF/PNG in `assets/`
-2. Convert: `python -c "from PIL import Image; img = Image.open('assets/NewFile.tif').convert('RGB'); img.save('assets/room-bg.jpg', 'JPEG', quality=90)"`
+2. Convert: `python -c "from PIL import Image; img = Image.open('assets/NewFile.tif').convert('RGB'); img.save('assets/room-bg-lamp.jpg', 'JPEG', quality=90)"`
 3. Use debug mode cursor overlay to get new zone coordinates
 4. Update zone positions in `css/style.css` (search for `#zone-`)
 

@@ -117,12 +117,12 @@
     if (WaveSystem.isFeatureAvailable('uvLampObject')) {
       const monitor = WaveSystem.isFeatureAvailable('sourceMonitor');
       if (WaveSystem.isSafeOpened()) {
-        src = monitor ? 'assets/Room-bg_opened safe.jpg' : 'assets/Room-bg_opened safe_no-monitor.jpg';
+        src = monitor ? 'assets/Room-bg_opened safe-monitor.jpg' : 'assets/Room-bg_opened safe_no-monitor.jpg';
       } else {
-        src = monitor ? 'assets/room-bg_monitor.jpg' : 'assets/room-bg.jpg';
+        src = monitor ? 'assets/room-bg_safe closed_monitor.jpg' : 'assets/room-bg-lamp.jpg';
       }
     }
-    src += '?v=3';
+    src += '?v=4';
     if (bg.getAttribute('src') !== src) bg.src = src;
   }
 
