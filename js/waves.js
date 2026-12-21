@@ -230,6 +230,11 @@ const WaveSystem = (function() {
   function itemVisible(item, wave) {
     if (item.wave > wave) return false;
     if (item.replacedByWave && wave >= item.replacedByWave) return false;
+    // replacedByDay: swapped for a newer version N days into its own wave
+    if (item.replacedByDay != null) {
+      if (wave > item.wave || debugShowsWholeWave()) return false;
+      if (contentDays() - (TIME_GATES[item.wave] || 0) >= item.replacedByDay) return false;
+    }
     if (debugShowsWholeWave()) return true;
     const rd = item.releaseDay || 0;
     return contentDays() - (TIME_GATES[item.wave] || 0) >= rd;
