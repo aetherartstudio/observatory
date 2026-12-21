@@ -49,9 +49,10 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v13.docx` (observatory design folder) —
-  Section 5 (surface role doctrine) and Section 6 (Wave Playbook, MUST/MUST NOT per
-  surface per wave) govern all content writing; Appendix B has the consistency rules
+- DESIGN GUIDELINE: `observatory_design_brief_v21.docx` (observatory design folder; use
+  the highest version there) — Section 6 (the role of each object) and Section 7 (wave
+  by wave, incl. "what must not appear yet") govern all content writing; the appendix
+  lists what changed from the previous version
 
 ### Interactive Elements (Clickable Zones)
 All zones are positioned as percentage-based overlays on the room background image (`room-bg.jpg`, 3840×2160).
