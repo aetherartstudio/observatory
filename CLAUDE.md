@@ -121,6 +121,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Shows:** Red dashed outlines on all zones, purple outline on UV lamp, wave control panel
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
 - **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button toggles the safe (first open asks for the combination — there is no bypass)
+- **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions

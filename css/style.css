@@ -108,6 +108,22 @@ body {
 }
 
 /* ===== DEBUG PANEL: extra styles ===== */
+.debug-days {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+#debug-day-label {
+  min-width: 78px;
+  text-align: center;
+  color: #ffb080;
+}
+.debug-day-info {
+  margin-top: 4px;
+  color: #999;
+  line-height: 1.35;
+}
 .debug-actions {
   display: flex;
   gap: 4px;
@@ -1802,6 +1818,7 @@ body {
   font-size: 11px;
   color: #ccc;
   min-width: 180px;
+  max-width: 330px;
   display: none;
   user-select: none;
 }
@@ -1878,8 +1895,14 @@ body {
 /* ===== TERMINAL ANOMALY ENTRY ===== */
 /* v12: freshly dripped pinboard items sit askew with a warm pin glow
    for ~3 days after release — the returning visitor's "what's new" cue */
-.newly-pinned {
+/* The glow goes on the paper, not the whole item: a filter on the item itself
+   made the handwriting on some post-its fail to paint. */
+.newly-pinned > .postit-bg,
+.newly-pinned > .pinboard-photo-frame {
   filter: drop-shadow(0 0 6px rgba(255, 200, 120, 0.35));
+}
+.newly-pinned > img {
+  filter: drop-shadow(2px 3px 6px rgba(0,0,0,0.4)) drop-shadow(0 0 6px rgba(255, 200, 120, 0.35));
 }
 .newly-pinned > .pin-thumb,
 .newly-pinned .pin-thumb {
@@ -1951,6 +1974,13 @@ body {
 .pinboard-sketch:hover {
   transform: scale(1.08) !important;
   z-index: 10;
+}
+/* Small prints (street-camera shots): 35% smaller on the board, same size when zoomed */
+.pinboard-sketch.pinboard-print-small {
+  width: 7.8cqw;
+}
+.pinboard-sketch.pinboard-print-small.sketch-zoomed-active {
+  transform: translate(-50%, -50%) rotate(0deg) scale(6.15) !important;
 }
 .pinboard-sketch-img {
   width: 100%;

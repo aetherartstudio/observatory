@@ -45,7 +45,8 @@ const WaveSystem = (function() {
     safeOpened: false,    // entered the right combination
     safeKey: null,        // key derived from that combination — decrypts the dossier
     liveEntryShown: false, // the one-time "live typing" terminal moment
-    debugOverride: null
+    debugOverride: null,
+    debugDay: null        // debug only: day inside the previewed wave (null = whole wave)
   };
 
   // Feature availability per wave (v12)
@@ -104,6 +105,7 @@ const WaveSystem = (function() {
       state.safeOpened = !!saved.safeOpened && !!state.safeKey;
       state.liveEntryShown = !!saved.liveEntryShown;
       state.debugOverride = (typeof saved.debugOverride === 'number') ? saved.debugOverride : null;
+      state.debugDay = (state.debugOverride !== null && typeof saved.debugDay === 'number') ? saved.debugDay : null;
     } catch (err) {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
     }
@@ -118,7 +120,8 @@ const WaveSystem = (function() {
         safeOpened: state.safeOpened,
         safeKey: state.safeKey,
         liveEntryShown: state.liveEntryShown,
-        debugOverride: state.debugOverride
+        debugOverride: state.debugOverride,
+        debugDay: state.debugDay
       }));
     } catch (err) { /* storage unavailable — degrade gracefully */ }
   }
@@ -131,7 +134,8 @@ const WaveSystem = (function() {
     state.safeKey = null;
     state.liveEntryShown = false;
     state.debugOverride = null;
-    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
+    state.debugDay = null;
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
   }
 
@@ -144,9 +148,47 @@ const WaveSystem = (function() {
   // panel's SAFE button).
   function setWaveDebug(n) {
     state.debugOverride = Math.max(1, Math.min(MAX_WAVE, n));
+    state.debugDay = null;
     saveState();
-    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
+  }
+
+  // Debug day stepping — preview one day of the selected wave at a time.
+  // null = the whole wave (every drip shown).
+  function waveLength(w) {
+    return (w < MAX_WAVE) ? (TIME_GATES[w + 1] - TIME_GATES[w]) : 14;
+  }
+
+  function setDayDebug(day) {
+    if (state.debugOverride === null) state.debugOverride = getWave();
+    state.debugDay = (day === null) ? null
+      : Math.max(0, Math.min(waveLength(state.debugOverride) - 1, day));
+    saveState();
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
+    updateDebugPanel();
+  }
+
+  function stepDayDebug(delta) {
+    const last = waveLength(getWave()) - 1;
+    if (state.debugOverride === null || state.debugDay === null) {
+      setDayDebug(delta > 0 ? 0 : last);
+    } else {
+      setDayDebug(state.debugDay + delta);
+    }
+  }
+
+  // Days since launch as the content gates should see them: the simulated
+  // day while stepping in debug, the real clock otherwise.
+  function contentDays() {
+    if (state.debugOverride !== null && state.debugDay !== null) {
+      return TIME_GATES[state.debugOverride] + state.debugDay;
+    }
+    return daysSinceLaunch();
+  }
+
+  function debugShowsWholeWave() {
+    return state.debugOverride !== null && state.debugDay === null;
   }
 
   // Debug safe toggle. Opening needs the real combination (the dossier is
@@ -158,14 +200,15 @@ const WaveSystem = (function() {
     }
     state.safeOpened = !state.safeOpened;
     saveState();
-    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
   }
 
   function clearDebugOverride() {
     state.debugOverride = null;
+    state.debugDay = null;
     saveState();
-    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
   }
 
@@ -177,13 +220,14 @@ const WaveSystem = (function() {
   }
 
   // Item visibility: wave gate + per-item drip offset.
-  // In debug override, the whole selected wave (all drips) is shown.
+  // In debug override the whole selected wave (all drips) is shown, unless a
+  // day has been picked — then the gates run on that simulated day.
   function itemVisible(item, wave) {
     if (item.wave > wave) return false;
     if (item.replacedByWave && wave >= item.replacedByWave) return false;
-    if (state.debugOverride !== null) return true;
+    if (debugShowsWholeWave()) return true;
     const rd = item.releaseDay || 0;
-    return daysIntoWave(item.wave) >= rd;
+    return contentDays() - (TIME_GATES[item.wave] || 0) >= rd;
   }
 
   function getVisibleContent(array) {
@@ -194,9 +238,9 @@ const WaveSystem = (function() {
   // An item counts as "newly pinned" for ~3 days after its release —
   // returning visitors spot what changed (the pin sits askew).
   function isNewlyReleased(item) {
-    if (state.debugOverride !== null) return false;
+    if (debugShowsWholeWave()) return false;
     const releaseDays = (TIME_GATES[item.wave] || 0) + (item.releaseDay || 0);
-    const age = daysSinceLaunch() - releaseDays;
+    const age = contentDays() - releaseDays;
     return age >= 0 && age < 3;
   }
 
@@ -207,7 +251,7 @@ const WaveSystem = (function() {
     (arrays || []).forEach(arr => {
       arr.forEach(item => {
         const rel = (TIME_GATES[item.wave] || 0) + (item.releaseDay || 0);
-        if (rel > daysSinceLaunch() && (bestDays === null || rel < bestDays)) bestDays = rel;
+        if (rel > contentDays() && (bestDays === null || rel < bestDays)) bestDays = rel;
       });
     });
     if (bestDays === null) return null;
@@ -258,6 +302,13 @@ const WaveSystem = (function() {
       <div class="debug-waves">
         ${[1,2,3,4,5].map(w => `<button class="debug-wave-btn" data-wave="${w}">${w}</button>`).join('')}
       </div>
+      <div class="debug-days">
+        <button class="debug-action-btn" id="debug-day-prev" title="Previous day ( [ )">◀</button>
+        <span id="debug-day-label"></span>
+        <button class="debug-action-btn" id="debug-day-next" title="Next day ( ] )">▶</button>
+        <button class="debug-action-btn" id="debug-day-all">ALL</button>
+      </div>
+      <div class="debug-day-info" id="debug-day-info"></div>
       <div class="debug-actions">
         <button class="debug-action-btn" id="debug-safe-toggle"></button>
         <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
@@ -277,6 +328,15 @@ const WaveSystem = (function() {
       btn.addEventListener('click', () => setWaveDebug(parseInt(btn.dataset.wave)));
     });
     document.getElementById('debug-safe-toggle').addEventListener('click', toggleSafeDebug);
+    document.getElementById('debug-day-prev').addEventListener('click', () => stepDayDebug(-1));
+    document.getElementById('debug-day-next').addEventListener('click', () => stepDayDebug(1));
+    document.getElementById('debug-day-all').addEventListener('click', () => setDayDebug(null));
+    // [ and ] step a day while the panel is open (works inside a detail view too)
+    document.addEventListener('keydown', (e) => {
+      if (!panel.classList.contains('visible')) return;
+      if (e.key === '[') stepDayDebug(-1);
+      if (e.key === ']') stepDayDebug(1);
+    });
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
     document.getElementById('debug-reset').addEventListener('click', resetState);
 
@@ -299,6 +359,35 @@ const WaveSystem = (function() {
       set('debug-time-gate', `W${nextW} in ${TIME_GATES[nextW] - daysSinceLaunch()}d`);
     }
     set('debug-gallery', isGalleryLive() ? 'YES' : 'NO');
+
+    // Day stepper: which day is shown, what lands on it, when the next change is
+    const w = getWave();
+    const last = waveLength(w) - 1;
+    const sources = {
+      terminal: typeof SIGHTINGS !== 'undefined' ? SIGHTINGS : [],
+      map: [].concat(typeof MAP_SIGHTINGS !== 'undefined' ? MAP_SIGHTINGS : [], typeof SHILIN_DOTS !== 'undefined' ? SHILIN_DOTS : []),
+      journal: typeof JOURNAL_PAGES !== 'undefined' ? JOURNAL_PAGES : [],
+      pinboard: typeof PINBOARD_ITEMS !== 'undefined' ? PINBOARD_ITEMS : [],
+      tapes: typeof CASSETTE_TAPES !== 'undefined' ? CASSETTE_TAPES : []
+    };
+    const dropDays = [];
+    Object.values(sources).forEach(arr => arr.forEach(it => {
+      if (it.wave === w && dropDays.indexOf(it.releaseDay || 0) < 0) dropDays.push(it.releaseDay || 0);
+    }));
+    dropDays.sort((a, b) => a - b);
+    if (state.debugOverride === null || state.debugDay === null) {
+      set('debug-day-label', state.debugOverride === null ? 'DAY: clock' : 'DAY: all');
+      set('debug-day-info', 'Content arrives on days ' + dropDays.join(', '));
+    } else {
+      const d = state.debugDay;
+      set('debug-day-label', 'DAY ' + d + ' / ' + last);
+      const today = Object.keys(sources)
+        .map(k => [k, sources[k].filter(it => it.wave === w && (it.releaseDay || 0) === d).length])
+        .filter(p => p[1] > 0).map(p => p[0] + ' +' + p[1]);
+      const next = dropDays.filter(x => x > d)[0];
+      set('debug-day-info', (today.length ? 'New today: ' + today.join(' · ') : 'Nothing new today')
+        + (next !== undefined ? ' — next: day ' + next : ' — last drop of this wave'));
+    }
     set('debug-uv-found', state.uvLampFound ? '✓' : '✗');
     set('debug-uv', state.uvLampUsed ? '✓' : '✗');
     set('debug-safe-dial', isSafeDialAvailable() ? 'YES' : 'NO');
@@ -369,6 +458,8 @@ const WaveSystem = (function() {
     clearDebugOverride,
     daysSinceLaunch,
     daysIntoWave,
-    timeGateMet
+    timeGateMet,
+    setDay: setDayDebug,
+    stepDay: stepDayDebug
   };
 })();

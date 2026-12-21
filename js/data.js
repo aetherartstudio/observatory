@@ -161,12 +161,12 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 0, type: 'sketch', image: 'groovix-sketch-1.webp', position: { top: '50%', left: '4%' }, rotation: -3, label: '' },
   { wave: 1, releaseDay: 0, type: 'sketch', image: 'muncha-sketch-1.webp', position: { top: '52%', left: '48%' }, rotation: 4, label: '' },
   // Street-camera prints (Wave 1) — each matches a terminal report / map dot in the same city
-  { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-02.webp', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera. The tall one at a shop window.' },
-  { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.' },
-  { wave: 1, releaseDay: 3, type: 'photo', image: 'camera-06.webp', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera, a night later. The same one, still moving.' },
-  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', position: { top: '30%', left: '84%' }, rotation: -2, label: 'Beijing — 14:26', caption: 'Lane camera. Mr Q, walking in like he owns it.' },
-  { wave: 1, releaseDay: 10, type: 'photo', image: 'camera-03.webp', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Muncha, leaving. Round the corner before the camera caught up.' },
-  { wave: 1, releaseDay: 13, type: 'photo', image: 'camera-05.webp', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'Muncha found the camera before it found him.' },
+  { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera. The tall one at a shop window.' },
+  { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.' },
+  { wave: 1, releaseDay: 3, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera, a night later. The same one, still moving.' },
+  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '30%', left: '84%' }, rotation: -2, label: 'Beijing — 14:26', caption: 'Lane camera. Mr Q, walking in like he owns it.' },
+  { wave: 1, releaseDay: 10, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Muncha, leaving. Round the corner before the camera caught up.' },
+  { wave: 1, releaseDay: 13, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'Muncha found the camera before it found him.' },
   // Wave 2
   { wave: 2, releaseDay: 1, type: 'postit', asset: 'postit-1.webp', text: 'You are measuring the wrong thing.', color: '#f5b7b1', rotation: -2, position: { top: '14%', left: '18%' }, author: 'm' },
   { wave: 2, releaseDay: 2, type: 'postit', asset: 'postit-6.webp', text: 'Fugu was not looking at the flower. He was listening to it.', color: '#f5b7b1', rotation: 5, position: { top: '14%', left: '74%' }, author: 'm' },

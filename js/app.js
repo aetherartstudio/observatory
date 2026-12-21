@@ -23,8 +23,10 @@
     setupDetailBgGating();
 
     // Re-render everything when wave changes
-    document.addEventListener('wavechange', () => {
-      if (isDetailOpen) {
+    document.addEventListener('wavechange', (e) => {
+      // Debug-panel changes repaint straight away, even inside a detail view,
+      // so content can be stepped through day by day with the board open.
+      if (isDetailOpen && !(e.detail && e.detail.debug)) {
         // Don't repopulate mid-interaction — queue it for when detail closes
         pendingRepopulate = true;
       } else {
@@ -652,6 +654,7 @@
             <div class="pin-thumb"></div>
             <img src="assets/${item.image}" alt="${item.label || ''}" class="pinboard-sketch-img"/>
           `;
+          if (item.size === 'small') div.classList.add('pinboard-print-small');
           div.addEventListener('click', (e) => {
             e.stopPropagation();
             zoomPinboardItem(div, 'sketch-zoomed-active');
