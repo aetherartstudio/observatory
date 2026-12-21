@@ -135,12 +135,19 @@ const WaveSystem = (function() {
     return (state.debugOverride !== null) ? state.debugOverride : computeWaveFromClock();
   }
 
-  // Debug override — preview any wave. Overriding to MAX_WAVE also
-  // opens the safe so post-safe content (dossier, T-06, final note)
-  // can be QA'd; any other override closes it again.
+  // Debug override — preview any wave. The safe keeps its state (use the
+  // panel's SAFE button), except that it cannot be open before the dial exists.
   function setWaveDebug(n) {
     state.debugOverride = Math.max(1, Math.min(MAX_WAVE, n));
-    state.safeOpened = (state.debugOverride >= MAX_WAVE);
+    if (state.debugOverride < featureWaves.safeDial) state.safeOpened = false;
+    saveState();
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
+    updateDebugPanel();
+  }
+
+  function toggleSafeDebug() {
+    if (!isSafeDialAvailable()) return;
+    state.safeOpened = !state.safeOpened;
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
     updateDebugPanel();
@@ -242,6 +249,7 @@ const WaveSystem = (function() {
         ${[1,2,3,4,5].map(w => `<button class="debug-wave-btn" data-wave="${w}">${w}</button>`).join('')}
       </div>
       <div class="debug-actions">
+        <button class="debug-action-btn" id="debug-safe-toggle"></button>
         <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
         <button class="debug-action-btn debug-reset" id="debug-reset">✕ RESET</button>
       </div>
@@ -258,6 +266,7 @@ const WaveSystem = (function() {
     panel.querySelectorAll('.debug-wave-btn').forEach(btn => {
       btn.addEventListener('click', () => setWaveDebug(parseInt(btn.dataset.wave)));
     });
+    document.getElementById('debug-safe-toggle').addEventListener('click', toggleSafeDebug);
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
     document.getElementById('debug-reset').addEventListener('click', resetState);
 
@@ -284,6 +293,11 @@ const WaveSystem = (function() {
     set('debug-uv', state.uvLampUsed ? '✓' : '✗');
     set('debug-safe-dial', isSafeDialAvailable() ? 'YES' : 'NO');
     set('debug-safe-open', state.safeOpened ? 'YES' : 'NO');
+    const safeBtn = document.getElementById('debug-safe-toggle');
+    if (safeBtn) {
+      safeBtn.style.display = isSafeDialAvailable() ? '' : 'none';
+      safeBtn.textContent = state.safeOpened ? 'CLOSE SAFE' : 'OPEN SAFE';
+    }
 
     panel.querySelectorAll('.debug-wave-btn').forEach(btn => {
       btn.classList.toggle('active', parseInt(btn.dataset.wave) === getWave());

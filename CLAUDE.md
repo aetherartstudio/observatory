@@ -105,7 +105,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Adds `.debug` class** to `#room` and `#detail-overlay`
 - **Shows:** Red dashed outlines on all zones, purple outline on UV lamp, wave control panel
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
-- **Wave shortcuts:** Debug panel has wave 1–5 buttons; safe state auto-sets (opened at wave 5 override)
+- **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button appears from wave 4 (the safe is force-closed below wave 4)
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions
