@@ -149,6 +149,11 @@ const WaveSystem = (function() {
   function setWaveDebug(n) {
     state.debugOverride = Math.max(1, Math.min(MAX_WAVE, n));
     state.debugDay = null;
+    // Back before the lamp is on the desk: it cannot have been found yet
+    if (state.debugOverride < featureWaves.uvLampObject) {
+      state.uvLampFound = false;
+      state.uvLampUsed = false;
+    }
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
@@ -282,13 +287,14 @@ const WaveSystem = (function() {
   function isSafeDialAvailable() { return getWave() >= featureWaves.safeDial; }
   function isSafeOpened() { return state.safeOpened; }
   function getSafeKey() { return state.safeKey; }
-  function isUVLampFound() { return state.uvLampFound; }
+  // The lamp only exists from its wave on — an old "found" flag means nothing before it
+  function isUVLampFound() { return state.uvLampFound && getWave() >= featureWaves.uvLampObject; }
   function isLiveEntryShown() { return state.liveEntryShown; }
   function hasTapePlayed() { return true; } // no per-tape history in v12
 
   function isFeatureAvailable(featureId) {
     if (featureId === 'safeDial') return isSafeDialAvailable();
-    if (featureId === 'uv') return state.uvLampFound;
+    if (featureId === 'uv') return isUVLampFound();
     return getWave() >= (featureWaves[featureId] || 999);
   }
 
