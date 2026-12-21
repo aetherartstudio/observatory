@@ -116,7 +116,9 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Handwriting fonts (design brief 5.3/5.4):** researcher = Festigan everywhere
   (journal, post-its, receipt annotations); M. = Catlove, pinboard post-its ONLY
   (never the journal), on her exclusive papers `postit-1.webp` / `postit-6.webp`;
-  tape labels = Quentin
+  tape labels = Quentin (baked into the tape images; not shipped). Only Festigan
+  and Catlove live in `assets/fonts/` — Quentin and the other trial fonts are kept
+  in `Kanaputz/backup observatory assets/assets/fonts not used on site/`
 - **Video:** MP4 (safe-opening.mp4)
 - **Cache busting:** Increment `?v=N` on CSS link in index.html when making style changes
 
