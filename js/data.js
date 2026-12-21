@@ -169,9 +169,9 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Street camera. Something small, gone round the corner before it could be seen.' },
   { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'The big-mouthed one found the camera before it found him.' },
   // First colour pictures (Wave 1, second week) — PLACEHOLDER images until the real polaroids arrive
-  { wave: 1, releaseDay: 11, type: 'photo', image: 'polaroid-muncha-bangkok.jpg', position: { top: '60%', left: '71%' }, rotation: 3, label: 'Bangkok', caption: 'First colour picture. Muncha, mid-meal, in broad daylight.' },
-  { wave: 1, releaseDay: 13, type: 'photo', image: 'polaroid-groovix-venice.jpg', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach', caption: 'Groovix, dancing on the boardwalk. People filming.' },
-  { wave: 1, releaseDay: 13, type: 'photo', image: 'polaroid-mrq-chicago.jpg', position: { top: '2%', left: '46%' }, rotation: 2, label: 'Chicago', caption: 'Mr Q posing with tourists.' },
+  { wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-muncha-bangkok.jpg', position: { top: '60%', left: '71%' }, rotation: 3, label: 'Bangkok', caption: 'First colour picture. Muncha, mid-meal, in broad daylight.' },
+  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-groovix-venice.jpg', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach', caption: 'Groovix, dancing on the boardwalk. People filming.' },
+  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-mrq-chicago.jpg', position: { top: '2%', left: '46%' }, rotation: 2, label: 'Chicago', caption: 'Mr Q posing with tourists.' },
   // Wave 2
   { wave: 2, releaseDay: 1, type: 'postit', asset: 'postit-1.webp', text: 'You are measuring the wrong thing.', color: '#f5b7b1', rotation: -2, position: { top: '14%', left: '18%' }, author: 'm' },
   { wave: 2, releaseDay: 2, type: 'postit', asset: 'postit-6.webp', text: 'Fugu was not looking at the flower. He was listening to it.', color: '#f5b7b1', rotation: 5, position: { top: '14%', left: '74%' }, author: 'm' },
