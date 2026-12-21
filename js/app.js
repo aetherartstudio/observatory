@@ -110,9 +110,11 @@
   function updateRoomBackground() {
     const bg = document.querySelector('.room-bg');
     if (!bg) return;
-    bg.src = WaveSystem.isSafeOpened()
-      ? 'assets/Room-bg_opened safe.jpg'
-      : 'assets/room-bg.jpg';
+    let src = 'assets/room-bg_no-lamp.jpg';
+    if (WaveSystem.isSafeOpened()) src = 'assets/Room-bg_opened safe.jpg';
+    else if (WaveSystem.isFeatureAvailable('uvLampObject')) src = 'assets/room-bg.jpg';
+    src += '?v=2';
+    if (bg.getAttribute('src') !== src) bg.src = src;
   }
 
   function populateAll() {

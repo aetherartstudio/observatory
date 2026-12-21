@@ -35,7 +35,9 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - localStorage (`kanaputz_observatory_state`) keeps ONLY cosmetic flags:
   uvLampFound / uvLampUsed / safeOpened / liveEntryShown. Safe to lose (in-app browsers wipe it)
 - Feature waves: safe visible (locked) from W1, safeDial W4, sourceMonitor W5,
-  Shilin zoom W3, UV lamp object appears W2 (UV content W3+, safe hint W4)
+  Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
+  without the torch (`room-bg_no-lamp.jpg`), W3+ `room-bg.jpg`; bump the `?v=` in
+  `updateRoomBackground()` and index.html when replacing either
 - Only T-06 and the dossier are behind the safe (code 3-17-58); the safe gates
   content, never wave progression
 - `WaveSystem.getVisibleContent(array)` filters by wave + releaseDay
@@ -65,7 +67,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Flow: rotate dial → pull handle to confirm each digit → 3 correct → video animation → click to view dossier
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets
 - `WaveSystem.isSafeOpened()` persists in localStorage; return visits show static opened-safe image
-- Room background swaps to `room-bg-opened safe.png` when safe is opened
+- Room background swaps to `Room-bg_opened safe.jpg` when safe is opened
 
 ### Cassette Player
 - 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Naming Them (W1+3d),
