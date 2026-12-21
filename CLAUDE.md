@@ -79,8 +79,10 @@ All zones are positioned as percentage-based overlays on the room background ima
   video animation → click to view dossier (teaser before Wave 3)
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets
 - `WaveSystem.isSafeOpened()` persists in localStorage; return visits show static opened-safe image
-- Room background swaps to `Room-bg_opened safe.jpg` when safe is opened — only from W3,
-  because that render has the torch on the desk (W1–2 keep the no-lamp picture)
+- Room background (`updateRoomBackground()`): W1–2 always `room-bg_no-lamp.jpg` (even with the safe
+  opened); from W3 one of four torch renders — safe closed: `room-bg.jpg` / `room-bg_monitor.jpg`
+  (W5, Source monitor on the desk); safe opened: `Room-bg_opened safe_no-monitor.jpg` (W3–4) /
+  `Room-bg_opened safe.jpg` (W5)
 
 ### Cassette Player
 - 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Naming Them (W1+3d),

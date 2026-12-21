@@ -110,13 +110,19 @@
   function updateRoomBackground() {
     const bg = document.querySelector('.room-bg');
     if (!bg) return;
-    // The opened-safe render has the torch on the desk, so before the lamp's
-    // wave the room keeps the no-lamp picture even if the safe has been opened.
+    // Four renders with the torch (wave 3+): safe closed/open x Source monitor
+    // absent/present. Before the lamp's wave the room keeps the no-lamp picture
+    // even if the safe has been opened (there is no opened-safe render without it).
     let src = 'assets/room-bg_no-lamp.jpg';
     if (WaveSystem.isFeatureAvailable('uvLampObject')) {
-      src = WaveSystem.isSafeOpened() ? 'assets/Room-bg_opened safe.jpg' : 'assets/room-bg.jpg';
+      const monitor = WaveSystem.isFeatureAvailable('sourceMonitor');
+      if (WaveSystem.isSafeOpened()) {
+        src = monitor ? 'assets/Room-bg_opened safe.jpg' : 'assets/Room-bg_opened safe_no-monitor.jpg';
+      } else {
+        src = monitor ? 'assets/room-bg_monitor.jpg' : 'assets/room-bg.jpg';
+      }
     }
-    src += '?v=2';
+    src += '?v=3';
     if (bg.getAttribute('src') !== src) bg.src = src;
   }
 
