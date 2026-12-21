@@ -150,9 +150,9 @@ const JOURNAL_PAGES = [
 // Source of truth: pinboard-content-map.xlsx ("text assets for observatory").
 const PINBOARD_ITEMS = [
   // Wave 1
-  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-13.webp', text: 'Night market, 3am — four distinct silhouettes. None matching known fauna.', color: '#f7dc6f', rotation: -2, position: { top: '2%', left: '2%' }, author: 'researcher' },
-  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-2.webp', text: 'The fast one stopped at a flower growing through concrete. Stayed 47 seconds. WHY?', color: '#f1948a', rotation: 3, position: { top: '48%', left: '32%' }, author: 'researcher' },
-  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-3.webp', text: 'Type 4 — mouth takes up 70% of body. Inflates when near arguments. Deflates when they stop.', color: '#82e0aa', rotation: 0, position: { top: '2%', left: '62%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-13.webp', text: 'Ask for the street camera footage. ALL of it.', color: '#f7dc6f', rotation: -2, position: { top: '2%', left: '2%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-2.webp', text: '47 seconds in front of a flower. WHY?', color: '#f1948a', rotation: 3, position: { top: '48%', left: '32%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-3.webp', text: 'Is it EATING the arguments?', color: '#82e0aa', rotation: 0, position: { top: '2%', left: '62%' }, author: 'researcher' },
   { wave: 1, releaseDay: 2, type: 'postit', asset: 'postit-4.webp', text: 'Three continents in one week. This is not migration. What is it?', color: '#85c1e9', rotation: 1, position: { top: '55%', left: '82%' }, author: 'researcher' },
   { wave: 1, releaseDay: 10, type: 'sketch', image: 'fugu-sketch-1.webp', position: { top: '28%', left: '2%' }, rotation: 2, label: '', replacedByWave: 2 },
   // Wave 2
@@ -176,7 +176,7 @@ const PINBOARD_ITEMS = [
   { wave: 2, releaseDay: 1, type: 'postit', asset: 'postit-1.webp', text: 'You are measuring the wrong thing.', color: '#f5b7b1', rotation: -2, position: { top: '14%', left: '18%' }, author: 'm' },
   { wave: 2, releaseDay: 2, type: 'postit', asset: 'postit-6.webp', text: 'Fugu was not looking at the flower. He was listening to it.', color: '#f5b7b1', rotation: 5, position: { top: '14%', left: '74%' }, author: 'm' },
   // Wave 1
-  { wave: 1, releaseDay: 7, type: 'postit', asset: 'postit-7.webp', id: 'everywhere', text: 'Berlin, NYC, Paris, Bangkok — they are EVERYWHERE.', color: '#f7dc6f', rotation: 2, position: { top: '24%', left: '48%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 7, type: 'postit', asset: 'postit-7.webp', id: 'everywhere', text: 'The same four everywhere? Or are there more?', color: '#f7dc6f', rotation: 2, position: { top: '24%', left: '48%' }, author: 'researcher' },
   { wave: 1, releaseDay: 7, type: 'postit', asset: 'postit-8.webp', text: 'Their names: Muncha — the mouth. Fugu — the puff. Mr Q — the tilt. Groovix — the sway.', color: '#82e0aa', rotation: -3, position: { top: '38%', left: '68%' }, author: 'researcher' },
   // Wave 2
   { wave: 2, releaseDay: 4, type: 'postit', asset: 'postit-12.webp', text: 'M.’s notes arrive in my mailbox. No stamp. I pin them up. I don’t know why.', color: '#f7dc6f', rotation: 2, position: { top: '70%', left: '14%' }, author: 'researcher' },
