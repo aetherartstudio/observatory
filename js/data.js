@@ -159,8 +159,8 @@ const PINBOARD_ITEMS = [
   // Wave 2
   { wave: 2, releaseDay: 0, type: 'sketch', image: 'fugu-sketch-2.webp', position: { top: '28%', left: '2%' }, rotation: 2, label: '' },
   // Wave 1
-  { wave: 1, releaseDay: 5, type: 'sketch', image: 'MrQ-sketch-1.webp', position: { top: '16%', left: '35%' }, rotation: -3, label: '', replacedByDay: 9 },
-  { wave: 1, releaseDay: 9, type: 'sketch', image: 'MrQ-sketch-2.webp', position: { top: '16%', left: '35%' }, rotation: -3, label: '' },
+  { wave: 1, releaseDay: 5, type: 'sketch', image: 'MrQ-sketch-1.webp', position: { top: '16%', left: '35%' }, rotation: -3, label: '', replacedByDay: 7 },
+  { wave: 1, releaseDay: 7, type: 'sketch', image: 'MrQ-sketch-2.webp', position: { top: '16%', left: '35%' }, rotation: -3, label: '' },
   { wave: 1, releaseDay: 10, type: 'sketch', image: 'groovix-sketch-1.webp', position: { top: '50%', left: '4%' }, rotation: -3, label: '' },
   { wave: 1, releaseDay: 9, type: 'sketch', image: 'muncha-sketch-2.webp', position: { top: '52%', left: '48%' }, rotation: 4, label: '' },
   // Street-camera prints (Wave 1) — each matches a terminal report / map dot in the same city
