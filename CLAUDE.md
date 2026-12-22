@@ -85,7 +85,7 @@ All zones are positioned as percentage-based overlays on the room background ima
   `Room-bg_opened safe-monitor.jpg` (W5)
 
 ### Cassette Player
-- 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1+1d — launch day has no tape), T-02 Field Log 02 (W1+5d),
+- 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
   T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4),
   T-06 The Interview (W5, safe-locked)
 - Assets `tape1.png`–`tape6.png` with label overlays `tapeN label.png`
