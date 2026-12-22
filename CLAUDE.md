@@ -23,14 +23,14 @@ D:/Dropbox/Kanaputz/observatory-v2/
 ## Key Concepts
 
 ### Wave System (waves.js) — v13, TIME-ONLY
-- 5 waves, offsets from `LAUNCH_DATE`: +0 / +14 / +28 / +35 / +42 days
+- 5 waves, offsets from `LAUNCH_DATE`: +0 / +14 / +22 / +29 / +36 days (Wave 2 lasts 8 days)
   (W1 "They are everywhere — and they have names" · W2 "Something is wrong" ·
   W3 "Converging on Taipei" · W4 "The Source is in Shilin" · W5 "The full picture")
 - Every content item carries `{ wave, releaseDay }` — releaseDay drips it in N days
   after its wave starts, so the desk keeps changing between waves
 - `LAUNCH_DATE` is a placeholder future date until go-live: organic visitors see
   Wave 1 launch-day content only; preview any wave with the debug panel (D key)
-- `GALLERY_DATE` (LAUNCH_DATE + 44d default) flips the Source Monitor from
+- `GALLERY_DATE` (LAUNCH_DATE + 38d default) flips the Source Monitor from
   installation footage to the live feed — set to the real gallery opening date
 - localStorage (`kanaputz_observatory_state`) keeps ONLY cosmetic flags:
   uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown. Safe to lose (in-app browsers wipe it)

@@ -12,9 +12,9 @@
 // social calendar):
 //   W1  +0d   "They are everywhere — and they have names"
 //   W2  +14d  "Something is wrong"           (with the Fading)
-//   W3  +28d  "Converging on Taipei"         (Phase 4 opens)
-//   W4  +35d  "The Source is in Shilin"      (safe puzzle live)
-//   W5  +42d  "The full picture"             (gallery bridge)
+//   W3  +22d  "Converging on Taipei"         (Phase 4 opens)
+//   W4  +29d  "The Source is in Shilin"      (safe puzzle live)
+//   W5  +36d  "The full picture"             (gallery bridge)
 
 const WaveSystem = (function() {
   'use strict';
@@ -33,10 +33,10 @@ const WaveSystem = (function() {
   // Gallery opening day (Week 12). Flips the Source Monitor from
   // installation footage to the live crystal feed. Adjust to the real
   // date once the Gallery team fixes it.
-  const GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 44 * 86400000);
+  const GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 38 * 86400000);
 
   // Time gates: days since LAUNCH_DATE for each wave (v12 offsets)
-  const TIME_GATES = { 1: 0, 2: 14, 3: 28, 4: 35, 5: 42 };
+  const TIME_GATES = { 1: 0, 2: 14, 3: 22, 4: 29, 5: 36 };
 
   // ===== STATE (cosmetic flags only — safe to lose) =====
   let state = {
