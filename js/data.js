@@ -56,18 +56,18 @@ const SIGHTINGS = [
 // Source of truth: terminal-content-map.xlsx, sheet "System Lines".
 // {count} = visible entries, {next} = next drop label.
 const TERMINAL_LINES = {
-  header_title: 'KANAPUTZ OBSERVATORY — LIVE SIGHTING FEED',
+  header_title: 'INCOMING SIGHTING REPORTS — ALL SOURCES',
   header_status: 'SIGNAL: ACTIVE',
-  boot_1: 'KANAPUTZ OBSERVATION NETWORK v3.7.1',
+  boot_1: 'SIGHTING REPORT COLLECTOR v3.7.1',
   boot_2: '================================',
-  boot_3: 'CONNECTING TO FIELD STATIONS...',
-  boot_4: 'CONNECTION ESTABLISHED',
-  boot_5: 'LOADING SIGHTING DATABASE...',
+  boot_3: 'COLLECTING REPORTS FROM OPEN SOURCES...',
+  boot_4: 'SOURCES CONNECTED',
+  boot_5: 'LOADING REPORT DATABASE...',
   records_found: '{count} RECORDS FOUND',
   feed_start: '--- BEGIN LIVE FEED ---',
   live_waiting: '[ MONITORING... AWAITING NEW SIGNALS ]',
   live_incoming: '>> INCOMING TRANSMISSION <<',
-  next_drop: '[ NEXT FIELD-STATION SYNC: {next} ]',
+  next_drop: '[ NEXT REPORT SYNC: {next} ]',
   no_next_drop: '[ MONITORING... AWAITING NEW SIGNALS ]',
   prompt: 'C:\\OBSERVATORY\\FEED>',
 };
@@ -128,8 +128,8 @@ const SHILIN_DOTS = [
 // writes in the journal. In-fiction dates are non-sequential by design.
 const JOURNAL_PAGES = [
   // Wave 1
-  { wave: 1, releaseDay: 0, page: 1, date: 'September 5th', text: 'A huge storm came over the city tonight. Lightning struck so close that the flash and the thunder arrived together, and the street light above the market went dark. Something shot through the place where the light had been — small, fast, low to the ground — and then stopped dead, as if listening. Then it was gone.<br><br>It didn’t look like anything I had seen before. I have started calling it a Kanaputz. I do not know why the word came to me. It surfaced and it stuck.<br><br>I know I should be scared. Strangely, I am not. I am just eager to discover more.<br><br>Bought a micro-cassette recorder on the way home. If I am going to lose my mind, I want it documented in my own voice.', marginNote: null, contentType: 'text' },
-  { wave: 1, releaseDay: 1, page: 2, date: 'September 21st', text: 'Another storm. You could feel the tension in the air. Suddenly it was like a fracture in the sky. A flash of light and he was there. This Kanaputz looked completely different. Taller, with a fat belly. He looked confused and lost. Suddenly his body started to slightly shake in rhythm, like if he was reacting to music. I hurried to get out of my apartment and observe him closer, but he was already gone.<br><br>If I tell anyone, they will think I have lost it. But I haven’t lost it. I’ve found something.', marginNote: null, contentType: 'text' },
+  { wave: 1, releaseDay: 0, page: 1, date: 'September 5th', text: 'A huge storm came over the city tonight. Lightning struck so close that the flash and the thunder arrived together, and the street light above the market went dark. Something shot through the place where the light had been — small, fast, low to the ground — and then stopped dead, as if listening. Then it was gone.<br><br>It didn’t look like anything I had seen before. I have started calling it a Kanaputz. I do not know why the word came to me. It surfaced and it stuck.<br><br>I know I should be scared. Strangely, I am not. I am just eager to discover more.<br><br>I searched when I got home. I am not the only one. Others are reporting things too. It all goes on the screens.', marginNote: null, contentType: 'text' },
+  { wave: 1, releaseDay: 1, page: 2, date: 'September 21st', text: 'Another storm. You could feel the tension in the air. Suddenly it was like a fracture in the sky. A flash of light and he was there. This Kanaputz looked completely different. Taller, with a fat belly. He looked confused and lost. Suddenly his body started to slightly shake in rhythm, like if he was reacting to music. I hurried to get out of my apartment and observe him closer, but he was already gone.<br><br>If I tell anyone, they will think I have lost it. But I haven’t lost it. I’ve found something.<br><br>Bought a micro-cassette recorder tonight. I want all of this documented in my own voice.', marginNote: null, contentType: 'text' },
   { wave: 1, releaseDay: 2, page: 3, date: 'October 1st', text: 'The reports keep coming in, and no two of them look alike. One sprints, then freezes in front of a flower, a sleeping cat, a dripping lantern. One performs for anyone who will watch. One dances without knowing it. One eats — I do not have a better word for what it does to an argument. Suddenly the tension is gone!<br><br>They look a bit awkward, but cute… in a strange way.<br><br>Recurring locations: always busy places, always emotional contexts', marginNote: 'Four different types of Kanaputz. At least four.', contentType: 'text' },
   { wave: 1, releaseDay: 7, page: 4, date: 'October 12th', text: '[black]Taxonomy formalized. Type 1: speed + sudden tenderness. Type 2: hyper performer. Type 3: involuntary rhythm, goofy dancer. Type 4: ingestion of tension, inflation/deflation.[/black]<br><br>Type 2 took a macho stance and tried to intimidate a street cat this morning. Full choreography, in a lane barely wide enough for it. I have been calling him Mr Q. I am not writing down why.<br><br>That makes two of them with names. I have stopped correcting myself.', marginNote: null, contentType: 'text' },
   { wave: 1, releaseDay: 11, page: 5, date: 'October 27th', text: 'A photograph came in today. Color. Not a blurry shot from a B&W security camera. Someone stood a few steps from one of them, in daylight, and it let them.<br><br>Muncha, mid-meal, entirely unbothered. He is looking straight into the lens. Groovix would have danced for the camera. Muncha just keeps eating.<br><br>They are less shy than they were a month ago. They let people come close now. Some of them seem to enjoy it.<br><br>I am thrilled. I am trying to write that down like a scientist and failing.', marginNote: 'First color picture. Pinned it where I can see it from the chair.', contentType: 'text' },
@@ -152,7 +152,7 @@ const PINBOARD_ITEMS = [
   // Wave 1
   { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-13.webp', text: 'Ask for the street camera footage. ALL of it.', color: '#f7dc6f', rotation: -2, position: { top: '2%', left: '2%' }, author: 'researcher' },
   { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-2.webp', text: '47 seconds in front of a flower. WHY?', color: '#f1948a', rotation: 3, position: { top: '48%', left: '32%' }, author: 'researcher' },
-  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-3.webp', text: 'Is it EATING the arguments?', color: '#82e0aa', rotation: 0, position: { top: '2%', left: '62%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-3.webp', text: 'Others are reporting things too. The same thing I saw?', color: '#82e0aa', rotation: 0, position: { top: '2%', left: '62%' }, author: 'researcher' },
   { wave: 1, releaseDay: 2, type: 'postit', asset: 'postit-4.webp', text: 'Los Angeles, Mumbai, Paris, London… How do they get so far apart?', color: '#85c1e9', rotation: 1, position: { top: '55%', left: '82%' }, author: 'researcher' },
   { wave: 1, releaseDay: 10, type: 'sketch', image: 'fugu-sketch-1.webp', position: { top: '28%', left: '2%' }, rotation: 2, label: '', replacedByWave: 2 },
   // Wave 2
@@ -178,6 +178,7 @@ const PINBOARD_ITEMS = [
   { wave: 2, releaseDay: 2, type: 'postit', asset: 'postit-6.webp', text: 'Fugu was not looking at the flower. He was listening to it.', color: '#f5b7b1', rotation: 5, position: { top: '14%', left: '74%' }, author: 'm' },
   // Wave 1
   { wave: 1, releaseDay: 7, type: 'postit', asset: 'postit-7.webp', id: 'everywhere', text: 'The same four everywhere? Or are there more?', color: '#f7dc6f', rotation: 2, position: { top: '24%', left: '48%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 3, type: 'postit', asset: 'postit-28.webp', text: 'Is it EATING the arguments?', color: '#82e0aa', rotation: -2, position: { top: '28.5%', left: '25.5%' }, author: 'researcher' },
   { wave: 1, releaseDay: 3, type: 'postit', asset: 'postit-8.webp', text: 'Muncha?? Stop it. It needs a number, not a name.', color: '#82e0aa', rotation: -3, position: { top: '38%', left: '68%' }, author: 'researcher' },
   { wave: 1, releaseDay: 10, type: 'postit', asset: 'postit-25.webp', text: 'Did you see him puff up?? A blowfish with legs. Fugu.', color: '#f7dc6f', rotation: 2, position: { top: '3%', left: '73.5%' }, author: 'researcher' },
   // Wave 2
@@ -232,7 +233,7 @@ const PINBOARD_UV = [
 // arrives in Wave 2 (T-03); only T-06 is locked behind the safe.
 const CASSETTE_TAPES = [
   // Wave 1
-  { id: 'T-01', wave: 1, releaseDay: 0, requiresSafe: false, label: 'T-01: Field Log 01', description: 'At his desk, the same night, an hour after the first sighting — his first words into a recorder he has just bought. Rain on the window, thunder moving off. Lightning right overhead, a street light dying, and something small moving through the dark — excitement he is embarrassed by: "The light went out. And something was moving where the light had been." He does not know what he saw. "I need to go back tomorrow."', audioUrl: null },
+  { id: 'T-01', wave: 1, releaseDay: 1, requiresSafe: false, label: 'T-01: Field Log 01', description: 'At his desk, the night of the second sighting — his first words into a recorder he has just bought. Rain on the window, thunder moving off. He goes back over the first night: "The light went out. And something was moving where the light had been." Then tonight’s: taller, round-bellied, shaking as if to music nobody else could hear. "That makes two. And they are nothing alike." He does not know what they are. "I need to go back out tomorrow."', audioUrl: null },
   { id: 'T-02', wave: 1, releaseDay: 5, requiresSafe: false, label: 'T-02: Field Log 02', description: 'At the desk, late. Reviewing notes aloud, formal at first — "Type 4 exhibits ingestion behavior" — then a pause. "Type 4 is not a type. He eats. ...Muncha. I am calling him Muncha." A laugh, somewhere near giving up. "This is not scientific. I no longer care after midnight." Then, softly, not really for the tape: "Goodnight, Muncha."', audioUrl: null },
   // Wave 2
   { id: 'T-03', wave: 2, releaseDay: 0, requiresSafe: false, label: 'T-03: The Call', description: 'A recorded phone call — M.\'s voice for the first time, thin and calm through the line. He describes the diminished readings. She is unsurprised: "Of course they are losing it. They carry what we cannot hold." He asks what that means. A silence long enough to hurt. Click. Then his voice alone: "She wasn\'t surprised. Why wasn\'t she surprised?"', audioUrl: null },
