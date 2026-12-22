@@ -49,7 +49,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v21.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v22.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -85,7 +85,7 @@ All zones are positioned as percentage-based overlays on the room background ima
   `Room-bg_opened safe-monitor.jpg` (W5)
 
 ### Cassette Player
-- 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Naming Them (W1+3d),
+- 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
   T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4),
   T-06 The Interview (W5, safe-locked)
 - Assets `tape1.png`–`tape6.png` with label overlays `tapeN label.png`
