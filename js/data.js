@@ -187,7 +187,7 @@ const PINBOARD_ITEMS = [
   // Wave 3
   { wave: 3, releaseDay: 0, type: 'postit', asset: 'postit-22.webp', id: 'why-taipei', text: 'They keep coming back to Taipei. Why Taipei?', color: '#f7dc6f', rotation: 2, position: { top: '42%', left: '12%' }, author: 'researcher' },
   // Wave 2
-  { wave: 2, releaseDay: 0, type: 'postit', asset: 'postit-9.webp', text: 'Energy output declining across ALL types. What is costing them?', color: '#f1948a', rotation: 4, position: { top: '62%', left: '72%' }, author: 'researcher' },
+  { wave: 2, releaseDay: 0, type: 'postit', asset: 'postit-9.webp', text: 'Energy output declining across ALL types. What is costing them?', color: '#f1948a', rotation: 4, position: { top: '63%', left: '38%' }, author: 'researcher' },
   { wave: 2, releaseDay: 6, type: 'postit', asset: 'postit-10.webp', text: 'Mr Q left without his victory pose. He NEVER skips the pose. Why?', color: '#f7dc6f', rotation: -3, position: { top: '2%', left: '40%' }, author: 'researcher' },
   { wave: 2, releaseDay: 2, type: 'photo', size: 'small', image: 'polaroid-groovix-istanbul.jpg', position: { top: '34%', left: '56%' }, rotation: -2, label: 'Istanbul', caption: 'Groovix against a carpet stall, catching his breath. Not dancing.' },
   { wave: 2, releaseDay: 7, type: 'postit', asset: 'postit-14.webp', id: 'm-not-from-here', text: 'They cannot recharge here. Home is too far.', color: '#f5b7b1', rotation: -2, position: { top: '55%', left: '22%' }, author: 'm' },
