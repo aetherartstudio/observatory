@@ -113,7 +113,7 @@ const SHILIN_DOTS = [
   { id: 's6', wave: 3, releaseDay: 4, date: '2024-11-19', time: '14:05:00', location: 'Taipei 101 — Tower Base', left: '59.6%', top: '86.4%', description: 'Fugu at the tower base, staring up at the lit façade for 5 min. No sprint. Walked away north.' },
   // Wave 4
   { id: 's0', wave: 4, releaseDay: 0, date: '2024-11-30', time: '05:20:00', location: 'Shilin Night Market — Main Gate', left: '39.6%', top: '24.6%', description: 'Fugu leaving the lanes at first light. Three sprints in one street. First sprints recorded since October.' },
-  { id: 's8', wave: 4, releaseDay: 1, date: '2024-11-30', time: '18:50:00', location: 'Shilin — temple forecourt', left: '41.8%', top: '26.6%', description: 'Mr Q at dusk, walking north-east, fast. Did not stop for the crowd.' },
+  { id: 's8', wave: 4, releaseDay: 1, date: '2024-11-30', time: '18:50:00', location: 'Shilin — temple forecourt', left: '38.4%', top: '31.0%', description: 'Mr Q at dusk, walking north-east, fast. Did not stop for the crowd.' },
   { id: 'source', wave: 4, releaseDay: 2, date: '????-??-??', time: '??:??:??', replacedByWave: 5, location: '[THE SOURCE — POSITION NOT RESOLVED]', left: '44.7%', top: '24.9%', description: 'Signal narrowed to one street. Position not resolved.', isSource: true },
   // Wave 5
   { id: 'source-revealed', wave: 5, releaseDay: 0, date: '2024-12-07', time: '03:00:00', location: 'The Source — 3F, No. 72, Wenlin Rd, Shilin', left: '40.4%', top: '28.2%', description: 'Signal resolved. Stationary. Third floor. The door is open.', isSource: true },
