@@ -1432,6 +1432,22 @@ body {
   margin-top: 0.5cqw;
   line-height: 1.3;
 }
+/* Half size on the board to leave room; full size when zoomed */
+.pinboard-diagram:not(.diagram-zoomed-active) {
+  width: 6cqw;
+  padding: 0.5cqw;
+  background-size: 4px 4px;
+}
+.pinboard-diagram:not(.diagram-zoomed-active) .diagram-title {
+  font-size: 0.33cqw;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.25cqw;
+}
+.pinboard-diagram:not(.diagram-zoomed-active) .diagram-desc {
+  font-size: 0.3cqw;
+  margin-top: 0.25cqw;
+}
+.pinboard-diagram:not(.diagram-zoomed-active) > .pin-thumb { transform: translateX(-50%) scale(0.75); }
 .pinboard-diagram.diagram-zoomed-active {
   position: fixed;
   width: 40vw;
