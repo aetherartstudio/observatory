@@ -23,15 +23,17 @@ D:/Dropbox/Kanaputz/observatory-v2/
 ## Key Concepts
 
 ### Wave System (waves.js) — v13, TIME-ONLY
-- 5 waves, offsets from `LAUNCH_DATE`: +0 / +14 / +22 / +29 / +36 days (Wave 2 lasts 8 days)
+- 5 waves, offsets from `LAUNCH_DATE`: +0 / +14 / +22 / +29 / +34 days (Wave 2 lasts 8 days, Wave 4 lasts 5)
   (W1 "They are everywhere — and they have names" · W2 "Something is wrong" ·
   W3 "Converging on Taipei" · W4 "The Source is in Shilin" · W5 "The full picture")
 - Every content item carries `{ wave, releaseDay }` — releaseDay drips it in N days
   after its wave starts, so the desk keeps changing between waves
 - `LAUNCH_DATE` is a placeholder future date until go-live: organic visitors see
   Wave 1 launch-day content only; preview any wave with the debug panel (D key)
-- `GALLERY_DATE` (LAUNCH_DATE + 38d default) flips the Source Monitor from
-  installation footage to the live feed — set to the real gallery opening date
+- `GALLERY_DATE` (LAUNCH_DATE + 36d default = Wave 5 day 2) flips the Source Monitor from
+  the relayed detector reading to the live view — set to the real opening date of the
+  Source room. THE STORY HAS NO GALLERY: the Source is a third-floor room, the W5 map dot
+  gives the address only (3F, No. 72, Wenlin Rd, Shilin), never a venue name
 - localStorage (`kanaputz_observatory_state`) keeps ONLY cosmetic flags:
   uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown. Safe to lose (in-app browsers wipe it)
 - Feature waves: safe + working dial from W1, real dossier from W3 (`safeDossier`;
@@ -41,10 +43,10 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - Only T-06 and the dossier are behind the safe; the safe gates content, never
   wave progression. THE COMBINATION IS DELIBERATELY NOT WRITTEN IN THIS REPO
   (it is public) — ask the user; never add it to code, comments or docs here
-- Safe-code hint ladder (the only places the code appears, in data.js): W3 terminal
-  anomaly whose timestamp is the code (hard) → W4 two anomalies with the code as
-  location + UV "check the terminal feed" (medium) → W5 UV note on the
-  "Three numbers" post-it giving it outright (easy)
+- Safe-code hint ladder: the code appears ONLY in the terminal anomalies in data.js — W3
+  anomaly whose timestamp is the code (hard) → W4 day-3 anomaly with the code as location +
+  UV "one number keeps coming back" (medium) → W5 UV note saying where to look, "the clock
+  on the first corrupted report" (easy). Never on a post-it, in the journal or on a tape
 - `WaveSystem.getVisibleContent(array)` filters by wave + releaseDay
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
@@ -161,13 +163,16 @@ git commit -m "message"
 git push   # auto-deploys to GitHub Pages
 ```
 
-## Open Items (as of 2026-09-13)
-- Confirm gallery spelling: site uses "Aether Art Gallery" (W5 source dot;
-  user once typed "Aethyer") — No. 72, Wenlin Rd, Shilin
-- Design brief Appendix B still says Source coordinates "withheld everywhere";
-  site now reveals them at W5 (gallery dot) — brief needs a one-line update
-- Still to produce (brief's own list): W5 gallery-prep photos for pinboard,
-  red string overlay (W2+), tape audio recordings
+## Open Items (as of 2026-12-24)
+- Waves 4–5 were redesigned (Dec 2026): W4 = the four recover in Shilin, M. brings the
+  detector, the Source room is found on day 3, the crystal itself is fading; W5 = Monitor C
+  relays the detector, with a drawn crystal whose brightness follows the reading
+- "Lightworkers" and the full explanation (the crystal absorbs every energy on Earth) belong
+  in the dossier only — the desk says it lightly
+- Still to produce: sketches of the detector and of the Source room (W4), final photo of people
+  sitting with the crystal (W5 day 2), colour polaroids (Venice Beach, Chicago, Istanbul,
+  Fukuoka, Taipei), red string overlay (W2+), tape audio recordings
+- The dossier (`safe-dossier.json`) predates the redesign: needs the user to edit and re-encrypt
 
 ## Important Notes
 - Claude Code launches from `D:/Dropbox/Baldone website (new design)/` but this project is at `D:/Dropbox/Kanaputz/observatory-v2/` — always use absolute paths.
