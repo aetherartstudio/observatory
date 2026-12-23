@@ -605,7 +605,7 @@
         // Embed UV content inside the inner content (inline with text)
         if (item.id) {
           const currentWave = WaveSystem.getWave();
-          const uvItems = PINBOARD_UV.filter(uv => uv.postitId === item.id && (!uv.wave || uv.wave <= currentWave));
+          const uvItems = WaveSystem.getVisibleContent(PINBOARD_UV).filter(uv => uv.postitId === item.id);
           if (uvItems.length > 0) {
             div.dataset.hasUv = 'true';
             uvItems.forEach(uv => {
@@ -1606,7 +1606,7 @@
 
     const currentWave = WaveSystem.getWave();
     let html = '';
-    PINBOARD_UV.filter(item => !item.postitId && (!item.wave || item.wave <= currentWave)).forEach((item, i) => {
+    WaveSystem.getVisibleContent(PINBOARD_UV).filter(item => !item.postitId).forEach((item, i) => {
       if (item.type === 'arrow') {
         html += `<div class="uv-item uv-arrow" style="top:${item.from.top};left:${item.from.left};transform:rotate(${item.rotation || 0}deg)">
           ← ${item.label} →

@@ -155,7 +155,7 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-13.webp', text: 'Ask for the street camera footage. ALL of it.', color: '#f7dc6f', rotation: -2, position: { top: '2%', left: '2%' }, author: 'researcher' },
   { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-2.webp', text: '47 seconds in front of a flower. WHY?', color: '#f1948a', rotation: 3, position: { top: '48%', left: '32%' }, author: 'researcher' },
   { wave: 1, releaseDay: 0, type: 'postit', asset: 'postit-3.webp', text: 'Others are reporting things too. The same thing I saw?', color: '#82e0aa', rotation: 0, position: { top: '2%', left: '62%' }, author: 'researcher' },
-  { wave: 1, releaseDay: 2, type: 'postit', asset: 'postit-4.webp', text: 'Los Angeles, Mumbai, Paris, London… How do they get so far apart?', color: '#85c1e9', rotation: 1, position: { top: '55%', left: '82%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 2, type: 'postit', asset: 'postit-4.webp', id: 'far-apart', text: 'Los Angeles, Mumbai, Paris, London… How do they get so far apart?', color: '#85c1e9', rotation: 1, position: { top: '55%', left: '82%' }, author: 'researcher' },
   { wave: 1, releaseDay: 10, type: 'sketch', image: 'fugu-sketch-1.webp', position: { top: '28%', left: '2%' }, rotation: 2, label: '', replacedByWave: 2 },
   // Wave 2
   { wave: 2, releaseDay: 0, type: 'sketch', image: 'fugu-sketch-2.webp', position: { top: '28%', left: '2%' }, rotation: 2, label: '' },
@@ -197,9 +197,9 @@ const PINBOARD_ITEMS = [
   { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'why-shilin', text: 'Every sighting clusters around Shilin. WHY SHILIN?', color: '#85c1e9', rotation: 1, position: { top: '74%', left: '80%' }, author: 'researcher' },
   // Wave 3
   { wave: 3, releaseDay: 1, type: 'diagram', position: { top: '2%', left: '82%' }, rotation: -1, title: 'DIRECTIONS SINCE NOVEMBER 4', description: 'One arrow per sighting since November 4th. They all cross at one place.' },
-  { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', text: 'The Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
+  { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', id: 'm-source', text: 'The Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
   { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: '“The Source.” Nothing else. What does she mean?', color: '#f7dc6f', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
-  { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'He knows where he is going. I don’t.', color: '#85c1e9', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
+  { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'Fugu knows where he is going. I don’t.', color: '#85c1e9', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
   { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-23', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
   { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-11.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', color: '#f1948a', rotation: -3, position: { top: '2%', left: '52%' }, author: 'researcher' },
@@ -215,14 +215,17 @@ const PINBOARD_ITEMS = [
 // W4 anomalies + "check the feed" UV note (medium), W5 UV note with the code (easy).
 const PINBOARD_UV = [
   // Wave 3
-  { type: 'note', text: 'PULL → they keep pulling toward one point', postitId: 'why-taipei', wave: 3 },
-  { type: 'note', text: 'All paths converge → one point, inside the city.', postitId: 'fugu-direction', wave: 3 },
-  { type: 'note', text: 'ALL OTHER LOCATIONS = transit only?', postitId: 'everywhere', wave: 3 },
+  // Each note is a step ahead of the visible story (releaseDay = day of Wave 3)
+  { type: 'note', text: 'Not ONE direction. Fugu faces north. The two in Japan face south-west. Two lines.', postitId: 'why-taipei', wave: 3, releaseDay: 0 },
+  { type: 'note', text: 'They JUMP. A flash, no approach. See Fukuoka.', postitId: 'far-apart', wave: 3, releaseDay: 1 },
+  { type: 'note', text: 'A source of LIGHT? They stop for every lamp they pass.', postitId: 'm-source', wave: 3, releaseDay: 2 },
+  { type: 'note', text: 'Where the lines cross = her Source? Then it is in TAIPEI.', postitId: 'what-source', wave: 3, releaseDay: 3 },
+  { type: 'note', text: 'North of the river. All four face it.', postitId: 'fugu-direction', wave: 3, releaseDay: 6 },
   // Wave 4
   { type: 'note', text: 'Source dot matches. Confirm with M.', postitId: 'convergence-all', wave: 4 },
   { type: 'note', text: 'check the terminal feed if you forgot it', postitId: 'feed-hint', wave: 4 },
   // Wave 3
-  { type: 'note', text: 'M. knows more than she says.', postitId: 'm-not-from-here', wave: 3 },
+  { type: 'note', text: 'M. knows more than she says.', postitId: 'm-not-from-here', wave: 3, releaseDay: 4 },
   // Wave 5
   { type: 'note', text: '03 – 17 – 58', postitId: 'safety-valve', wave: 5 },
   { type: 'note', text: 'Still reading? Good. What comes next is not on this board.', position: { top: '86%', left: '30%' }, rotation: 1, wave: 5 },
