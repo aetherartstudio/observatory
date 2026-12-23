@@ -197,8 +197,8 @@ const PINBOARD_ITEMS = [
   { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'why-shilin', text: 'Every sighting clusters around Shilin. WHY SHILIN?', color: '#85c1e9', rotation: 1, position: { top: '74%', left: '80%' }, author: 'researcher' },
   // Wave 3
   { wave: 3, releaseDay: 1, type: 'diagram', position: { top: '2%', left: '82%' }, rotation: -1, title: 'DIRECTIONS SINCE NOVEMBER 4', description: 'One arrow per sighting since November 4th. They all cross at one place.' },
-  { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', text: 'They are not wandering. They are looking for the Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
-  { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: 'The Source. Source of WHAT? What is it for?', color: '#f7dc6f', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
+  { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', text: 'The Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
+  { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: '“The Source.” Nothing else. What does she mean?', color: '#f7dc6f', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
   { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'He knows where he is going. I don’t.', color: '#85c1e9', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
   { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-23', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
@@ -240,7 +240,7 @@ const CASSETTE_TAPES = [
   // Wave 2
   { id: 'T-03', wave: 2, releaseDay: 2, requiresSafe: false, label: 'T-03: The Call', description: 'A recorded phone call — he rings M. about the unstamped note in his mailbox: he cannot write back to a note. Her voice for the first time, thin and calm through the line. He describes the diminished readings. She is unsurprised: "Of course they are losing it. They carry what we cannot hold." He asks what that means. A silence long enough to hurt. Click. Then his voice alone: "She wasn\'t surprised. Why wasn\'t she surprised?"', audioUrl: null },
   // Wave 3
-  { id: 'T-04', wave: 3, releaseDay: 2, requiresSafe: false, label: 'T-04: Vectors', description: 'Dictated at the desk, papers shuffling. "Every sighting for two weeks. Every kind, every city, same direction." He hesitates before the word: "M. already has a name for it. She calls it... the Source. I don\'t know what it is. I intend to find out."', audioUrl: null },
+  { id: 'T-04', wave: 3, releaseDay: 2, requiresSafe: false, label: 'T-04: Vectors', description: 'Dictated at the desk, papers shuffling. "Every sighting for two weeks. Every kind, every city, same direction." A note came from M. today — two words, nothing else. He hesitates before saying them: "She wrote... the Source. I don\'t know what it is. I intend to find out."', audioUrl: null },
   // Wave 4
   { id: 'T-05', wave: 4, releaseDay: 0, requiresSafe: false, label: 'T-05: The Site', description: 'At the Shilin location, with M. present. Almost no narration — night insects, distant market, and underneath, a low warm hum the recorder half-catches. A whispered exchange: "Do you feel that?" — "It feels you." Long silence. Then the hum stops, and the night insects are suddenly loud. "...It\'s gone."', audioUrl: null },
   // Wave 5
