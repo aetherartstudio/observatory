@@ -198,6 +198,7 @@ const PINBOARD_ITEMS = [
   // Wave 3
   { wave: 3, releaseDay: 1, type: 'diagram', position: { top: '2%', left: '82%' }, rotation: -1, title: 'DIRECTIONS SINCE NOVEMBER 4', description: 'One arrow per sighting since November 4th. They all cross at one place.' },
   { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', text: 'They are not wandering. They are looking for the Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
+  { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: 'The Source. Source of WHAT? What is it for?', color: '#f7dc6f', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
   { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'He knows where he is going. I don’t.', color: '#85c1e9', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
   { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-23', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
