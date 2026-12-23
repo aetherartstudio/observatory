@@ -1978,6 +1978,14 @@ body {
   transform: scale(1.08) !important;
   z-index: 10;
 }
+/* The creature sketches: half size on the board to leave room, same size when zoomed */
+.pinboard-sketch.pinboard-sketch-half {
+  width: 6cqw;
+}
+.pinboard-sketch.pinboard-sketch-half.sketch-zoomed-active {
+  transform: translate(-50%, -50%) rotate(0deg) scale(8) !important;
+}
+.pinboard-sketch.pinboard-sketch-half > .pin-thumb { transform: translateX(-50%) scale(0.75); }
 /* Small prints (street-camera shots): 35% smaller on the board, same size when zoomed */
 .pinboard-sketch.pinboard-print-small {
   width: 7.8cqw;

@@ -39,14 +39,14 @@ const SIGHTINGS = [
   { wave: 3, releaseDay: 0, date: '2024-11-08', time: '05:12:40', location: 'TPE-07 / TAIPEI-TW', observer: 'R-14', type: 'Type 1', description: 'Fugu back at the same street lanterns, third night running. Alone. No sprint. Before leaving he turned and faced north. Held it for 3 min. ENERGY STATUS: DIMINISHED.' },
   { wave: 3, releaseDay: 1, date: '2024-11-12', time: '21:45:33', location: 'FUK-02 / FUKUOKA-JP', observer: 'R-22', type: 'Type 2', description: 'Mr Q appeared on the harbour wall in a flash of light. No approach seen on any camera. Performed for dock workers for 2 min, stopped mid-routine. Turned south-west. Second flash — gone. Reported in Osaka three days ago, 480 km away. ENERGY STATUS: DIMINISHED.' },
   { wave: 3, releaseDay: 3, date: '2024-11-18', time: '03:28:51', location: 'TPE-30 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Muncha found Fugu on a riverside path. First time two are recorded together in this city. No feeding, no sprint. They stood side by side for 7 min, then both faced north.' },
-  { wave: 3, releaseDay: 4, date: '2024-11-20', time: '03:17:58', location: '------ / ??????-??', observer: '---', type: '-------', description: '%%SIGNAL ANOMALY. NO OBSERVER ON RECORD. CLOCK HELD AT THIS READING.%%', isAnomaly: true },
+  { wave: 3, releaseDay: 4, date: '2024-11-20', time: '03:17:58', location: '------ / ??????-??', observer: '---', type: '-------', description: '%%SIGNAL ANOMALY. NO OBSERVER ON RECORD. CLOCK HELD AT THIS READING.%%', isAnomaly: true, hold: 7 },
   { wave: 3, releaseDay: 5, date: '2024-11-24', time: '01:14:55', location: 'TPE-25 / TAIPEI-TW', observer: 'R-31', type: 'Type 1', description: 'Fugu crossed the city northward in short sprints, the stops between them getting shorter. A man followed him on foot for close to 3 hours, carrying a tape recorder — not one of ours. Lost sight of both north of the river.' },
   { wave: 3, releaseDay: 6, date: '2024-11-28', time: '01:55:08', location: 'TPE-07 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Groovix, Fugu, Muncha, Mr Q. Small park, north of the city. First joint sighting of all four. Duration: 12 min 44 sec. No performance, no dance, no sprint. Final 3 min: all four facing north. ENERGY STATUS: DIMINISHED — all.' },
   // Wave 4
   { wave: 4, releaseDay: 0, date: '2024-11-29', time: '18:42:10', location: 'SHI-02 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Fugu, Muncha, Groovix, Mr Q. Night market, main gate. Crossed the crowd in single file. No interaction with stalls or people. Lost in the lanes behind the market. ENERGY STATUS: DIMINISHED — all.' },
   { wave: 4, releaseDay: 1, date: '2024-12-01', time: '05:35:22', location: 'SHI-05 / TAIPEI-TW', observer: 'R-31', type: null, description: 'Muncha and Groovix leaving the market lanes at dawn. Muncha inflated to 1.5x beside a quarrelling couple — first inflation since October. Groovix in steady rhythm. ENERGY STATUS: RECOVERING.' },
   { wave: 4, releaseDay: 2, date: '2024-12-02', time: '22:10:47', location: 'SHI-07 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Mr Q, last of the four, turned into a side street east of the market. Flash. Not seen again before dawn. ENERGY STATUS: RECOVERING.' },
-  { wave: 4, releaseDay: 3, date: '2024-12-04', time: '04:02:48', location: '03-17-58 / ??????-??', observer: '---', type: '-------', description: '%%SIGNAL ANOMALY. COORDINATES DO NOT RESOLVE. ENTRY FLAGGED.%%', isAnomaly: true },
+  { wave: 4, releaseDay: 3, date: '2024-12-04', time: '04:02:48', location: '03-17-58 / ??????-??', observer: '---', type: '-------', description: '%%SIGNAL ANOMALY. COORDINATES DO NOT RESOLVE. ENTRY FLAGGED.%%', isAnomaly: true, hold: 14 },
   { wave: 4, releaseDay: 4, date: '2024-12-05', time: '06:10:03', location: 'SHI-02 / TAIPEI-TW', observer: 'R-31', type: null, description: 'Fugu, Muncha, Groovix, Mr Q. Market gate, dawn. Fugu: sprints, full speed. Muncha: inflation 2x. Groovix: sustained rhythm. Mr Q: full routine, victory pose. ENERGY STATUS: RESTORED — all.' },
 ];
 
@@ -113,7 +113,7 @@ const SHILIN_DOTS = [
   { id: 's6', wave: 3, releaseDay: 4, date: '2024-11-19', time: '14:05:00', location: 'Taipei 101 — Tower Base', left: '59.6%', top: '86.4%', description: 'Fugu at the tower base, staring up at the lit façade for 5 min. No sprint. Walked away north.' },
   // Wave 4
   { id: 's0', wave: 4, releaseDay: 0, date: '2024-11-30', time: '05:20:00', location: 'Shilin Night Market — Main Gate', left: '39.6%', top: '24.6%', description: 'Fugu leaving the lanes at first light. Three sprints in one street. First sprints recorded since October.' },
-  { id: 's8', wave: 4, releaseDay: 1, date: '2024-11-30', time: '18:50:00', location: 'Shilin — temple forecourt', left: '38.4%', top: '31.0%', description: 'Mr Q at dusk, walking north-east, fast. Did not stop for the crowd.' },
+  { id: 's8', wave: 4, releaseDay: 1, date: '2024-11-30', time: '18:50:00', location: 'Shilin — Cixian Temple forecourt', left: '38.4%', top: '31.0%', description: 'Mr Q at dusk, walking north-east, fast. Did not stop for the crowd.' },
   { id: 'source', wave: 4, releaseDay: 2, date: '????-??-??', time: '??:??:??', replacedByWave: 5, location: '[THE SOURCE — POSITION NOT RESOLVED]', left: '44.7%', top: '24.9%', description: 'Signal narrowed to one street. Position not resolved.', isSource: true },
   // Wave 5
   { id: 'source-revealed', wave: 5, releaseDay: 0, date: '2024-12-07', time: '03:00:00', location: 'The Source — 3F, No. 72, Wenlin Rd, Shilin', left: '40.4%', top: '28.2%', description: 'Signal resolved. Stationary. Third floor. The door is open.', isSource: true },
@@ -161,12 +161,12 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 10, type: 'sketch', image: 'groovix-sketch-1.webp', position: { top: '50%', left: '4%' }, rotation: -3, label: '' },
   { wave: 1, releaseDay: 9, type: 'sketch', image: 'muncha-sketch-2.webp', position: { top: '52%', left: '48%' }, rotation: 4, label: '' },
   // Street-camera prints (Wave 1) — each matches a terminal report / map dot in the same city
-  { wave: 1, releaseDay: 9, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera, two nights on. Groovix, in full.', replacedByWave: 4 },
-  { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.', replacedByWave: 4 },
-  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera. Something tall, crossing the yard. Blurred.', replacedByWave: 4 },
-  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '30%', left: '84%' }, rotation: -2, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.', replacedByWave: 4 },
-  { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Street camera. Something small, gone round the corner before it could be seen.', replacedByWave: 4 },
-  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'The big-mouthed one found the camera before it found him.', replacedByWave: 4 },
+  { wave: 1, releaseDay: 9, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera, two nights on. Groovix, in full.' },
+  { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.' },
+  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera. Something tall, crossing the yard. Blurred.' },
+  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '30%', left: '84%' }, rotation: -2, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.' },
+  { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Street camera. Something small, gone round the corner before it could be seen.' },
+  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'The big-mouthed one found the camera before it found him.' },
   // First colour pictures (Wave 1, second week) — PLACEHOLDER images until the real polaroids arrive
   { wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-muncha-bangkok.webp', position: { top: '60%', left: '71%' }, rotation: 3, label: 'Bangkok', caption: 'First colour picture. Muncha, mid-meal, in broad daylight.' },
   { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-groovix-venice.jpg', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach', caption: 'Groovix, dancing on the boardwalk. People filming.' },
@@ -191,7 +191,7 @@ const PINBOARD_ITEMS = [
   { wave: 2, releaseDay: 7, type: 'postit', asset: 'postit-18.webp', id: 'light', text: 'A lantern. A billboard. A street light. They stop for LIGHT now. What are they looking for?', color: '#f7dc6f', rotation: 2, position: { top: '72%', left: '61%' }, author: 'researcher' },
   { wave: 2, releaseDay: 7, type: 'postit', asset: 'postit-14.webp', id: 'm-not-from-here', text: 'They cannot recharge here. Home is too far.', color: '#f5b7b1', rotation: -2, position: { top: '55%', left: '22%' }, author: 'm' },
   // Wave 4
-  { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'dusk-dawn', text: 'They go in at dusk. They come out at dawn. Where do they spend the night?', color: '#85c1e9', rotation: 1, position: { top: '49%', left: '85%' }, author: 'researcher' },
+  { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'dusk-dawn', text: 'They go in at dusk. They come out at dawn. Where do they spend the night?', color: '#85c1e9', rotation: 1, position: { top: '24%', left: '37%' }, author: 'researcher' },
   // Wave 3
   { wave: 3, releaseDay: 1, type: 'diagram', position: { top: '2%', left: '82%' }, rotation: -1, title: 'DIRECTIONS SINCE NOVEMBER 4', description: 'One arrow per sighting since November 4th. They all cross at one place.' },
   { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', id: 'm-source', text: 'The Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
@@ -201,14 +201,14 @@ const PINBOARD_ITEMS = [
   { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'Fugu knows where he is going. I don’t.', color: '#85c1e9', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
   { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-27', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
-  { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-11.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', color: '#f1948a', rotation: -3, position: { top: '30%', left: '59%' }, author: 'researcher' },
-  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '2%', left: '12%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector. One number.' },
-  { wave: 4, releaseDay: 2, type: 'postit', asset: 'postit-16.webp', id: 'readings', text: '12 → 34 → 47 → 58. One street.', color: '#85c1e9', rotation: -2, position: { top: '22%', left: '13%' }, author: 'researcher' },
-  { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '53%', left: '61%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor. They did not turn round.' },
-  { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The crystal is NOT.', color: '#f7dc6f', rotation: 3, position: { top: '68%', left: '49%' }, author: 'researcher' },
+  { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-11.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', color: '#f1948a', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
+  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '49%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector. One number.' },
+  { wave: 4, releaseDay: 2, type: 'postit', asset: 'postit-16.webp', id: 'readings', text: '12 → 34 → 47 → 58. One street.', color: '#85c1e9', rotation: -2, position: { top: '22%', left: '6%' }, author: 'researcher' },
+  { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor. They did not turn round.' },
+  { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The crystal is NOT.', color: '#f7dc6f', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
   // Wave 5
   { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', text: 'I sat with it. Eleven minutes. It likes company.', color: '#f5b7b1', rotation: -3, position: { top: '68%', left: '4%' }, author: 'm' },
-  { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '2%', left: '20%' }, rotation: -2, label: 'The Source', caption: 'They came to sit with it. It is brighter today.' },
+  { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source', caption: 'They came to sit with it. It is brighter today.' },
 ];
 
 // UV layer content: annotations from Wave 3.

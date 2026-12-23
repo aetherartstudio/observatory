@@ -116,7 +116,7 @@ class SightingTerminal {
       WaveSystem.trackEngagement('terminalEntry', `${entry.date}-${entry.time}`);
       this.currentIndex++;
       // An anomaly stays on screen long enough to be read and noted
-      setTimeout(() => this.showNextEntry(), entry.isAnomaly ? 12000 : this.entryDelay);
+      setTimeout(() => this.showNextEntry(), entry.isAnomaly ? (entry.hold || 7) * 1000 : this.entryDelay);
     });
   }
 

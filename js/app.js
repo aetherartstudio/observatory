@@ -639,7 +639,7 @@
 
       } else if (item.type === 'sketch') {
         const div = document.createElement('div');
-        div.className = 'pinboard-sketch';
+        div.className = 'pinboard-sketch pinboard-sketch-half';
         div.style.top = item.position.top;
         div.style.left = item.position.left;
         div.style.transform = `rotate(${item.rotation}deg)`;
