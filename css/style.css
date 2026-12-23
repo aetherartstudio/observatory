@@ -1548,12 +1548,12 @@ body {
 }
 /* UV content embedded inside post-its — flows inline after normal text */
 .postit-uv-content {
-  margin-top: 0.6em;
+  margin-top: 0.4em;
   font-family: var(--font-handwriting);
-  font-size: 1em;
+  font-size: 0.72em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  line-height: 1.3;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
   color: #88aaff;
   text-shadow:
     0 0 4px #6090ff,
@@ -1914,6 +1914,7 @@ body {
 .feed-anomaly {
   border-left-color: rgba(255, 50, 50, 0.5) !important;
   animation: feedAnomaly 0.8s ease-in-out 2 !important;
+  opacity: 1 !important;
 }
 .feed-anomaly .feed-date { color: rgba(255, 100, 50, 0.7); }
 .feed-anomaly .feed-location { color: #ff5555; }

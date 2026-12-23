@@ -34,6 +34,13 @@
       }
       updateZoneVisibility();
       updateUVToggleVisibility();
+      // Stepping through waves in the debug panel: fetch the other desk
+      // pictures once, so the desk changes at once instead of after a download
+      if (e.detail && e.detail.debug && !window._deskArtPreloaded) {
+        window._deskArtPreloaded = true;
+        ['room-bg_no-lamp.jpg', 'room-bg-lamp.jpg', 'room-bg_safe closed_monitor.jpg', 'Room-bg_opened safe_no-monitor.jpg', 'Room-bg_opened safe-monitor.jpg']
+          .forEach(n => { new Image().src = 'assets/' + n + '?v=4'; });
+      }
     });
 
     // Subtle notification when a new wave is earned

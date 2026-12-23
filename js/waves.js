@@ -266,11 +266,13 @@ const WaveSystem = (function() {
     });
     if (bestDays === null) return null;
     const when = new Date(LAUNCH_DATE.getTime() + bestDays * 86400000);
-    // Diegetic timestamp: always the small hours, Taipei time
+    // Shown as a countdown: a calendar date would be the real one, which does
+    // not match the dates in the story, and the station has no home time zone
+    const inDays = Math.max(1, Math.ceil(bestDays - contentDays()));
     const y = when.getUTCFullYear();
     const m = String(when.getUTCMonth() + 1).padStart(2, '0');
     const d = String(when.getUTCDate()).padStart(2, '0');
-    return { date: `${y}-${m}-${d}`, label: `${m}-${d} 03:00 TST` };
+    return { date: `${y}-${m}-${d}`, label: inDays === 1 ? 'IN 1 DAY' : `IN ${inDays} DAYS` };
   }
 
   // ===== ENGAGEMENT API (v12: cosmetic flags only) =====

@@ -10,11 +10,19 @@ class SightingTerminal {
     this.typeSpeed = 25;
     this.entryDelay = 2000;
     this.running = false;
+    // The feed follows new text only while the reader is at the bottom:
+    // scrolling up to re-read an entry stops it jumping away.
+    this.follow = true;
+    this.container.addEventListener('scroll', () => {
+      const c = this.container;
+      this.follow = c.scrollHeight - c.scrollTop - c.clientHeight < 40;
+    });
   }
 
   start() {
     if (this.running) return;
     this.running = true;
+    this.follow = true;
     this.container.innerHTML = '';
     const header = this.container.parentElement.querySelector('.terminal-header');
     if (header) {
@@ -107,7 +115,8 @@ class SightingTerminal {
       // Track that this entry was read (engagement-based wave progression)
       WaveSystem.trackEngagement('terminalEntry', `${entry.date}-${entry.time}`);
       this.currentIndex++;
-      setTimeout(() => this.showNextEntry(), this.entryDelay);
+      // An anomaly stays on screen long enough to be read and noted
+      setTimeout(() => this.showNextEntry(), entry.isAnomaly ? 12000 : this.entryDelay);
     });
   }
 
@@ -156,6 +165,7 @@ class SightingTerminal {
   }
 
   scrollToBottom() {
+    if (!this.follow) return;
     this.container.scrollTop = this.container.scrollHeight;
   }
 
