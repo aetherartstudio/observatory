@@ -396,11 +396,17 @@
     return '';
   }
 
-  // Global map overlay for the current wave (Taipei-button variant from W3)
+  // The Taipei view (button + detail map) opens with its first visible dot:
+  // Wave 3, day 4 — until then nothing on the map names the destination.
+  function taipeiViewOpen() {
+    return WaveSystem.getVisibleContent(SHILIN_DOTS).length > 0;
+  }
+
+  // Global map overlay (Taipei-button variant once the Taipei view is open)
   function updateMapOverlay() {
     const mapOverlay = document.getElementById('map-overlay');
     if (!mapOverlay) return;
-    const mapFile = WaveSystem.getWave() >= 3
+    const mapFile = taipeiViewOpen()
       ? 'Left Monitor_screenMapwithButton.webp'
       : 'Left Monitor_screenMap.webp';
     mapOverlay.style.backgroundImage = `url('assets/${mapFile}')`;
@@ -412,7 +418,7 @@
     if (!zoomBtn || !zoomOutBtn) return;
 
     // Show zoom button from Wave 3+ (Shilin zoom introduced in W3, v12)
-    if (WaveSystem.getWave() >= 3) {
+    if (taipeiViewOpen()) {
       if (!mapZoomActive) zoomBtn.classList.add('visible');
     } else {
       zoomBtn.classList.remove('visible');
@@ -495,7 +501,7 @@
     mapScreen.style.display = '';
     mapInfo.classList.remove('active');
     zoomOutBtn.classList.remove('visible');
-    if (WaveSystem.getWave() >= 3) zoomBtn.classList.add('visible');
+    if (taipeiViewOpen()) zoomBtn.classList.add('visible');
 
     updateMapOverlay();
   }
