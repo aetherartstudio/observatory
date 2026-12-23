@@ -14,7 +14,7 @@
 //   W2  +14d  "Something is wrong"           (with the Fading)
 //   W3  +22d  "Converging on Taipei"         (Phase 4 opens)
 //   W4  +29d  "The Source is in Shilin"      (safe puzzle live)
-//   W5  +36d  "The full picture"             (gallery bridge)
+//   W5  +34d  "The full picture"             (gallery bridge)
 
 const WaveSystem = (function() {
   'use strict';
@@ -33,10 +33,10 @@ const WaveSystem = (function() {
   // Gallery opening day (Week 12). Flips the Source Monitor from
   // installation footage to the live crystal feed. Adjust to the real
   // date once the Gallery team fixes it.
-  const GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 38 * 86400000);
+  const GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 36 * 86400000);
 
   // Time gates: days since LAUNCH_DATE for each wave (v12 offsets)
-  const TIME_GATES = { 1: 0, 2: 14, 3: 22, 4: 29, 5: 36 };
+  const TIME_GATES = { 1: 0, 2: 14, 3: 22, 4: 29, 5: 34 };
 
   // ===== STATE (cosmetic flags only — safe to lose) =====
   let state = {
@@ -85,7 +85,11 @@ const WaveSystem = (function() {
   }
 
   function isGalleryLive() {
-    if (state.debugOverride !== null) return state.debugOverride >= MAX_WAVE;
+    // Debug: live from the opening day of the last wave (ALL = whole wave)
+    if (state.debugOverride !== null) {
+      const openDay = Math.round((GALLERY_DATE - LAUNCH_DATE) / 86400000) - TIME_GATES[MAX_WAVE];
+      return state.debugOverride >= MAX_WAVE && (state.debugDay === null || state.debugDay >= openDay);
+    }
     return Date.now() >= GALLERY_DATE.getTime();
   }
 
