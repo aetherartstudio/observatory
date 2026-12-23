@@ -220,6 +220,7 @@ const PINBOARD_UV = [
   { type: 'note', text: 'They JUMP. A flash, no approach. See Fukuoka.', postitId: 'far-apart', wave: 3, releaseDay: 1 },
   { type: 'note', text: 'A source of LIGHT? They stop for every lamp they pass.', postitId: 'm-source', wave: 3, releaseDay: 2 },
   { type: 'note', text: 'Where the lines cross = her Source? Then it is in TAIPEI.', postitId: 'what-source', wave: 3, releaseDay: 3 },
+  { type: 'note', text: 'Only FOUR. One of each. They jump from place to place.', postitId: 'everywhere', wave: 3, releaseDay: 5 },
   { type: 'note', text: 'North of the river. All four face it.', postitId: 'fugu-direction', wave: 3, releaseDay: 6 },
   // Wave 4
   { type: 'note', text: 'Source dot matches. Confirm with M.', postitId: 'convergence-all', wave: 4 },
