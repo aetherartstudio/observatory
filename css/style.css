@@ -795,6 +795,12 @@ body {
 }
 
 /* Sightings from earlier waves fade: bright = recent */
+.map-dot.map-dot-fading {
+  filter: brightness(0.8) saturate(0.85);
+}
+.map-dot.map-dot-fading:hover {
+  filter: none;
+}
 .map-dot.map-dot-old {
   filter: brightness(0.6) saturate(0.7);
 }

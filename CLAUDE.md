@@ -40,7 +40,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
   opened earlier the safe holds `SAFE_TEASER`), sourceMonitor W5, Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
   without the torch (`room-bg_no-lamp.jpg`), W3+ `room-bg-lamp.jpg`; bump the `?v=` in
   `updateRoomBackground()` and index.html when replacing either
-- Only T-06 and the dossier are behind the safe; the safe gates content, never
+- Only the dossier is behind the safe (M.'s interview is part of it — there is no T-06); the safe gates content, never
   wave progression. THE COMBINATION IS DELIBERATELY NOT WRITTEN IN THIS REPO
   (it is public) — ask the user; never add it to code, comments or docs here
 - Safe-code hint ladder: the code appears ONLY in the terminal anomalies in data.js — W3
@@ -87,9 +87,8 @@ All zones are positioned as percentage-based overlays on the room background ima
   `Room-bg_opened safe-monitor.jpg` (W5)
 
 ### Cassette Player
-- 6 tapes (v13 dictaphone lineup): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
-  T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4),
-  T-06 The Interview (W5, safe-locked)
+- 5 tapes (dictaphone lineup; T-06 was removed Dec 2026, the interview moved into the dossier): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
+  T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4 day 3)
 - Assets `tape1.png`–`tape6.png` with label overlays `tapeN label.png`
 - Tape text is composited onto the clean `cassette.png` base (in `assets/old assets/`) in the Quentin font
   (~140px wide at font size 45; on-cassette text at (155,50), label text at (49,22)
@@ -166,7 +165,9 @@ git push   # auto-deploys to GitHub Pages
 ## Open Items (as of 2026-12-24)
 - Waves 4–5 were redesigned (Dec 2026): W4 = the four recover in Shilin, M. brings the
   detector, the Source room is found on day 3, the crystal itself is fading; W5 = Monitor C
-  relays the detector, with a drawn crystal whose brightness follows the reading
+  relays the detector, with a drawing whose brightness follows the reading
+- WORDING: never "the crystal" in any story text or screen label — always "the Source"
+- Map dots fade by age in days (`WaveSystem.getItemAgeDays`): 2+ days fading, 4+ old, 7+ older
 - "Lightworkers" and the full explanation (the crystal absorbs every energy on Earth) belong
   in the dossier only — the desk says it lightly
 - Still to produce: sketches of the detector and of the Source room (W4), final photo of people

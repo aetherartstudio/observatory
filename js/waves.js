@@ -196,6 +196,14 @@ const WaveSystem = (function() {
     return daysSinceLaunch();
   }
 
+  // How many days an item has been on the desk (0 = arrived today)
+  function getItemAgeDays(item) {
+    const today = debugShowsWholeWave()
+      ? TIME_GATES[state.debugOverride] + waveLength(state.debugOverride) - 1
+      : contentDays();
+    return Math.max(0, today - ((TIME_GATES[item.wave] || 0) + (item.releaseDay || 0)));
+  }
+
   function debugShowsWholeWave() {
     return state.debugOverride !== null && state.debugDay === null;
   }
@@ -476,6 +484,7 @@ const WaveSystem = (function() {
     daysSinceLaunch,
     daysIntoWave,
     timeGateMet,
+    getItemAgeDays,
     setDay: setDayDebug,
     stepDay: stepDayDebug
   };

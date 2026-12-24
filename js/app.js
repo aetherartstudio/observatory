@@ -397,9 +397,12 @@
 
   // Dots from earlier waves fade, so the brightest dots are always the most recent sightings
   function mapDotAgeClass(dot) {
-    const age = WaveSystem.getWave() - dot.wave;
-    if (age >= 2) return ' map-dot-older';
-    if (age === 1) return ' map-dot-old';
+    // ...and inside a wave they fade day by day
+    const waves = WaveSystem.getWave() - dot.wave;
+    const days = WaveSystem.getItemAgeDays(dot);
+    if (waves >= 2 || days >= 7) return ' map-dot-older';
+    if (waves === 1 || days >= 4) return ' map-dot-old';
+    if (days >= 2) return ' map-dot-fading';
     return '';
   }
 
@@ -1391,7 +1394,7 @@
       </div>`;
 
     coherenceEl.innerHTML = crystal + `
-      <div class="source-coherence-label">CRYSTAL READING</div>
+      <div class="source-coherence-label">SOURCE READING</div>
       <div class="source-coherence-bar">
         <div class="source-coherence-fill" style="width: ${coherence}%"></div>
       </div>

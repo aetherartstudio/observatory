@@ -44,7 +44,7 @@ const SIGHTINGS = [
   { wave: 3, releaseDay: 6, date: '2024-11-28', time: '01:55:08', location: 'TPE-07 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Groovix, Fugu, Muncha, Mr Q. Small park, north of the city. First joint sighting of all four. Duration: 12 min 44 sec. No performance, no dance, no sprint. Final 3 min: all four facing north. ENERGY STATUS: DIMINISHED — all.' },
   // Wave 4
   { wave: 4, releaseDay: 0, date: '2024-11-29', time: '18:42:10', location: 'SHI-02 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Fugu, Muncha, Groovix, Mr Q. Night market, main gate. Crossed the crowd in single file. No interaction with stalls or people. Lost in the lanes behind the market. ENERGY STATUS: DIMINISHED — all.' },
-  { wave: 4, releaseDay: 1, date: '2024-12-01', time: '05:35:22', location: 'SHI-05 / TAIPEI-TW', observer: 'R-31', type: null, description: 'Muncha and Groovix leaving the market lanes at dawn. Muncha inflated to 1.5x beside a quarrelling couple — first inflation since October. Groovix in steady rhythm. ENERGY STATUS: RECOVERING.' },
+  { wave: 4, releaseDay: 1, date: '2024-12-01', time: '05:35:22', location: 'SHI-05 / TAIPEI-TW', observer: 'R-31', type: null, description: 'Muncha and Groovix leaving the market lanes at dawn. Muncha inflated to 1.5x beside a quarrelling couple — first normal inflation since October. Groovix in steady rhythm. ENERGY STATUS: RECOVERING.' },
   { wave: 4, releaseDay: 2, date: '2024-12-02', time: '22:10:47', location: 'SHI-07 / TAIPEI-TW', observer: 'R-14', type: null, description: 'Mr Q, last of the four, turned into a side street east of the market. Flash. Not seen again before dawn. ENERGY STATUS: RECOVERING.' },
   { wave: 4, releaseDay: 3, date: '2024-12-04', time: '04:02:48', location: '03-17-58 / ??????-??', observer: '---', type: '-------', description: '%%SIGNAL ANOMALY. COORDINATES DO NOT RESOLVE. ENTRY FLAGGED.%%', isAnomaly: true, hold: 14 },
   { wave: 4, releaseDay: 4, date: '2024-12-05', time: '06:10:03', location: 'SHI-02 / TAIPEI-TW', observer: 'R-31', type: null, description: 'Fugu, Muncha, Groovix, Mr Q. Market gate, dawn. Fugu: sprints, full speed. Muncha: inflation 2x. Groovix: sustained rhythm. Mr Q: full routine, victory pose. ENERGY STATUS: RESTORED — all.' },
@@ -109,7 +109,7 @@ const SHILIN_DOTS = [
   { id: 's1', wave: 3, releaseDay: 5, date: '2024-11-23', time: '15:40:00', location: 'Taipei Arena', left: '52.5%', top: '68.0%', description: 'Fugu, Muncha and Groovix together at the concert exit, under the floodlights. First time three are recorded together. Further north than any report so far.' },
   { id: 's3', wave: 3, releaseDay: 4, date: '2024-11-20', time: '11:30:00', location: 'Longshan Temple', left: '27.1%', top: '83.2%', description: 'Muncha between the food stalls at the temple gate for 15 min. Did not feed. No inflation. Left heading north.' },
   { id: 's4', wave: 3, releaseDay: 5, date: '2024-11-21', time: '02:10:00', location: 'Chiang Kai-shek Memorial Hall — Liberty Square', left: '37.1%', top: '84.2%', description: 'Groovix alone in the middle of the square at night, swaying slowly. First report of him in the city.' },
-  { id: 's11', wave: 3, releaseDay: 6, date: '2024-11-26', time: '01:50:00', location: 'Rose garden — north of the river', left: '48.0%', top: '22.5%', description: 'Fugu paused at the rose beds. Duration 2 min 10 sec. No other activity recorded.' },
+  { id: 's11', wave: 3, releaseDay: 6, date: '2024-11-26', time: '01:50:00', location: 'Rose garden — north of the river', left: '42.0%', top: '22.0%', description: 'Fugu paused at the rose beds. Duration 2 min 10 sec. No other activity recorded.' },
   { id: 's6', wave: 3, releaseDay: 4, date: '2024-11-19', time: '14:05:00', location: 'Taipei 101 — Tower Base', left: '59.6%', top: '86.4%', description: 'Fugu at the tower base, staring up at the lit façade for 5 min. No sprint. Walked away north.' },
   // Wave 4
   { id: 's0', wave: 4, releaseDay: 0, date: '2024-11-30', time: '05:20:00', location: 'Shilin Night Market — Main Gate', left: '39.6%', top: '24.6%', description: 'Fugu leaving the lanes at first light. Three sprints in one street. First sprints recorded since October.' },
@@ -139,8 +139,8 @@ const JOURNAL_PAGES = [
   { wave: 4, releaseDay: 1, page: 10, date: 'December 1st', text: 'Two nights in Shilin. Both nights I followed them into the lanes behind the market, and both nights I lost them within minutes. They go in worn out. They come out at dawn like the creatures I first wrote about. Something in there is feeding them.<br><br>A district is not an address. I called M. She is coming.', marginNote: null, contentType: 'text' },
   { wave: 4, releaseDay: 2, page: 11, date: 'December 2nd', text: 'M. arrived with a wooden case. Inside, an instrument she calls a detector. I asked her where the Source is. “Close. I can feel that it is close. I cannot tell you which door. This can.”<br><br>It shows one number. In my room it read 12. At the market gate, 34. We walked the lanes like children playing warmer, colder. 47. 58. One street. Then it was dawn, and the number sank.', marginNote: null, contentType: 'text' },
   { wave: 4, releaseDay: 3, page: 12, date: 'December 4th', text: 'We waited in the street. After three they came, one by one, and went in through a door I had walked past twice. It was not locked. Three flights of stairs. A second door.<br><br>A dark room, and in the middle of it a crystal taller than I am, lit from inside, blue-white. The walls were moving with light, gold, like sparks that never land. The four stood in front of it. They did not turn round.<br><br>Then the hum. I felt it in my chest before I heard it. The detector read 71.', marginNote: 'Back at the desk, the terminal clock had frozen at the moment the hum began. I have seen that reading before.', contentType: 'text' },
-  { wave: 4, releaseDay: 4, page: 13, date: 'December 5th', text: 'The four are themselves again. The crystal is not well.<br><br>Last night it was blue-white and the walls were gold. This evening it is dimmer. Its pulse is slower, and the light on the walls has gone dull, with darker threads running through it. Nobody needs an instrument to see it.<br><br>I cannot stay in that room, so we left the detector there. 71 when the hum ended. 52 by the next evening. I blamed the traffic. But it fell fastest at four in the morning, when the street was silent.<br><br>M.: “It is not this street. It listens further than we do.”', marginNote: 'What wears them down wears it down too. If it goes out, so do they.', contentType: 'text' },
-  { wave: 5, releaseDay: 0, page: 14, date: 'December 7th', text: 'A second screen on the stand by my desk. It shows what the detector in that room measures, night and day. The pattern is plain: the reading falls when the world is tense, and holds when it is quiet.<br><br>Last night M. sat with the crystal. She did nothing. She breathed. Eleven minutes. The room grew lighter before the number moved.<br><br>It can be helped. I do not think two people are enough.', marginNote: null, contentType: 'text' },
+  { wave: 4, releaseDay: 4, page: 13, date: 'December 5th', text: 'The four are themselves again. The Source is not well.<br><br>Last night it was blue-white and the walls were gold. This evening it is dimmer. Its pulse is slower, and the light on the walls has gone dull, with darker threads running through it. Nobody needs an instrument to see it.<br><br>I cannot stay in that room, so we left the detector there. 71 when the hum ended. 52 by the next evening. I blamed the traffic. But it fell fastest at four in the morning, when the street was silent.<br><br>M.: “It is not this street. It listens further than we do.”', marginNote: 'What wears them down wears it down too. If it goes out, so do they.', contentType: 'text' },
+  { wave: 5, releaseDay: 0, page: 14, date: 'December 7th', text: 'A second screen on the stand by my desk. It shows what the detector in that room measures, night and day. The pattern is plain: the reading falls when the world is tense, and holds when it is quiet.<br><br>Last night M. sat with the Source. She did nothing. She breathed. Eleven minutes. The room grew lighter before the number moved.<br><br>It can be helped. I do not think two people are enough.', marginNote: null, contentType: 'text' },
   // Wave 5
 ];
 
@@ -202,10 +202,10 @@ const PINBOARD_ITEMS = [
   { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-27', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
   { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-11.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', color: '#f1948a', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
-  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '49%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector. One number.' },
+  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '49%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector.' },
   { wave: 4, releaseDay: 2, type: 'postit', asset: 'postit-16.webp', id: 'readings', text: '12 → 34 → 47 → 58. One street.', color: '#85c1e9', rotation: -2, position: { top: '22%', left: '6%' }, author: 'researcher' },
   { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor. They did not turn round.' },
-  { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The crystal is NOT.', color: '#f7dc6f', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
+  { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The Source is NOT.', color: '#f7dc6f', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
   // Wave 5
   { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', text: 'I sat with it. Eleven minutes. It likes company.', color: '#f5b7b1', rotation: -3, position: { top: '68%', left: '4%' }, author: 'm' },
   { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source', caption: 'They came to sit with it. It is brighter today.' },
@@ -224,7 +224,7 @@ const PINBOARD_UV = [
   { type: 'note', text: 'Only FOUR. One of each. They jump from place to place.', postitId: 'everywhere', wave: 3, releaseDay: 5 },
   { type: 'note', text: 'North of the river. All four face it.', postitId: 'fugu-direction', wave: 3, releaseDay: 6 },
   // Wave 4
-  { type: 'note', text: 'The corrupted reports. One number keeps coming back.', postitId: 'feed-hint', wave: 4, releaseDay: 3, replacedByWave: 5 },
+  { type: 'note', text: 'corrupted reports', postitId: 'feed-hint', wave: 4, releaseDay: 3, replacedByWave: 5 },
   // Wave 3
   { type: 'note', text: 'M. knows more than she says.', postitId: 'm-not-from-here', wave: 3, releaseDay: 4 },
   // Wave 5
@@ -236,7 +236,7 @@ const PINBOARD_UV = [
 // Source of truth: tapes-content-map.docx (tape tables + full recording scripts).
 // A micro-cassette recorder is a dictaphone: dictated logs, recorded
 // calls, and the one natively audible phenomenon (the hum). M.'s voice
-// arrives in Wave 2 (T-03); only T-06 is locked behind the safe.
+// arrives in Wave 2 (T-03). There is no T-06: M.'s interview is part of the dossier in the safe.
 const CASSETTE_TAPES = [
   // Wave 1
   { id: 'T-01', wave: 1, releaseDay: 0, requiresSafe: false, label: 'T-01: Field Log 01', description: 'At his desk, the same night, an hour after the first sighting — his first words into a recorder he has just bought. Rain on the window, thunder moving off. Lightning right overhead, a street light dying, and something small moving through the dark — excitement he is embarrassed by: "The light went out. And something was moving where the light had been." He does not know what he saw. "I need to go back tomorrow."', audioUrl: null },
@@ -248,7 +248,6 @@ const CASSETTE_TAPES = [
   // Wave 4
   { id: 'T-05', wave: 4, releaseDay: 3, requiresSafe: false, label: 'T-05: The Site', description: 'Footsteps on three flights of stairs. A door. Then almost no narration — a low warm hum that fills the tape. A whispered exchange: "Do you feel that?" — "It feels you." A long silence. Then the hum stops. "...It\'s gone."', audioUrl: null },
   // Wave 5
-  { id: 'T-06', wave: 5, releaseDay: 0, requiresSafe: true, label: 'T-06: The Interview', description: 'The formal sit-down. M. in full for the first time: "Groovix does not dance because he wants to. The rhythm is in him." Inter-dimensional visitors. Joy fragments. "The crystal is the door. Or what\'s left of it." "They need the Source the way we need air." Then: "When people gather with the right intention—" Mid-word, the tape cuts. Bulk erasure. When it resumes, quieter: "Let\'s leave that part out."', audioUrl: null },
 ];
 
 // ===== SAFE DOSSIER =====
@@ -273,10 +272,10 @@ const SAFE_TEASER = {
 
 // ===== SOURCE MONITOR (Wave 5) =====
 // `pre` = the detector's reading relayed to the desk (Wave 5, before opening day);
-// `live` = live crystal feed (from gallery opening day — WaveSystem.isGalleryLive()).
+// `live` = live Source feed (from gallery opening day — WaveSystem.isGalleryLive()).
 const SOURCE_MONITOR = {
-  pre: { coherence: 56, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.', readings: ['CRYSTAL LIGHT: DIM', 'PULSE: SLOW', 'DETECTOR: ON SITE — 3F', 'LAST RISE: +4 (one visitor, 11 min)', 'TREND: FALLING'] },
-  live: { coherence: 61, status: 'LIVE — SITE FEED', inputs: [{ label: 'INPUT A', name: 'WORLD TENSION', arrow: '▼', value: 'HIGH', note: 'global mood, aggregated' }, { label: 'INPUT B', name: 'SHARED CALM', arrow: '▲', value: 1204, unit: 'minutes today', note: 'on site + remote stations' }], action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Live from the site detector. Crystal light visible without instruments.', readings: ['CRYSTAL LIGHT: RESPONSIVE', 'PULSE: STEADY', 'KANAPUTZ ON SITE: 4', 'DETECTOR: ON SITE — 3F', 'NOTE: It likes company.'] }
+  pre: { coherence: 56, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.', readings: ['SOURCE LIGHT: DIM', 'PULSE: SLOW', 'DETECTOR: ON SITE — 3F', 'LAST RISE: +4 (one visitor, 11 min)', 'TREND: FALLING'] },
+  live: { coherence: 61, status: 'LIVE — SITE FEED', inputs: [{ label: 'INPUT A', name: 'WORLD TENSION', arrow: '▼', value: 'HIGH', note: 'global mood, aggregated' }, { label: 'INPUT B', name: 'SHARED CALM', arrow: '▲', value: 1204, unit: 'minutes today', note: 'on site + remote stations' }], action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Live from the site detector. Source light visible without instruments.', readings: ['SOURCE LIGHT: RESPONSIVE', 'PULSE: STEADY', 'KANAPUTZ ON SITE: 4', 'DETECTOR: ON SITE — 3F', 'NOTE: It likes company.'] }
 };
 
 // ===== CREATURE PROFILES =====
