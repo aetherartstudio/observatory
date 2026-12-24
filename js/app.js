@@ -1380,18 +1380,8 @@
         </div>`;
     }
 
-    // The crystal as the detector sees it: dim, slow and threaded with dark at a
-    // low reading; bright and quick at a high one. A minute of calm lifts it.
-    const crystal = `
-      <div class="source-crystal" style="--c:${(coherence / 100).toFixed(2)}" aria-hidden="true">
-        <svg viewBox="0 0 120 230">
-          <polygon class="sc-body" points="60,4 96,52 88,222 32,222 24,52"/>
-          <polygon class="sc-facet" points="60,4 60,222 32,222 24,52"/>
-          <polygon class="sc-facet2" points="60,4 96,52 60,70 24,52"/>
-          <polyline class="sc-dark" points="40,60 52,104 44,150 58,214"/>
-          <polyline class="sc-dark" points="82,70 70,120 80,170 72,216"/>
-        </svg>
-      </div>`;
+    // The Source as the detector sees it: drawn live by js/source-crystal.js
+    const crystal = '<div class="source-crystal" id="source-crystal" aria-hidden="true"></div>';
 
     coherenceEl.innerHTML = crystal + `
       <div class="source-coherence-label">SOURCE READING</div>
@@ -1402,6 +1392,9 @@
       <div class="source-status">${data.status}</div>
       ${inputsHtml}
     `;
+
+    SourceCrystal.setBreathing(false);
+    SourceCrystal.mount(document.getElementById('source-crystal'), coherence / 100);
 
     const calmBtn = document.getElementById('source-calm-btn');
     if (calmBtn) calmBtn.addEventListener('click', startCalmMinute);
@@ -1430,6 +1423,7 @@
         <div class="calm-word" id="calm-word">BREATHE IN</div>
         <div class="calm-count" id="calm-count">60</div>
       </div>`;
+    SourceCrystal.setBreathing(true);
     let left = 60;
     calmTimer = setInterval(() => {
       left--;

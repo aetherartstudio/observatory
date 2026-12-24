@@ -16,7 +16,8 @@ D:/Dropbox/Kanaputz/observatory-v2/
 │   ├── app.js          # Main application logic (hotspots, safe, map, cassette, UV lamp, pinboard)
 │   ├── waves.js        # Wave system controller — progressive disclosure, state persistence, debug panel
 │   ├── data.js         # All content data (sightings, journal, pinboard items, map dots, UV items, dossier)
-│   └── terminal.js     # CRT terminal typewriter effect
+│   ├── terminal.js     # CRT terminal typewriter effect
+│   └── source-crystal.js # The Source on Monitor C: WebGL shader lighting `source-stone.webp` (cut-out) with `source-glow.jpg` (blurred mask); `SourceCrystal.mount(slot, reading 0..1)`
 └── assets/             # Images, video, audio (JPG for large photos, PNG for transparency)
 ```
 

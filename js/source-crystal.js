@@ -1,0 +1,282 @@
+/* The Source on Monitor C: the stone cut out of the room picture, lit from inside
+   by a WebGL shader. Brightness, pulse, gold filaments and dark threads all follow
+   the reading (0..1). Falls back to the still image where WebGL is unavailable. */
+const SourceCrystal = (() => {
+  const STONE = 'assets/source-stone.webp?v=1';
+  const GLOW = 'assets/source-glow.jpg?v=1';
+
+  const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FRAG = `
+precision highp float;
+uniform sampler2D uStone, uGlow;
+uniform vec2 uRes;
+uniform float uT, uE, uPulse, uAspect;
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y);
+}
+float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
+float ridge(vec2 p){ return 1. - abs(fbm(p) * 2. - 1.); }
+
+// twinkling points on a grid
+float sparks(vec2 p, float scale, float t){
+  vec2 g = p * scale, i = floor(g), f = fract(g) - .5;
+  float h = hash(i);
+  vec2 o = (vec2(hash(i + 3.1), hash(i + 7.7)) - .5) * .7;
+  float d = length(f - o);
+  float tw = .5 + .5 * sin(t * (1. + 3. * h) + h * 40.);
+  return step(.72, h) * tw * smoothstep(.09, 0., d);
+}
+
+// soft round nodes of light, slowly swelling
+float nodes(vec2 p, float scale, float t){
+  vec2 g = p * scale, i = floor(g), f = fract(g) - .5;
+  float h = hash(i + 1.7);
+  vec2 o = (vec2(hash(i + 5.3), hash(i + 9.1)) - .5) * .6;
+  float d = length(f - o);
+  float tw = .35 + .65 * (.5 + .5 * sin(t * (.4 + 1.2 * h) + h * 30.));
+  return step(.45, h) * tw * (exp(-d * d * 90.) + .25 * exp(-d * d * 14.));
+}
+
+void main(){
+  vec2 p = (gl_FragCoord.xy - .5 * uRes) / uRes.y;      // y up, screen height = 1
+  float H = .64, W = H * uAspect, baseY = -.36;
+  vec2 uv = vec2(p.x / W + .5, (p.y - baseY) / H);      // stone: x 0..1, y 0 base .. 1 tip
+  vec2 guv = vec2((uv.x - .5) / 3. + .5, (uv.y + .25) / 1.5);
+  vec3 G = (guv.x > 0. && guv.x < 1. && guv.y > 0. && guv.y < 1.) ? texture2D(uGlow, guv).rgb : vec3(0.);
+
+  float e = uE;                                           // 0 weak .. 1 radiant
+  float pulse = uPulse;                                   // 0..1 breathing
+  float E = e * (.62 + .38 * pulse);
+  float t = uT;
+
+  vec3 ice = vec3(.55, .78, 1.), white = vec3(.92, .97, 1.), violet = vec3(.62, .58, 1.), gold = vec3(1., .62, .24);
+  float drift = .5 + .5 * sin(t * .23 + p.y * 2.5 + fbm(p * 2. + t * .05) * 3.);
+  vec3 light = mix(ice, mix(white, violet, .35 * (1. - e)), drift);
+
+  // --- the room: darkness, haze, light thrown by the stone
+  vec3 col = vec3(.012, .014, .022);
+  float haze = fbm(p * 3. + vec2(t * .03, -t * .02));
+  col += light * (G.b * G.b * 1.1 + G.g * .55) * (.06 + 1.05 * E) * (.75 + .5 * haze);
+
+  // --- gold filaments reaching out on both sides
+  float ax = abs(p.x);
+  float wing = exp(-(pow(ax - .30 - .10 * e, 2.) * 16. + pow(p.y - .02 - .55 * (ax - .18), 2.) * 9.));
+  // fine threads streaming away from the stone: stretched along the way out, thin across it
+  vec2 o = vec2(ax - .06, p.y + .05);
+  float ang = atan(o.y, o.x), rad = length(o);
+  vec2 q = vec2(ang * 2.6 + .25 * sin(rad * 7. - t * .25), rad * 1.3 - t * .02);
+  q += .55 * vec2(fbm(q * 2. + 4. + t * .03), fbm(q * 2. + 9.));
+  float n1 = fbm(q * vec2(3.2, 1.2)), n2 = fbm(q * vec2(7., 2.2) + 5.), n3 = fbm(q * vec2(13., 3.5) + 11.);
+  float fil = smoothstep(.022, 0., abs(n1 - .5)) + .8 * smoothstep(.016, 0., abs(n2 - .5)) + .6 * smoothstep(.012, 0., abs(n3 - .47));
+  float knots = nodes(p, 9., t) * 1.6 + nodes(p + 2.3, 17., t * 1.4);
+  float bloom = wing * wing * (.12 + .25 * fbm(p * 5. + t * .06));
+  col += gold * ((fil * 1.3 + knots) * wing + bloom) * pow(e, 1.7) * (.65 + .6 * pulse);
+
+  // --- sparks in the air
+  float sp = sparks(p, 22., t) + sparks(p + 3.7, 37., t * 1.3) * .7;
+  col += mix(gold, ice, step(.5, hash(floor(p * 22.)))) * sp * (.04 + .9 * e) * smoothstep(.75, .1, length(p * vec2(.8, 1.)));
+
+  // --- floor: rings of light and the reflection
+  float fy = baseY + .015 - p.y;
+  if (fy > 0.) {
+    vec2 ruv = vec2(uv.x + .02 * (noise(vec2(p.y * 40., t * .4)) - .5), fy / H * 1.6);
+    vec4 r = (ruv.x > 0. && ruv.x < 1. && ruv.y < 1.) ? texture2D(uStone, ruv) : vec4(0.);
+    col += r.rgb * r.a * light * (.05 + .5 * E) * exp(-fy * 9.);
+  }
+  vec2 fp = vec2(p.x, (p.y - baseY) * 3.4);
+  float rr = length(fp) + .02 * fbm(fp * 4. + t * .1);
+  float rings = smoothstep(.006, 0., abs(rr - .23 - .01 * pulse)) + .7 * smoothstep(.005, 0., abs(rr - .36 + .015 * pulse));
+  col += ice * rings * (.03 + .9 * E) * smoothstep(.25, -.2, p.y - baseY);
+
+  // --- the stone itself, lit from inside
+  vec4 s = (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) ? texture2D(uStone, uv) : vec4(0.);
+  if (s.a > .003) {
+    float lum = dot(s.rgb, vec3(.3, .59, .11));
+    float veins = smoothstep(.62, .95, lum);
+    float flowA = fbm(vec2(uv.x * 3., uv.y * 5. - t * .16));
+    float flowB = fbm(vec2(uv.x * 6. + 3., uv.y * 9. + t * .09));
+    float flow = smoothstep(.25, .8, flowA * flowB * 2.6);
+    float core = exp(-(pow(uv.x - .5, 2.) * 9. + pow(uv.y - .42, 2.) * 3.2));
+    float band = pow(.5 + .5 * sin(uv.y * 9. - t * 1.3 + flowA * 6.), 6.);
+
+    vec3 grey = vec3(lum);
+    vec3 stone = mix(grey * vec3(.55, .6, .7), s.rgb, .35 + .65 * e) * (.2 + .62 * E);
+    vec3 glow = light * (core * (.35 + 1.5 * flow) + veins * (.5 + 1.4 * flow + 1.2 * band)) * pow(E, 1.15) * 1.25;
+    vec3 inner = stone + glow;
+    // warm glints deep inside when it is well
+    inner += gold * pow(flowB, 5.) * veins * e * e * 1.6;
+
+    // dark threads that creep in as the reading falls
+    float th = pow(ridge(vec2(uv.x * 4. + .3 * flowA, uv.y * 7. + t * .03)), 9.) + .6 * pow(ridge(vec2(uv.x * 9., uv.y * 13. - t * .02) + 7.), 12.);
+    float murk = smoothstep(.35, .75, fbm(vec2(uv.x * 2.5, uv.y * 3.5 + t * .02) + 30.));
+    float ill = pow(1. - e, 1.4);
+    inner *= 1. - ill * clamp(th * 1.5 + murk * .4, 0., 1.) * .85;
+    inner = mix(inner, inner * vec3(.75, .62, .8), ill * murk * .6);
+
+    // bright rim where the faces meet the dark
+    inner += light * smoothstep(.95, .35, G.r) * s.a * (.1 + .9 * E) * .7;
+    col = mix(col, inner, s.a);
+  }
+
+  // --- it is a relayed picture: faint scanlines, soft corners
+  col = 1. - exp(-col * 1.35);
+  col *= .94 + .06 * sin(gl_FragCoord.y * 3.14159);
+  vec2 v = gl_FragCoord.xy / uRes - .5;
+  col *= smoothstep(.78, .32, length(v * vec2(1., 1.15)));
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+  let canvas = null, gl = null, uni = null, raf = 0, visible = false;
+  let failed = false, texReady = 0, aspect = 536 / 1436;
+  let target = 0.5, cur = null, phase = 0, last = 0, breathing = false, breathStart = 0, lift = 0;
+  let quality = 1, slow = 0, fast = 0;   // render scale, lowered on slow devices
+
+  // reading (0..1) -> how alive it looks. The story lives between 0.55 and 0.75.
+  const energy = c => Math.max(0, Math.min(1, (c - 0.38) / 0.58));
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+
+  function loadTex(unit, url, onSize) {
+    const tex = gl.createTexture(), img = new Image();
+    img.onload = () => {
+      if (!gl) return;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (onSize) onSize(img.naturalWidth, img.naturalHeight);
+      texReady++;
+      if (canvas) canvas.classList.toggle('is-ready', texReady >= 2);
+    };
+    img.onerror = fail;
+    img.src = url;
+  }
+
+  function fail() {
+    failed = true;
+    cancelAnimationFrame(raf); raf = 0;
+    const slot = canvas && canvas.parentNode;
+    gl = null;
+    if (slot) showStill(slot);
+  }
+
+  function showStill(slot) {
+    slot.classList.add('no-gl');
+    slot.innerHTML = `<img src="${STONE}" alt="">`;
+  }
+
+  function init() {
+    canvas = document.createElement('canvas');
+    canvas.className = 'source-crystal-canvas';
+    try {
+      gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+      if (!gl) throw new Error('no webgl');
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(prog, 'a');
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      uni = {};
+      ['uStone', 'uGlow', 'uRes', 'uT', 'uE', 'uPulse', 'uAspect'].forEach(n => { uni[n] = gl.getUniformLocation(prog, n); });
+      gl.uniform1i(uni.uStone, 0);
+      gl.uniform1i(uni.uGlow, 1);
+      loadTex(0, STONE, (w, h) => { aspect = w / h; });
+      loadTex(1, GLOW);
+      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(); });
+    } catch (err) {
+      gl = null; failed = true;
+      return;
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[0].isIntersecting;
+        if (visible) start();
+      }).observe(canvas);
+    } else {
+      visible = true;
+    }
+  }
+
+  function start() {
+    if (!raf && gl) { last = 0; raf = requestAnimationFrame(frame); }
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!gl || !canvas.isConnected || !visible) return;
+    const raw = last ? (now - last) / 1000 : 0;
+    const dt = Math.min(0.1, raw);
+    last = now;
+
+    // keep it smooth: drop the drawing resolution when frames run long
+    if (raw > 0.034 && raw < 0.25) { slow++; fast = 0; } else if (raw > 0 && raw <= 0.034) { fast++; slow = Math.max(0, slow - 1); }
+    if (slow > 12 && quality > 0.45) { quality *= 0.8; slow = 0; }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
+    const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
+
+    // the reading eases to its new value, so a minute of calm is seen to lift it
+    cur += (target - cur) * Math.min(1, dt * 0.6);
+    lift += ((breathing ? 0.07 : 0) - lift) * Math.min(1, dt * 0.25);
+    const e = energy(cur + lift);
+
+    let pulse;
+    if (breathing) {
+      // follow the guided breath: in for 4 s, out for 6 s
+      const b = ((now - breathStart) / 1000) % 10;
+      pulse = b < 4 ? 0.5 - 0.5 * Math.cos(Math.PI * b / 4) : 0.5 + 0.5 * Math.cos(Math.PI * (b - 4) / 6);
+    } else {
+      phase += dt * (2 * Math.PI) / (7.5 - 4 * e);       // slow when weak, steadier when well
+      pulse = 0.5 + 0.5 * Math.sin(phase);
+    }
+
+    if (texReady >= 2 && w && h) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uni.uRes, canvas.width, canvas.height);
+      gl.uniform1f(uni.uT, now / 1000);
+      gl.uniform1f(uni.uE, e);
+      gl.uniform1f(uni.uPulse, pulse);
+      gl.uniform1f(uni.uAspect, aspect);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* Put the Source into `slot` showing reading c (0..1). Safe to call on every repaint. */
+  function mount(slot, c) {
+    if (!slot) return;
+    target = c;
+    if (cur === null) cur = c;
+    if (!canvas && !failed) init();
+    if (failed || !gl) { showStill(slot); slot.style.setProperty('--c', c.toFixed(2)); return; }
+    slot.appendChild(canvas);
+    start();
+  }
+
+  function setBreathing(on) {
+    breathing = !!on;
+    if (on) breathStart = performance.now();
+  }
+
+  return { mount, setBreathing };
+})();
