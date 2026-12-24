@@ -166,7 +166,9 @@ const WaveSystem = (function() {
   // Debug day stepping — preview one day of the selected wave at a time.
   // null = the whole wave (every drip shown).
   function waveLength(w) {
-    return (w < MAX_WAVE) ? (TIME_GATES[w + 1] - TIME_GATES[w]) : 14;
+    if (w < MAX_WAVE) return TIME_GATES[w + 1] - TIME_GATES[w];
+    // the last wave ends on the day the Source room opens (its last content drop)
+    return Math.max(1, Math.round((GALLERY_DATE - LAUNCH_DATE) / 86400000) - TIME_GATES[MAX_WAVE] + 1);
   }
 
   function setDayDebug(day) {
