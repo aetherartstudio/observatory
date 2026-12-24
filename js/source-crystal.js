@@ -59,7 +59,7 @@ void main(){
 
   float e = uE;                                           // 0 weak .. 1 radiant
   float pulse = uPulse;                                   // 0..1 breathing
-  float lit = .16 + .84 * smoothstep(.30, .80, e);         // how strongly it glows
+  float lit = .16 + .84 * pow(clamp((e - .30) / .65, 0., 1.), 1.5);   // how strongly it glows: a long even climb
   float E = lit * (.62 + .38 * pulse);
   float t = uT;
 
@@ -86,11 +86,11 @@ void main(){
   float fil = smoothstep(.022, 0., abs(n1 - .5)) + .8 * smoothstep(.016, 0., abs(n2 - .5)) + .6 * smoothstep(.012, 0., abs(n3 - .47));
   float knots = nodes(p, 9., t) * 1.6 + nodes(p + 2.3, 17., t * 1.4);
   float bloom = wing * wing * (.12 + .25 * fbm(p * 5. + t * .06));
-  col += gold * ((fil * 1.3 + knots) * wing + bloom) * pow(lit, 1.7) * (.65 + .6 * pulse);
+  col += gold * ((fil * 1.3 + knots) * wing + bloom) * pow(lit, 2.8) * (.65 + .6 * pulse);   // the gold comes late
 
   // --- sparks in the air
   float sp = sparks(p, 22., t) + sparks(p + 3.7, 37., t * 1.3) * .7;
-  col += mix(gold, ice, step(.5, hash(floor(p * 22.)))) * sp * (.04 + .9 * e) * smoothstep(.75, .1, length(p * vec2(.8, 1.)));
+  col += mix(gold, ice, step(.5, hash(floor(p * 22.)))) * sp * (.04 + .9 * lit * lit) * smoothstep(.75, .1, length(p * vec2(.8, 1.)));
 
   // --- floor: rings of light and the reflection
   float fy = baseY + .015 - p.y;
@@ -120,7 +120,7 @@ void main(){
     vec3 glow = light * (core * (.35 + 1.5 * flow) + veins * (.5 + 1.4 * flow + 1.2 * band)) * (.10 + pow(E, 1.15)) * 1.25;
     vec3 inner = stone + glow;
     // warm glints deep inside when it is well
-    inner += gold * pow(flowB, 5.) * veins * e * e * 1.6;
+    inner += gold * pow(flowB, 5.) * veins * lit * lit * 1.6;
 
     // dark threads that creep in as the reading falls
     float th = pow(ridge(vec2(uv.x * 4. + .3 * flowA, uv.y * 7. + t * .03)), 9.) + .6 * pow(ridge(vec2(uv.x * 9., uv.y * 13. - t * .02) + 7.), 12.);
