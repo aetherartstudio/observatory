@@ -2642,8 +2642,8 @@ body {
 }
 .source-gauge-world.is-positive .source-gauge-fill {
   bottom: 50%;
-  background: linear-gradient(to top, #3f7fd0, #8fd0ff);
-  box-shadow: 0 0 10px rgba(120, 190, 255, 0.5);
+  background: #6fb6ff;
+  box-shadow: 0 0 10px rgba(111, 182, 255, 0.5);
 }
 .source-gauge-zero {
   position: absolute;
@@ -2662,8 +2662,8 @@ body {
 }
 .source-gauge-calm .source-gauge-fill {
   bottom: 0;
-  background: linear-gradient(to top, #c98a2e, #ffe2a0);
-  box-shadow: 0 0 10px rgba(255, 200, 110, 0.45);
+  background: #6fb6ff;
+  box-shadow: 0 0 10px rgba(111, 182, 255, 0.5);
 }
 .source-gauge-value {
   margin-top: 8px;
@@ -2672,7 +2672,8 @@ body {
   line-height: 1.2;
 }
 .source-gauge-world.is-negative .source-gauge-value { color: #f0705f; }
-.source-gauge-world.is-positive .source-gauge-value { color: #9fd4ff; }
+.source-gauge-world.is-positive .source-gauge-value,
+.source-gauge-calm .source-gauge-value { color: #9fd4ff; }
 .source-gauge-value small {
   display: block;
   font-size: 9px;
@@ -2680,60 +2681,33 @@ body {
   color: rgba(255, 180, 100, 0.5);
 }
 
-.source-reading-row {
+.source-reading-line {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-}
-.source-coherence-label {
   font-family: var(--font-terminal);
-  font-size: 11px;
-  color: rgba(255, 180, 100, 0.55);
+  font-size: 14px;
   letter-spacing: 2px;
-  white-space: nowrap;
+  color: rgba(255, 180, 100, 0.7);
+  margin-bottom: 8px;
 }
-.source-coherence-bar {
-  flex: 1;
-  height: 8px;
-  background: rgba(255, 150, 50, 0.1);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.source-coherence-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #aa6622, #ffcc66);
-  border-radius: 4px;
-  transition: width 1.2s ease;
-}
-.source-coherence-value {
-  font-family: var(--font-terminal);
+.source-reading-line strong {
   font-size: 20px;
-  color: rgba(255, 200, 100, 0.95);
-  min-width: 52px;
-  text-align: right;
+  font-weight: normal;
+  color: rgba(255, 210, 120, 1);
 }
 .source-status {
-  flex: none;
-  font-family: var(--font-terminal);
+  margin-left: 14px;
   font-size: 10px;
   color: rgba(255, 150, 50, 0.45);
   letter-spacing: 2px;
-  margin-top: 2px;
 }
 
 .source-feed {
   flex: none;
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  margin-top: 10px;
 }
 .source-feed-text {
-  flex: 1;
   font-family: var(--font-typewriter);
-  font-size: 12.5px;
+  font-size: 13px;
   color: rgba(255, 200, 100, 0.7);
   line-height: 1.4;
   padding: 6px 10px;
@@ -2743,18 +2717,20 @@ body {
   text-align: left;
 }
 .source-readings { display: none; }
-.source-calm { flex: none; text-align: center; }
+.source-calm {
+  text-align: center;
+  margin: 12px 0 2px;
+}
 .source-calm-btn {
   font-family: var(--font-terminal);
-  font-size: 12px;
-  letter-spacing: 1.5px;
+  font-size: 14px;
+  letter-spacing: 2px;
   color: rgba(255, 210, 120, 0.95);
   background: rgba(255, 150, 50, 0.06);
   border: 1px solid rgba(255, 150, 50, 0.35);
   border-radius: 3px;
-  padding: 8px 10px;
+  padding: 8px 14px;
   cursor: pointer;
-  white-space: nowrap;
 }
 .source-calm-btn:hover {
   background: rgba(255, 150, 50, 0.14);
@@ -2762,15 +2738,16 @@ body {
 }
 .calm-guide {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 10px;
 }
 .calm-circle {
-  width: 30px;
-  height: 30px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   border: 2px solid rgba(255, 200, 100, 0.6);
-  box-shadow: 0 0 12px rgba(255, 170, 68, 0.35);
+  box-shadow: 0 0 18px rgba(255, 170, 68, 0.35);
   animation: calmBreath 10s ease-in-out infinite;
 }
 @keyframes calmBreath {
@@ -2779,11 +2756,9 @@ body {
 }
 .calm-word {
   font-family: var(--font-terminal);
-  font-size: 13px;
-  letter-spacing: 2px;
+  font-size: 14px;
+  letter-spacing: 3px;
   color: rgba(255, 210, 120, 0.9);
-  min-width: 104px;
-  text-align: left;
 }
 .calm-count,
 .calm-done {
@@ -2792,7 +2767,7 @@ body {
   letter-spacing: 2px;
   color: rgba(255, 180, 100, 0.6);
 }
-.calm-done { margin-bottom: 4px; font-size: 10px; }
+.calm-done { margin-bottom: 8px; }
 @media (max-height: 520px) {
   .source-header { font-size: 12px; padding-bottom: 4px; margin-bottom: 6px; }
   .source-screen { padding: 8px 12px; }

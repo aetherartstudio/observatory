@@ -1373,6 +1373,7 @@
     const calmPct = Math.min(100, calm / data.calmMax * 100);
 
     coherenceEl.innerHTML = `
+      <div class="source-reading-line">SOURCE READING, <strong>${coherence}%</strong><span class="source-status">${data.status}</span></div>
       <div class="source-stage">
         <div class="source-gauge source-gauge-world ${world < 0 ? 'is-negative' : 'is-positive'}">
           <div class="source-gauge-label">THE WORLD’S<br>MOOD</div>
@@ -1391,14 +1392,6 @@
           <div class="source-gauge-value">${calm.toLocaleString('en-US')}<small>min today</small></div>
         </div>
       </div>
-      <div class="source-reading-row">
-        <span class="source-coherence-label">SOURCE READING</span>
-        <div class="source-coherence-bar">
-          <div class="source-coherence-fill" style="width: ${coherence}%"></div>
-        </div>
-        <span class="source-coherence-value">${coherence}%</span>
-      </div>
-      <div class="source-status">${data.status}</div>
     `;
 
     SourceCrystal.setBreathing(false);
