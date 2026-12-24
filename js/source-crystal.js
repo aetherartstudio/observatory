@@ -10,7 +10,7 @@ const SourceCrystal = (() => {
 precision highp float;
 uniform sampler2D uStone, uGlow;
 uniform vec2 uRes;
-uniform float uT, uE, uPulse, uAspect;
+uniform float uT, uBT, uE, uPulse, uAspect;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -47,7 +47,7 @@ vec3 healthColor(float e){
   c = mix(c, cm, smoothstep(.30, .41, e));
   c = mix(c, c2, smoothstep(.41, .55, e));
   c = mix(c, c3, smoothstep(.55, .78, e));
-  return mix(c, c4, smoothstep(.80, 1., e));
+  return mix(c, c4, smoothstep(.76, .90, e));
 }
 
 void main(){
@@ -59,9 +59,11 @@ void main(){
 
   float e = uE;                                           // 0 weak .. 1 radiant
   float pulse = uPulse;                                   // 0..1 breathing
-  float lit = .16 + .84 * pow(clamp((e - .30) / .65, 0., 1.), 1.5);   // how strongly it glows: a long even climb
+  float lit = .16 + .84 * pow(clamp((e - .30) / .65, 0., .6154), 1.5);  // how strongly it glows: a long even climb to 70%
+  lit += .435 * clamp((e - .70) / .20, 0., 1.) + .55 * clamp((e - .90) / .10, 0., 1.);   // full at 90%, more above
   float E = lit * (.62 + .38 * pulse);
   float t = uT;
+  float bt = uBT;                                         // background clock: runs faster as the pulse quickens
 
   vec3 ice = vec3(.55, .78, 1.), white = vec3(.92, .97, 1.), violet = vec3(.62, .58, 1.), gold = vec3(1., .62, .24);
   float drift = .5 + .5 * sin(t * .23 + p.y * 2.5 + fbm(p * 2. + t * .05) * 3.);
@@ -75,22 +77,23 @@ void main(){
   col += light * (G.b * G.b * 1.1 + G.g * .55) * (.14 + 1.0 * E) * (.75 + .5 * haze);
 
   // --- gold filaments reaching out on both sides
+  float gold_amt = 1.15 * pow(clamp((e - .30) / .70, 0., 1.), 1.545);   // nothing below 30%
   float ax = abs(p.x);
   float wing = exp(-(pow(ax - .30 - .10 * e, 2.) * 16. + pow(p.y - .02 - .55 * (ax - .18), 2.) * 9.));
   // fine threads streaming away from the stone: stretched along the way out, thin across it
   vec2 o = vec2(ax - .06, p.y + .05);
   float ang = atan(o.y, o.x), rad = length(o);
-  vec2 q = vec2(ang * 2.6 + .25 * sin(rad * 7. - t * .25), rad * 1.3 - t * .02);
-  q += .55 * vec2(fbm(q * 2. + 4. + t * .03), fbm(q * 2. + 9.));
+  vec2 q = vec2(ang * 2.6 + .25 * sin(rad * 7. - bt * .25), rad * 1.3 - bt * .02);
+  q += .55 * vec2(fbm(q * 2. + 4. + bt * .03), fbm(q * 2. + 9.));
   float n1 = fbm(q * vec2(3.2, 1.2)), n2 = fbm(q * vec2(7., 2.2) + 5.), n3 = fbm(q * vec2(13., 3.5) + 11.);
   float fil = smoothstep(.022, 0., abs(n1 - .5)) + .8 * smoothstep(.016, 0., abs(n2 - .5)) + .6 * smoothstep(.012, 0., abs(n3 - .47));
-  float knots = nodes(p, 9., t) * 1.6 + nodes(p + 2.3, 17., t * 1.4);
-  float bloom = wing * wing * (.12 + .25 * fbm(p * 5. + t * .06));
-  col += gold * ((fil * 1.3 + knots) * wing + bloom) * pow(lit, 2.8) * (.65 + .6 * pulse);   // the gold comes late
+  float knots = nodes(p, 9., bt) * 1.6 + nodes(p + 2.3, 17., bt * 1.4);
+  float bloom = wing * wing * (.12 + .25 * fbm(p * 5. + bt * .06));
+  col += gold * ((fil * 1.3 + knots) * wing + bloom) * gold_amt * (.65 + .6 * pulse);
 
   // --- sparks in the air
-  float sp = sparks(p, 22., t) + sparks(p + 3.7, 37., t * 1.3) * .7;
-  col += mix(gold, ice, step(.5, hash(floor(p * 22.)))) * sp * (.04 + .9 * lit * lit) * smoothstep(.75, .1, length(p * vec2(.8, 1.)));
+  float sp = sparks(p, 22., bt) + sparks(p + 3.7, 37., bt * 1.3) * .7;
+  col += mix(gold, ice, step(.5, hash(floor(p * 22.)))) * sp * (.9 * gold_amt) * smoothstep(.75, .1, length(p * vec2(.8, 1.)));
 
   // --- floor: rings of light and the reflection
   float fy = baseY + .015 - p.y;
@@ -120,7 +123,7 @@ void main(){
     vec3 glow = light * (core * (.35 + 1.5 * flow) + veins * (.5 + 1.4 * flow + 1.2 * band)) * (.10 + pow(E, 1.15)) * 1.25;
     vec3 inner = stone + glow;
     // warm glints deep inside when it is well
-    inner += gold * pow(flowB, 5.) * veins * lit * lit * 1.6;
+    inner += gold * pow(flowB, 5.) * veins * min(lit, 1.) * min(lit, 1.) * 1.6;
 
     // dark threads that creep in as the reading falls
     float th = pow(ridge(vec2(uv.x * 4. + .3 * flowA, uv.y * 7. + t * .03)), 9.) + .6 * pow(ridge(vec2(uv.x * 9., uv.y * 13. - t * .02) + 7.), 12.);
@@ -144,7 +147,7 @@ void main(){
 
   let canvas = null, gl = null, uni = null, raf = 0, visible = false;
   let failed = false, texReady = 0, aspect = 536 / 1436;
-  let target = 0.5, cur = null, phase = 0, last = 0, breathing = false, breathStart = 0, lift = 0;
+  let target = 0.5, cur = null, phase = 0, last = 0, breathing = false, breathStart = 0, lift = 0, bgTime = 0;
   let quality = 1, slow = 0, fast = 0;   // render scale, lowered on slow devices
 
   // reading (0..1) -> health: 0-20% ember red, 20-40% amber, 40-60% blue, 60-80% violet, 80%+ white
@@ -209,7 +212,7 @@ void main(){
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
       uni = {};
-      ['uStone', 'uGlow', 'uRes', 'uT', 'uE', 'uPulse', 'uAspect'].forEach(n => { uni[n] = gl.getUniformLocation(prog, n); });
+      ['uStone', 'uGlow', 'uRes', 'uT', 'uBT', 'uE', 'uPulse', 'uAspect'].forEach(n => { uni[n] = gl.getUniformLocation(prog, n); });
       gl.uniform1i(uni.uStone, 0);
       gl.uniform1i(uni.uGlow, 1);
       loadTex(0, STONE, (w, h) => { aspect = w / h; });
@@ -253,6 +256,7 @@ void main(){
     lift += ((breathing ? 0.07 : 0) - lift) * Math.min(1, dt * 0.25);
     const e = energy(cur + lift);
 
+    bgTime += dt * 8 / (8 - 5.8 * e);                     // background speed follows the pulse rate
     let pulse;
     if (breathing) {
       // follow the guided breath: in for 4 s, out for 6 s
@@ -267,6 +271,7 @@ void main(){
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uni.uRes, canvas.width, canvas.height);
       gl.uniform1f(uni.uT, now / 1000);
+      gl.uniform1f(uni.uBT, bgTime);
       gl.uniform1f(uni.uE, e);
       gl.uniform1f(uni.uPulse, pulse);
       gl.uniform1f(uni.uAspect, aspect);
