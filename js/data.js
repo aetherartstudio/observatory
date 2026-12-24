@@ -164,7 +164,7 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 9, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera, two nights on. Groovix, in full.' },
   { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.' },
   { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera. Something tall, crossing the yard. Blurred.' },
-  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '63%', left: '90%' }, rotation: 3, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.' },
+  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '70%', left: '4.5%' }, rotation: -3, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.' },
   { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Street camera. Something small, gone round the corner before it could be seen.' },
   { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'The big-mouthed one found the camera before it found him.' },
   // First colour pictures (Wave 1, second week) — PLACEHOLDER images until the real polaroids arrive
