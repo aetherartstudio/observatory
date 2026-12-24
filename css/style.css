@@ -1332,12 +1332,11 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.3px;
   line-height: 1.2;
-  /* Deep ink with a tight glow: the old pale ink vanished on blue and lilac papers */
-  color: #2a36e8;
-  font-weight: 600;
+  color: #88aaff;
   text-shadow:
-    0 0 3px rgba(120,150,255,0.9),
-    0 0 9px rgba(90,120,255,0.55);
+    0 0 4px #6090ff,
+    0 0 10px #4070ff,
+    0 0 20px rgba(50,60,255,0.6);
   opacity: 0;
   transition: opacity 0.15s ease;
   pointer-events: none;
