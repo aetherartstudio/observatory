@@ -42,9 +42,10 @@ float nodes(vec2 p, float scale, float t){
 
 // colour of the light by health: ember red-brown, amber, blue, violet, white
 vec3 healthColor(float e){
-  vec3 c0 = vec3(.50, .13, .06), c1 = vec3(1., .70, .22), c2 = vec3(.42, .70, 1.), c3 = vec3(.66, .48, 1.), c4 = vec3(.96, .97, 1.);
+  vec3 c0 = vec3(.50, .13, .06), c1 = vec3(1., .70, .22), cm = vec3(.16, .46, .50), c2 = vec3(.36, .64, 1.), c3 = vec3(.66, .48, 1.), c4 = vec3(.96, .97, 1.);
   vec3 c = mix(c0, c1, smoothstep(.05, .30, e));
-  c = mix(c, c2, smoothstep(.30, .52, e));
+  c = mix(c, cm, smoothstep(.30, .41, e));
+  c = mix(c, c2, smoothstep(.41, .55, e));
   c = mix(c, c3, smoothstep(.55, .78, e));
   return mix(c, c4, smoothstep(.80, 1., e));
 }
@@ -58,7 +59,8 @@ void main(){
 
   float e = uE;                                           // 0 weak .. 1 radiant
   float pulse = uPulse;                                   // 0..1 breathing
-  float E = e * (.62 + .38 * pulse);
+  float lit = .16 + .84 * smoothstep(.30, .80, e);         // how strongly it glows
+  float E = lit * (.62 + .38 * pulse);
   float t = uT;
 
   vec3 ice = vec3(.55, .78, 1.), white = vec3(.92, .97, 1.), violet = vec3(.62, .58, 1.), gold = vec3(1., .62, .24);
@@ -84,7 +86,7 @@ void main(){
   float fil = smoothstep(.022, 0., abs(n1 - .5)) + .8 * smoothstep(.016, 0., abs(n2 - .5)) + .6 * smoothstep(.012, 0., abs(n3 - .47));
   float knots = nodes(p, 9., t) * 1.6 + nodes(p + 2.3, 17., t * 1.4);
   float bloom = wing * wing * (.12 + .25 * fbm(p * 5. + t * .06));
-  col += gold * ((fil * 1.3 + knots) * wing + bloom) * pow(e, 1.7) * (.65 + .6 * pulse);
+  col += gold * ((fil * 1.3 + knots) * wing + bloom) * pow(lit, 1.7) * (.65 + .6 * pulse);
 
   // --- sparks in the air
   float sp = sparks(p, 22., t) + sparks(p + 3.7, 37., t * 1.3) * .7;
@@ -146,7 +148,7 @@ void main(){
   let quality = 1, slow = 0, fast = 0;   // render scale, lowered on slow devices
 
   // reading (0..1) -> health: 0-20% ember red, 20-40% amber, 40-60% blue, 60-80% violet, 80%+ white
-  const energy = c => Math.max(0, Math.min(1, c));
+  const energy = c => Math.max(0.14, Math.min(1, c));   // never darker than the 14% look
 
   function compile(type, src) {
     const s = gl.createShader(type);
@@ -257,7 +259,7 @@ void main(){
       const b = ((now - breathStart) / 1000) % 10;
       pulse = b < 4 ? 0.5 - 0.5 * Math.cos(Math.PI * b / 4) : 0.5 + 0.5 * Math.cos(Math.PI * (b - 4) / 6);
     } else {
-      phase += dt * (2 * Math.PI) / (7.5 - 4 * e);       // slow when weak, steadier when well
+      phase += dt * (2 * Math.PI) / (8 - 5.8 * e);       // slow when weak, steadier when well
       pulse = 0.5 + 0.5 * Math.sin(phase);
     }
 
