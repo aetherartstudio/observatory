@@ -112,7 +112,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Reveals hidden text on post-its and UV annotations on pinboard
 
 ### Source monitor (Monitor C, W5)
-- No scrolling: `.source-stage` = WORLD TEMPERATURE gauge (−100..+100, red below zero, blue above) · the Source canvas · SHARED CALM gauge; then the reading bar, status, one feed line and the one-minute button. Values in `SOURCE_MONITOR` (`world`, `calm`, `calmMax`); no `readings` list any more
+- No scrolling: `.source-stage` = THE WORLD’S MOOD gauge (−100..+100, red below zero, blue above) · the Source canvas · SHARED CALM gauge; then the reading bar, status, one feed line and the one-minute button. Values in `SOURCE_MONITOR` (`world`, `calm`, `calmMax`); no `readings` list any more
 
 ### Terminal (Center Monitor)
 - CRT scanline/grainy effects via CSS

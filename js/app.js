@@ -1375,7 +1375,7 @@
     coherenceEl.innerHTML = `
       <div class="source-stage">
         <div class="source-gauge source-gauge-world ${world < 0 ? 'is-negative' : 'is-positive'}">
-          <div class="source-gauge-label">WORLD<br>TEMPERATURE</div>
+          <div class="source-gauge-label">THE WORLD’S<br>MOOD</div>
           <div class="source-gauge-track">
             <div class="source-gauge-fill" style="height:${worldPct}%"></div>
             <div class="source-gauge-zero"><span>0</span></div>
