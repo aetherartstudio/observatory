@@ -207,7 +207,7 @@ const PINBOARD_ITEMS = [
   { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor.' },
   { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The Source is NOT.', color: '#f7dc6f', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
   // Wave 5
-  { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', text: 'I sat with it. Eleven minutes. It likes company.', color: '#f5b7b1', rotation: -3, position: { top: '68%', left: '4%' }, author: 'm' },
+  { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', text: 'I sat with it. Eleven minutes. It likes company.', color: '#f5b7b1', rotation: -3, position: { top: '39%', left: '77.5%' }, author: 'm' },
   { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source', caption: 'They came to sit with it. It is brighter today.' },
 ];
 
