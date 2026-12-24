@@ -40,6 +40,15 @@ float nodes(vec2 p, float scale, float t){
   return step(.45, h) * tw * (exp(-d * d * 90.) + .25 * exp(-d * d * 14.));
 }
 
+// colour of the light by health: ember red-brown, amber, blue, violet, white
+vec3 healthColor(float e){
+  vec3 c0 = vec3(.50, .13, .06), c1 = vec3(1., .70, .22), c2 = vec3(.42, .70, 1.), c3 = vec3(.66, .48, 1.), c4 = vec3(.96, .97, 1.);
+  vec3 c = mix(c0, c1, smoothstep(.05, .30, e));
+  c = mix(c, c2, smoothstep(.30, .52, e));
+  c = mix(c, c3, smoothstep(.55, .78, e));
+  return mix(c, c4, smoothstep(.80, 1., e));
+}
+
 void main(){
   vec2 p = (gl_FragCoord.xy - .5 * uRes) / uRes.y;      // y up, screen height = 1
   float H = .64, W = H * uAspect, baseY = -.36;
@@ -54,12 +63,14 @@ void main(){
 
   vec3 ice = vec3(.55, .78, 1.), white = vec3(.92, .97, 1.), violet = vec3(.62, .58, 1.), gold = vec3(1., .62, .24);
   float drift = .5 + .5 * sin(t * .23 + p.y * 2.5 + fbm(p * 2. + t * .05) * 3.);
-  vec3 light = mix(ice, mix(white, violet, .35 * (1. - e)), drift);
+  vec3 hue = healthColor(e);
+  vec3 light = mix(hue, mix(hue, white, .55), drift * (.3 + .5 * e));
+  ice = mix(hue, ice, .25);
 
   // --- the room: darkness, haze, light thrown by the stone
   vec3 col = vec3(.012, .014, .022);
   float haze = fbm(p * 3. + vec2(t * .03, -t * .02));
-  col += light * (G.b * G.b * 1.1 + G.g * .55) * (.06 + 1.05 * E) * (.75 + .5 * haze);
+  col += light * (G.b * G.b * 1.1 + G.g * .55) * (.14 + 1.0 * E) * (.75 + .5 * haze);
 
   // --- gold filaments reaching out on both sides
   float ax = abs(p.x);
@@ -103,8 +114,8 @@ void main(){
     float band = pow(.5 + .5 * sin(uv.y * 9. - t * 1.3 + flowA * 6.), 6.);
 
     vec3 grey = vec3(lum);
-    vec3 stone = mix(grey * vec3(.55, .6, .7), s.rgb, .35 + .65 * e) * (.2 + .62 * E);
-    vec3 glow = light * (core * (.35 + 1.5 * flow) + veins * (.5 + 1.4 * flow + 1.2 * band)) * pow(E, 1.15) * 1.25;
+    vec3 stone = grey * mix(vec3(.55, .58, .64), hue, .6) * (.24 + .6 * E);
+    vec3 glow = light * (core * (.35 + 1.5 * flow) + veins * (.5 + 1.4 * flow + 1.2 * band)) * (.10 + pow(E, 1.15)) * 1.25;
     vec3 inner = stone + glow;
     // warm glints deep inside when it is well
     inner += gold * pow(flowB, 5.) * veins * e * e * 1.6;
@@ -114,7 +125,7 @@ void main(){
     float murk = smoothstep(.35, .75, fbm(vec2(uv.x * 2.5, uv.y * 3.5 + t * .02) + 30.));
     float ill = pow(1. - e, 1.4);
     inner *= 1. - ill * clamp(th * 1.5 + murk * .4, 0., 1.) * .85;
-    inner = mix(inner, inner * vec3(.75, .62, .8), ill * murk * .6);
+    inner = mix(inner, inner * vec3(.7, .5, .45), ill * murk * .6);
 
     // bright rim where the faces meet the dark
     inner += light * smoothstep(.95, .35, G.r) * s.a * (.1 + .9 * E) * .7;
@@ -134,8 +145,8 @@ void main(){
   let target = 0.5, cur = null, phase = 0, last = 0, breathing = false, breathStart = 0, lift = 0;
   let quality = 1, slow = 0, fast = 0;   // render scale, lowered on slow devices
 
-  // reading (0..1) -> how alive it looks. The story lives between 0.55 and 0.75.
-  const energy = c => Math.max(0, Math.min(1, (c - 0.38) / 0.58));
+  // reading (0..1) -> health: 0-20% ember red, 20-40% amber, 40-60% blue, 60-80% violet, 80%+ white
+  const energy = c => Math.max(0, Math.min(1, c));
 
   function compile(type, src) {
     const s = gl.createShader(type);
@@ -262,11 +273,12 @@ void main(){
     raf = requestAnimationFrame(frame);
   }
 
-  /* Put the Source into `slot` showing reading c (0..1). Safe to call on every repaint. */
-  function mount(slot, c) {
+  /* Put the Source into `slot` showing reading c (0..1). Safe to call on every repaint.
+     `instant` skips the slow easing (debug slider). */
+  function mount(slot, c, instant) {
     if (!slot) return;
     target = c;
-    if (cur === null) cur = c;
+    if (cur === null || instant) cur = c;
     if (!canvas && !failed) init();
     if (failed || !gl) { showStill(slot); slot.style.setProperty('--c', c.toFixed(2)); return; }
     slot.appendChild(canvas);

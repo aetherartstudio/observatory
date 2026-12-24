@@ -2520,17 +2520,18 @@ body {
 }
 
 /* ===== SOURCE MONITOR ===== */
+/* Everything fits the screen: no scrolling. Gauges left and right of the Source. */
 #source-detail {
   width: 90vw;
   height: 85vh;
-  max-width: 700px;
+  max-width: 760px;
 }
 .source-monitor {
   width: 100%;
   height: 100%;
   background: linear-gradient(145deg, #3a3228 0%, #2a2220 50%, #1a1210 100%);
   border-radius: 12px;
-  padding: 20px;
+  padding: 16px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 40px rgba(0,0,0,0.8);
 }
 .source-screen {
@@ -2538,30 +2539,42 @@ body {
   height: 100%;
   background: #0a0805;
   border-radius: 8px;
-  padding: 20px;
-  overflow-y: auto;
+  padding: 14px 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   box-shadow: inset 0 0 40px rgba(255, 150, 50, 0.03);
 }
 .source-header {
+  flex: none;
   font-family: var(--font-terminal);
-  font-size: 16px;
+  font-size: 15px;
   color: rgba(255, 180, 100, 0.8);
   letter-spacing: 3px;
   text-align: center;
-  padding-bottom: 12px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 150, 50, 0.15);
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .source-coherence {
-  margin-bottom: 20px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   text-align: center;
+}
+.source-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
 }
 .source-crystal {
   --c: 0.5;
   position: relative;
-  width: 100%;
-  height: min(52vh, 440px);
-  margin: 0 auto 14px;
+  flex: 1;
+  min-width: 0;
   border-radius: 4px;
   overflow: hidden;
   background: #030406;
@@ -2587,76 +2600,161 @@ body {
   50% { filter: brightness(calc(0.4 + 0.9 * var(--c))) saturate(calc(0.4 + 0.8 * var(--c))) drop-shadow(0 0 calc(8px + 40px * var(--c)) rgba(170, 215, 255, calc(0.2 + 0.75 * var(--c)))); }
 }
 
-.source-coherence-label {
+/* vertical gauges */
+.source-gauge {
+  flex: none;
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   font-family: var(--font-terminal);
-  font-size: 12px;
-  color: rgba(255, 180, 100, 0.5);
-  letter-spacing: 2px;
+}
+.source-gauge-calm { width: 64px; }
+.source-gauge-label {
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 1.5px;
+  color: rgba(255, 180, 100, 0.6);
   margin-bottom: 8px;
 }
+.source-gauge-track {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 16px;
+  background: rgba(255, 150, 50, 0.07);
+  border: 1px solid rgba(255, 150, 50, 0.22);
+  border-radius: 3px;
+}
+.source-gauge-calm .source-gauge-track { width: 10px; }
+.source-gauge-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 2px;
+  transition: height 1.2s ease;
+}
+/* world: zero sits in the middle; cold and red below it, blue above */
+.source-gauge-world.is-negative .source-gauge-fill {
+  top: 50%;
+  background: linear-gradient(to bottom, #a8452e, #e0362b);
+  box-shadow: 0 0 10px rgba(224, 54, 43, 0.45);
+}
+.source-gauge-world.is-positive .source-gauge-fill {
+  bottom: 50%;
+  background: linear-gradient(to top, #3f7fd0, #8fd0ff);
+  box-shadow: 0 0 10px rgba(120, 190, 255, 0.5);
+}
+.source-gauge-zero {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  top: 50%;
+  border-top: 1px solid rgba(255, 210, 150, 0.75);
+}
+.source-gauge-zero span {
+  position: absolute;
+  left: 100%;
+  top: -7px;
+  margin-left: 4px;
+  font-size: 10px;
+  color: rgba(255, 190, 120, 0.6);
+}
+.source-gauge-calm .source-gauge-fill {
+  bottom: 0;
+  background: linear-gradient(to top, #c98a2e, #ffe2a0);
+  box-shadow: 0 0 10px rgba(255, 200, 110, 0.45);
+}
+.source-gauge-value {
+  margin-top: 8px;
+  font-size: 15px;
+  color: rgba(255, 210, 140, 0.95);
+  line-height: 1.2;
+}
+.source-gauge-world.is-negative .source-gauge-value { color: #f0705f; }
+.source-gauge-world.is-positive .source-gauge-value { color: #9fd4ff; }
+.source-gauge-value small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: rgba(255, 180, 100, 0.5);
+}
+
+.source-reading-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.source-coherence-label {
+  font-family: var(--font-terminal);
+  font-size: 11px;
+  color: rgba(255, 180, 100, 0.55);
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
 .source-coherence-bar {
-  width: 80%;
-  max-width: 300px;
-  height: 12px;
-  background: rgba(255, 150, 50, 0.08);
-  border: 1px solid rgba(255, 150, 50, 0.15);
-  border-radius: 6px;
-  margin: 0 auto 6px;
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 150, 50, 0.1);
+  border-radius: 4px;
   overflow: hidden;
 }
 .source-coherence-fill {
   height: 100%;
-  background: linear-gradient(90deg, rgba(255,150,50,0.4), rgba(255,200,100,0.7));
-  border-radius: 6px;
-  transition: width 1s ease;
+  background: linear-gradient(90deg, #aa6622, #ffcc66);
+  border-radius: 4px;
+  transition: width 1.2s ease;
 }
 .source-coherence-value {
   font-family: var(--font-terminal);
-  font-size: 24px;
-  color: rgba(255, 200, 100, 0.9);
+  font-size: 20px;
+  color: rgba(255, 200, 100, 0.95);
+  min-width: 52px;
+  text-align: right;
 }
 .source-status {
+  flex: none;
   font-family: var(--font-terminal);
-  font-size: 11px;
-  color: rgba(255, 150, 50, 0.5);
+  font-size: 10px;
+  color: rgba(255, 150, 50, 0.45);
   letter-spacing: 2px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
-.source-inputs {
-  max-width: 440px;
-  margin: 16px auto 0;
+
+.source-feed {
+  flex: none;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.source-feed-text {
+  flex: 1;
+  font-family: var(--font-typewriter);
+  font-size: 12.5px;
+  color: rgba(255, 200, 100, 0.7);
+  line-height: 1.4;
+  padding: 6px 10px;
+  background: rgba(255, 150, 50, 0.03);
+  border-left: 2px solid rgba(255, 150, 50, 0.2);
+  border-radius: 2px;
   text-align: left;
 }
-.source-input {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  column-gap: 10px;
-  font-family: var(--font-terminal);
-  font-size: 13px;
-  color: rgba(255, 190, 110, 0.8);
-  padding: 4px 0;
-}
-.source-input-label { color: rgba(255, 150, 50, 0.5); }
-.source-input-arrow { color: rgba(255, 210, 120, 0.9); }
-.source-input-note {
-  grid-column: 2 / -1;
-  font-size: 11px;
-  color: rgba(255, 150, 50, 0.45);
-}
-.source-calm {
-  text-align: center;
-  margin: 18px 0 4px;
-}
+.source-readings { display: none; }
+.source-calm { flex: none; text-align: center; }
 .source-calm-btn {
   font-family: var(--font-terminal);
-  font-size: 14px;
-  letter-spacing: 2px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
   color: rgba(255, 210, 120, 0.95);
   background: rgba(255, 150, 50, 0.06);
   border: 1px solid rgba(255, 150, 50, 0.35);
   border-radius: 3px;
-  padding: 8px 14px;
+  padding: 8px 10px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .source-calm-btn:hover {
   background: rgba(255, 150, 50, 0.14);
@@ -2664,16 +2762,15 @@ body {
 }
 .calm-guide {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 10px;
 }
 .calm-circle {
-  width: 70px;
-  height: 70px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 2px solid rgba(255, 200, 100, 0.6);
-  box-shadow: 0 0 18px rgba(255, 170, 68, 0.35);
+  box-shadow: 0 0 12px rgba(255, 170, 68, 0.35);
   animation: calmBreath 10s ease-in-out infinite;
 }
 @keyframes calmBreath {
@@ -2682,9 +2779,11 @@ body {
 }
 .calm-word {
   font-family: var(--font-terminal);
-  font-size: 14px;
-  letter-spacing: 3px;
+  font-size: 13px;
+  letter-spacing: 2px;
   color: rgba(255, 210, 120, 0.9);
+  min-width: 104px;
+  text-align: left;
 }
 .calm-count,
 .calm-done {
@@ -2693,30 +2792,47 @@ body {
   letter-spacing: 2px;
   color: rgba(255, 180, 100, 0.6);
 }
-.calm-done { margin-bottom: 8px; }
+.calm-done { margin-bottom: 4px; font-size: 10px; }
+@media (max-height: 520px) {
+  .source-header { font-size: 12px; padding-bottom: 4px; margin-bottom: 6px; }
+  .source-screen { padding: 8px 12px; }
+  .source-feed-text { font-size: 11px; padding: 3px 8px; }
+}
 
-.source-feed {
-  margin-bottom: 20px;
+/* ===== PINBOARD: what is new (last three days) breathes a soft light =====
+   Animated on the paper and the pin, never on the item itself (a filter on the
+   item made the handwriting on some post-its fail to paint). */
+@keyframes pinNewPaper {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 210, 130, 0.25)); }
+  50% { filter: drop-shadow(0 0 1cqw rgba(255, 226, 150, 1)) brightness(1.1); }
 }
-.source-feed-text {
-  font-family: var(--font-typewriter);
-  font-size: 14px;
-  color: rgba(255, 200, 100, 0.7);
-  line-height: 1.6;
-  padding: 12px;
-  background: rgba(255, 150, 50, 0.03);
-  border-left: 2px solid rgba(255, 150, 50, 0.2);
-  border-radius: 2px;
+@keyframes pinNewPin {
+  0%, 100% { box-shadow: 0 0 5px 1px rgba(255, 190, 90, 0.5); }
+  50% { box-shadow: 0 0 16px 6px rgba(255, 215, 120, 1); }
 }
-.source-readings {
+.newly-pinned > .postit-bg,
+.newly-pinned > .pinboard-photo-frame,
+.newly-pinned > img { animation: pinNewPaper 2.6s ease-in-out infinite; }
+.newly-pinned > .pin-thumb,
+.newly-pinned .pin-thumb { animation: pinNewPin 2.6s ease-in-out infinite; }
+/* nothing blinks under the UV lamp, or once an item is opened */
+.pinboard-full.uv-mode .newly-pinned > *,
+.pinboard-full.uv-mode .newly-pinned .pin-thumb,
+.newly-pinned.zoomed > *,
+.newly-pinned[class*="zoomed-active"] > *,
+.newly-pinned[class*="zoomed-active"] .pin-thumb { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .newly-pinned > *, .newly-pinned .pin-thumb { animation: none; }
+}
+
+/* debug panel: Source intensity slider */
+.debug-source {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 10px;
 }
-.source-reading {
-  font-family: var(--font-terminal);
-  font-size: 13px;
-  color: rgba(255, 180, 100, 0.6);
-  padding: 4px 8px;
-  border-left: 2px solid rgba(255, 150, 50, 0.1);
-}
+.debug-source input { flex: 1; min-width: 0; }
+.debug-source #debug-source-val { min-width: 34px; text-align: right; }
+.debug-source .debug-action-btn { flex: none; }

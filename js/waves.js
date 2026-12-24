@@ -339,6 +339,12 @@ const WaveSystem = (function() {
         <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
         <button class="debug-action-btn debug-reset" id="debug-reset">✕ RESET</button>
       </div>
+      <div class="debug-source">
+        <span>SOURCE</span>
+        <input type="range" id="debug-source-range" min="0" max="100" value="60">
+        <span id="debug-source-val">auto</span>
+        <button class="debug-action-btn" id="debug-source-auto">AUTO</button>
+      </div>
       <div class="debug-info">
         <div>Clock wave: <span id="debug-wave-earned"></span> | Showing: <span id="debug-wave-num"></span></div>
         <div>Days since launch: <span id="debug-days"></span> | Next gate: <span id="debug-time-gate"></span></div>
@@ -362,6 +368,15 @@ const WaveSystem = (function() {
       if (e.key === '[') stepDayDebug(-1);
       if (e.key === ']') stepDayDebug(1);
     });
+    // Source intensity by hand (Monitor C): drag to force the reading, AUTO to release it
+    const srcRange = document.getElementById('debug-source-range');
+    const srcVal = document.getElementById('debug-source-val');
+    const setSource = (v) => {
+      srcVal.textContent = v === null ? 'auto' : v + '%';
+      document.dispatchEvent(new CustomEvent('source-debug', { detail: v }));
+    };
+    srcRange.addEventListener('input', () => setSource(parseInt(srcRange.value, 10)));
+    document.getElementById('debug-source-auto').addEventListener('click', () => setSource(null));
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
     document.getElementById('debug-reset').addEventListener('click', resetState);
 

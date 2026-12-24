@@ -111,6 +111,9 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Torch effect: single pinboard-level `uv-mask` with radial gradient, raised to z-index 1001 when items are zoomed
 - Reveals hidden text on post-its and UV annotations on pinboard
 
+### Source monitor (Monitor C, W5)
+- No scrolling: `.source-stage` = WORLD TEMPERATURE gauge (−100..+100, red below zero, blue above) · the Source canvas · SHARED CALM gauge; then the reading bar, status, one feed line and the one-minute button. Values in `SOURCE_MONITOR` (`world`, `calm`, `calmMax`); no `readings` list any more
+
 ### Terminal (Center Monitor)
 - CRT scanline/grainy effects via CSS
 - Background: `Mid_Monitor_v01.jpg` (square 2048×2048; `.crt-green` is ratio-locked
@@ -124,6 +127,8 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
 - **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button toggles the safe (first open asks for the combination — there is no bypass)
 - **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
+- **SOURCE slider:** forces the Source reading on Monitor C (0–100, instant); AUTO releases it. Light colour follows the reading: 0–20 ember red, 20–40 amber, 40–60 blue, 60–80 violet, 80+ white
+- **New on the board:** items released in the last 3 days carry `.newly-pinned` and pulse (paper + pin, never the item itself); off under the UV lamp and in ALL mode
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions

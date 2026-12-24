@@ -1343,6 +1343,9 @@
   }
 
   // ===== SOURCE MONITOR =====
+  let sourceDebugReading = null;   // debug panel slider: forces the reading (0-100)
+  document.addEventListener('source-debug', (e) => { sourceDebugReading = e.detail; populateSource(); });
+
   function populateSource() {
     const screen = document.getElementById('source-screen');
     if (!screen) return;
@@ -1350,60 +1353,61 @@
     const coherenceEl = document.getElementById('source-coherence');
     const feedEl = document.getElementById('source-feed');
     const readingsEl = document.getElementById('source-readings');
+    readingsEl.innerHTML = '';
 
     if (!WaveSystem.isFeatureAvailable('sourceMonitor')) {
       coherenceEl.innerHTML = '';
       feedEl.innerHTML = '';
-      readingsEl.innerHTML = '';
       return;
     }
 
-    // Installation footage until gallery opening day, then the live feed
+    // The relayed detector reading until the room opens, then the live view
     const data = WaveSystem.isGalleryLive() ? SOURCE_MONITOR.live : SOURCE_MONITOR.pre;
     // Symbolic for now: the visitor's own calm minutes nudge the reading (a shared count needs a server)
-    const myMinutes = data.inputs ? getCalmMinutes() : 0;
-    const coherence = Math.min(99, data.coherence + Math.min(myMinutes, 9));
+    const myMinutes = data.action ? getCalmMinutes() : 0;
+    const coherence = sourceDebugReading !== null ? sourceDebugReading
+      : Math.min(99, data.coherence + Math.min(myMinutes, 9));
+    const calm = data.calm + myMinutes;
+    const world = Math.max(-100, Math.min(100, data.world));
+    const worldPct = Math.abs(world) / 2;                      // half the bar is 100
+    const calmPct = Math.min(100, calm / data.calmMax * 100);
 
-    let inputsHtml = '';
-    if (data.inputs) {
-      inputsHtml = `<div class="source-inputs">${data.inputs.map(i => `
-        <div class="source-input">
-          <span class="source-input-label">${i.label}</span>
-          <span class="source-input-name">${i.name}</span>
-          <span class="source-input-arrow">${i.arrow}</span>
-          <span class="source-input-value">${typeof i.value === 'number'
-            ? `${(i.value + myMinutes).toLocaleString('en-US')} ${i.unit}` : i.value}</span>
-          <span class="source-input-note">(${i.note})</span>
-        </div>`).join('')}</div>
-        <div class="source-calm" id="source-calm">
-          <button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button>
-        </div>`;
-    }
-
-    // The Source as the detector sees it: drawn live by js/source-crystal.js
-    const crystal = '<div class="source-crystal" id="source-crystal" aria-hidden="true"></div>';
-
-    coherenceEl.innerHTML = crystal + `
-      <div class="source-coherence-label">SOURCE READING</div>
-      <div class="source-coherence-bar">
-        <div class="source-coherence-fill" style="width: ${coherence}%"></div>
+    coherenceEl.innerHTML = `
+      <div class="source-stage">
+        <div class="source-gauge source-gauge-world ${world < 0 ? 'is-negative' : 'is-positive'}">
+          <div class="source-gauge-label">WORLD<br>TEMPERATURE</div>
+          <div class="source-gauge-track">
+            <div class="source-gauge-fill" style="height:${worldPct}%"></div>
+            <div class="source-gauge-zero"><span>0</span></div>
+          </div>
+          <div class="source-gauge-value">${world > 0 ? '+' : world < 0 ? '−' : ''}${Math.abs(world)}</div>
+        </div>
+        <div class="source-crystal" id="source-crystal" aria-hidden="true"></div>
+        <div class="source-gauge source-gauge-calm">
+          <div class="source-gauge-label">SHARED<br>CALM</div>
+          <div class="source-gauge-track">
+            <div class="source-gauge-fill" style="height:${calmPct}%"></div>
+          </div>
+          <div class="source-gauge-value">${calm.toLocaleString('en-US')}<small>min today</small></div>
+        </div>
       </div>
-      <div class="source-coherence-value">${coherence}%</div>
+      <div class="source-reading-row">
+        <span class="source-coherence-label">SOURCE READING</span>
+        <div class="source-coherence-bar">
+          <div class="source-coherence-fill" style="width: ${coherence}%"></div>
+        </div>
+        <span class="source-coherence-value">${coherence}%</span>
+      </div>
       <div class="source-status">${data.status}</div>
-      ${inputsHtml}
     `;
 
     SourceCrystal.setBreathing(false);
-    SourceCrystal.mount(document.getElementById('source-crystal'), coherence / 100);
+    SourceCrystal.mount(document.getElementById('source-crystal'), coherence / 100, sourceDebugReading !== null);
 
+    feedEl.innerHTML = `<div class="source-feed-text">${data.feed}</div>` + (data.action
+      ? `<div class="source-calm" id="source-calm"><button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button></div>` : '');
     const calmBtn = document.getElementById('source-calm-btn');
     if (calmBtn) calmBtn.addEventListener('click', startCalmMinute);
-
-    feedEl.innerHTML = `<div class="source-feed-text">${data.feed}</div>`;
-
-    readingsEl.innerHTML = data.readings.map(r =>
-      `<div class="source-reading">${r}</div>`
-    ).join('');
   }
 
   const CALM_KEY = 'kanaputz_calm_minutes';

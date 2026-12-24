@@ -114,7 +114,7 @@ const SHILIN_DOTS = [
   // Wave 4
   { id: 's0', wave: 4, releaseDay: 0, date: '2024-11-30', time: '05:20:00', location: 'Shilin Night Market — Main Gate', left: '39.6%', top: '24.6%', description: 'Fugu leaving the lanes at first light. Three sprints in one street. First sprints recorded since October.' },
   { id: 's8', wave: 4, releaseDay: 1, date: '2024-11-30', time: '18:50:00', location: 'Shilin — Cixian Temple forecourt', left: '38.4%', top: '31.0%', description: 'Mr Q at dusk, walking north-east, fast. Did not stop for the crowd.' },
-  { id: 'source', wave: 4, releaseDay: 2, date: '????-??-??', time: '??:??:??', replacedByWave: 5, location: '[THE SOURCE — POSITION NOT RESOLVED]', left: '44.7%', top: '24.9%', description: 'Signal narrowed to one street. Position not resolved.', isSource: true },
+  { id: 'source', wave: 4, releaseDay: 2, date: '????-??-??', time: '??:??:??', replacedByWave: 5, location: '[THE SOURCE — POSITION NOT RESOLVED]', left: '41.3%', top: '26.9%', description: 'Signal narrowed to one street. Position not resolved.', isSource: true },
   // Wave 5
   { id: 'source-revealed', wave: 5, releaseDay: 0, date: '2024-12-07', time: '03:00:00', location: 'The Source — 3F, No. 72, Wenlin Rd, Shilin', left: '40.4%', top: '28.2%', description: 'Signal resolved. Stationary. Third floor. The door is open.', isSource: true },
 ];
@@ -164,7 +164,7 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 9, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera, two nights on. Groovix, in full.' },
   { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.' },
   { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera. Something tall, crossing the yard. Blurred.' },
-  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '30%', left: '84%' }, rotation: -2, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.' },
+  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '63%', left: '90%' }, rotation: 3, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.' },
   { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Street camera. Something small, gone round the corner before it could be seen.' },
   { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'The big-mouthed one found the camera before it found him.' },
   // First colour pictures (Wave 1, second week) — PLACEHOLDER images until the real polaroids arrive
@@ -194,7 +194,7 @@ const PINBOARD_ITEMS = [
   { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'dusk-dawn', text: 'They go in at dusk. They come out at dawn. Where do they spend the night?', color: '#85c1e9', rotation: 1, position: { top: '24%', left: '37%' }, author: 'researcher' },
   // Wave 3
   { wave: 3, releaseDay: 1, type: 'diagram', position: { top: '2%', left: '82%' }, rotation: -1, title: 'DIRECTIONS SINCE NOVEMBER 4', description: 'One arrow per sighting since November 4th. They all cross at one place.' },
-  { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', id: 'm-source', text: 'The Source.', color: '#f5b7b1', rotation: 3, position: { top: '30%', left: '82%' }, author: 'm' },
+  { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', id: 'm-source', text: 'The Source.', color: '#f5b7b1', rotation: 3, position: { top: '21%', left: '82%' }, author: 'm' },
   { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: '“The Source.” Nothing else. What does she mean?', color: '#f7dc6f', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
   { wave: 3, releaseDay: 1, type: 'photo', size: 'small', image: 'polaroid-mrq-fukuoka.jpg', position: { top: '2%', left: '54%' }, rotation: 2, label: 'Fukuoka', caption: 'A dock worker’s snapshot. The flash where Mr Q was standing.' },
   { wave: 3, releaseDay: 6, type: 'photo', size: 'small', image: 'polaroid-fugu-taipei.jpg', position: { top: '70%', left: '74%' }, rotation: -2, label: 'Taipei', caption: 'Mine. The first one I took myself. He never turned round.' },
@@ -202,7 +202,7 @@ const PINBOARD_ITEMS = [
   { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-27', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
   { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-11.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', color: '#f1948a', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
-  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '49%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector.' },
+  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '40%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector.' },
   { wave: 4, releaseDay: 2, type: 'postit', asset: 'postit-16.webp', id: 'readings', text: 'The detector’s number climbs as we get closer. Highest in ONE street. Which door?', color: '#85c1e9', rotation: -2, position: { top: '22%', left: '6%' }, author: 'researcher' },
   { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor.' },
   { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The Source is NOT.', color: '#f7dc6f', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
@@ -274,8 +274,8 @@ const SAFE_TEASER = {
 // `pre` = the detector's reading relayed to the desk (Wave 5, before opening day);
 // `live` = live Source feed (from gallery opening day — WaveSystem.isGalleryLive()).
 const SOURCE_MONITOR = {
-  pre: { coherence: 56, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.', readings: ['SOURCE LIGHT: DIM', 'PULSE: SLOW', 'DETECTOR: ON SITE — 3F', 'LAST RISE: +4 (one visitor, 11 min)', 'TREND: FALLING'] },
-  live: { coherence: 61, status: 'LIVE — SITE FEED', inputs: [{ label: 'INPUT A', name: 'WORLD TENSION', arrow: '▼', value: 'HIGH', note: 'global mood, aggregated' }, { label: 'INPUT B', name: 'SHARED CALM', arrow: '▲', value: 1204, unit: 'minutes today', note: 'on site + remote stations' }], action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Sit quietly. Breathe slowly for one minute. The Source hears you from anywhere.', readings: ['SOURCE LIGHT: RESPONSIVE', 'PULSE: STEADY', 'KANAPUTZ ON SITE: 4', 'DETECTOR: ON SITE — 3F', 'NOTE: It likes company.'] }
+  pre: { coherence: 56, world: -46, calm: 11, calmMax: 3000, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.' },
+  live: { coherence: 61, world: -38, calm: 1204, calmMax: 3000, status: 'LIVE — SITE FEED', action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Sit quietly. Breathe slowly for one minute. The Source hears you from anywhere.' }
 };
 
 // ===== CREATURE PROFILES =====
