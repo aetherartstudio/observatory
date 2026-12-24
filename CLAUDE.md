@@ -137,7 +137,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Never ship multi-MB PNGs:** anything over ~1MB should be resized/converted before commit (this caused the 2025-09 slow-pinboard bug).
 - **Pinboard background:** `pinboard-bg.jpg` (referenced in index.html preload, style.css, app.js)
 - **Handwriting fonts (design brief 5.3/5.4):** researcher = Festigan everywhere
-  (journal, post-its, receipt annotations); M. = Catlove, pinboard post-its ONLY
+  (journal, post-its); M. = Catlove, pinboard post-its ONLY
   (never the journal), on her exclusive papers `postit-1.webp` / `postit-6.webp`;
   tape labels = Quentin (baked into the tape images; not shipped). Only Festigan
   and Catlove live in `assets/fonts/` — Quentin and the other trial fonts are kept

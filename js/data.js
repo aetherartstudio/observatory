@@ -199,7 +199,6 @@ const PINBOARD_ITEMS = [
   { wave: 3, releaseDay: 1, type: 'photo', size: 'small', image: 'polaroid-mrq-fukuoka.jpg', position: { top: '2%', left: '54%' }, rotation: 2, label: 'Fukuoka', caption: 'A dock worker’s snapshot. The flash where Mr Q was standing.' },
   { wave: 3, releaseDay: 6, type: 'photo', size: 'small', image: 'polaroid-fugu-taipei.jpg', position: { top: '70%', left: '74%' }, rotation: -2, label: 'Taipei', caption: 'Mine. The first one I took myself. He never turned round.' },
   { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'Fugu is circling something north of the river. What?', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
-  { wave: 3, releaseDay: 6, type: 'receipt', position: { top: '44%', left: '40%' }, rotation: -4, vendor: '7-ELEVEN #229 — TAIPEI', date: '2024-11-27', items: ['Battery pack ×1', 'Onigiri ×2'], total: 'NT$ 147', annotation: 'UV trace on this one. POSITIVE.' },
   // Wave 4
   { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-17.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
   { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '40%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector.' },

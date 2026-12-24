@@ -526,13 +526,13 @@
       document.querySelector('.pinboard-full')?.classList.remove('uv-has-zoom');
     } else {
       // Unzoom any other zoomed items
-      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .photo-zoomed-active, .receipt-zoomed-active, .diagram-zoomed-active').forEach(p => {
+      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .photo-zoomed-active, .diagram-zoomed-active').forEach(p => {
         if (p.dataset.originalTransform !== undefined) {
           p.style.transform = p.dataset.originalTransform;
           p.style.top = p.dataset.originalTop || '';
           p.style.left = p.dataset.originalLeft || '';
         }
-        p.classList.remove('zoomed', 'sketch-zoomed-active', 'photo-zoomed-active', 'receipt-zoomed-active', 'diagram-zoomed-active');
+        p.classList.remove('zoomed', 'sketch-zoomed-active', 'photo-zoomed-active', 'diagram-zoomed-active');
         p.querySelectorAll('.postit-uv-content').forEach(uv => uv.classList.remove('uv-revealed'));
       });
       // Save and clear inline styles so CSS class takes effect
@@ -684,31 +684,6 @@
         if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
         surface.appendChild(div);
 
-      } else if (item.type === 'receipt') {
-        const div = document.createElement('div');
-        div.className = 'pinboard-receipt';
-        div.style.top = item.position.top;
-        div.style.left = item.position.left;
-        div.style.transform = `rotate(${item.rotation}deg)`;
-        const itemsHtml = item.items.map(line =>
-          line === '---' ? '<div class="receipt-divider"></div>' : `<div class="receipt-line">${line}</div>`
-        ).join('');
-        div.innerHTML = `
-          <div class="pin-thumb"></div>
-          <div class="receipt-header">${item.vendor}</div>
-          <div class="receipt-date">${item.date}</div>
-          ${itemsHtml}
-          <div class="receipt-divider"></div>
-          <div class="receipt-total">${item.total}</div>
-          ${item.annotation ? `<div class="receipt-annotation">${item.annotation}</div>` : ''}
-        `;
-        div.addEventListener('click', (e) => {
-          e.stopPropagation();
-          zoomPinboardItem(div, 'receipt-zoomed-active');
-        });
-        if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
-        surface.appendChild(div);
-
       } else if (item.type === 'diagram') {
         const div = document.createElement('div');
         div.className = 'pinboard-diagram';
@@ -754,7 +729,7 @@
       document.getElementById('pinboard-detail').appendChild(overlay);
     }
     overlay.addEventListener('click', () => {
-      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .photo-zoomed-active, .receipt-zoomed-active, .diagram-zoomed-active').forEach(p => {
+      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .photo-zoomed-active, .diagram-zoomed-active').forEach(p => {
         // Restore saved inline styles before removing zoom class
         if (p.dataset.originalTransform !== undefined) {
           p.style.transform = p.dataset.originalTransform;
@@ -763,7 +738,7 @@
         }
         p.style.webkitMaskImage = '';
         p.style.maskImage = '';
-        p.classList.remove('zoomed', 'sketch-zoomed-active', 'photo-zoomed-active', 'receipt-zoomed-active', 'diagram-zoomed-active');
+        p.classList.remove('zoomed', 'sketch-zoomed-active', 'photo-zoomed-active', 'diagram-zoomed-active');
         p.querySelectorAll('.postit-uv-content').forEach(uv => uv.classList.remove('uv-revealed'));
       });
       overlay.classList.remove('active');
