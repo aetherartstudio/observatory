@@ -131,7 +131,7 @@
         src = monitor ? 'assets/room-bg_safe closed_monitor.jpg' : 'assets/room-bg-lamp.jpg';
       }
     }
-    src += '?v=4';
+    src += '?v=5';
     if (bg.getAttribute('src') !== src) bg.src = src;
   }
 
