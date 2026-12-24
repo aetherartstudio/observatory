@@ -113,7 +113,6 @@ class SightingTerminal {
     // Typewriter effect for description
     this.typeText(descLine, `> ${entry.description}`, () => {
       // Track that this entry was read (engagement-based wave progression)
-      WaveSystem.trackEngagement('terminalEntry', `${entry.date}-${entry.time}`);
       this.currentIndex++;
       // An anomaly stays on screen long enough to be read and noted
       setTimeout(() => this.showNextEntry(), entry.isAnomaly ? (entry.hold || 7) * 1000 : this.entryDelay);

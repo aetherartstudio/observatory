@@ -357,7 +357,6 @@
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
-        WaveSystem.trackEngagement('mapDot', dot.id);
 
         // Build info panel
         let html = `
@@ -454,7 +453,6 @@
 
   function zoomToShilin() {
     mapZoomActive = true;
-    WaveSystem.trackEngagement('shilinZoom');
     const mapScreen = document.getElementById('map-screen');
     const shilinScreen = document.getElementById('map-shilin');
     const mapInfo = document.getElementById('map-info');
@@ -483,7 +481,6 @@
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
-        WaveSystem.trackEngagement('shilinDot', dot.id);
         let html = `
           <div class="map-info-date">[${dot.date} ${dot.time} UTC]</div>
           <div class="map-info-location">${dot.location}</div>
@@ -561,14 +558,13 @@
 
     // Clear existing
     surface.innerHTML = '';
+    renderUVItems(); // the note hidden on the bare board follows the wave and day too
 
     const visibleItems = WaveSystem.getVisibleContent(PINBOARD_ITEMS);
 
-    let postitIndex = 0;
     visibleItems.forEach((item, i) => {
       if (item.type === 'postit') {
-        const imgFile = item.asset || POSTIT_IMAGES[postitIndex % POSTIT_IMAGES.length];
-        postitIndex++;
+        const imgFile = item.asset;
         const div = document.createElement('div');
         div.className = 'full-postit';
         if (item.author === 'm') div.classList.add('postit-m');
@@ -614,7 +610,6 @@
 
         // Embed UV content inside the inner content (inline with text)
         if (item.id) {
-          const currentWave = WaveSystem.getWave();
           const uvItems = WaveSystem.getVisibleContent(PINBOARD_UV).filter(uv => uv.postitId === item.id);
           if (uvItems.length > 0) {
             div.dataset.hasUv = 'true';
@@ -634,7 +629,6 @@
           zoomPinboardItem(div, 'zoomed');
           // Track M.'s note interaction for wave progression
           if (item.author === 'm') {
-            WaveSystem.trackEngagement('mNote');
           }
         });
         if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
@@ -868,7 +862,6 @@
     for (let i = 0; i < pagesPerSpread; i++) {
       const entryIndex = startIndex + i;
       if (entryIndex < pages.length) {
-        WaveSystem.trackEngagement('journal', pages[entryIndex].page);
       }
     }
   }
@@ -947,8 +940,8 @@
 
   // ===== CASSETTE PLAYER =====
   // Map tape IDs to image assets
-  const TAPE_IMAGES = { 'T-01': 'tape1.png', 'T-02': 'tape2.png', 'T-03': 'tape3.png', 'T-04': 'tape4.png', 'T-05': 'tape5.png', 'T-06': 'tape6.png' };
-  const TAPE_LABELS = { 'T-01': 'tape1 label.png', 'T-02': 'tape2 label.png', 'T-03': 'tape3 label.png', 'T-04': 'tape4 label.png', 'T-05': 'tape5 label.png', 'T-06': 'tape6 label.png' };
+  const TAPE_IMAGES = { 'T-01': 'tape1.png', 'T-02': 'tape2.png', 'T-03': 'tape3.png', 'T-04': 'tape4.png', 'T-05': 'tape5.png' };
+  const TAPE_LABELS = { 'T-01': 'tape1 label.png', 'T-02': 'tape2 label.png', 'T-03': 'tape3 label.png', 'T-04': 'tape4 label.png', 'T-05': 'tape5 label.png' };
 
   function populateCassette() {
     const stack = document.getElementById('cassette-tape-stack');
@@ -956,12 +949,7 @@
 
     stack.innerHTML = '';
 
-    // Filter tapes by wave, safe requirement, and tape prerequisite
-    const visibleTapes = WaveSystem.getVisibleContent(CASSETTE_TAPES).filter(tape => {
-      if (tape.requiresSafe && !WaveSystem.isSafeOpened()) return false;
-      if (tape.requiresTape && !WaveSystem.hasTapePlayed(tape.requiresTape)) return false;
-      return true;
-    });
+    const visibleTapes = WaveSystem.getVisibleContent(CASSETTE_TAPES);
 
     visibleTapes.forEach(tape => {
       const img = document.createElement('img');
@@ -982,7 +970,6 @@
       playBtn.addEventListener('click', () => {
         if (!currentCassetteId) return;
         playBtn.classList.add('active');
-        WaveSystem.trackEngagement('tape', currentCassetteId);
       });
       stopBtn.addEventListener('click', () => {
         playBtn.classList.remove('active');
@@ -1618,20 +1605,11 @@
     const uvLayer = document.getElementById('uv-layer');
     if (!uvLayer) return;
 
-    const currentWave = WaveSystem.getWave();
     let html = '';
     WaveSystem.getVisibleContent(PINBOARD_UV).filter(item => !item.postitId).forEach((item, i) => {
-      if (item.type === 'arrow') {
-        html += `<div class="uv-item uv-arrow" style="top:${item.from.top};left:${item.from.left};transform:rotate(${item.rotation || 0}deg)">
-          ← ${item.label} →
-        </div>`;
-      } else if (item.type === 'note') {
+      if (item.type === 'note') {
         html += `<div class="uv-item uv-note" style="top:${item.position.top};left:${item.position.left};transform:rotate(${item.rotation || 0}deg)">
           ${item.text}
-        </div>`;
-      } else if (item.type === 'circle') {
-        html += `<div class="uv-item uv-circle" style="top:${item.position.top};left:${item.position.left};width:${item.radius};height:${item.radius}">
-          <span class="uv-circle-label">${item.label}</span>
         </div>`;
       }
     });

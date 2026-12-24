@@ -90,10 +90,10 @@ All zones are positioned as percentage-based overlays on the room background ima
 ### Cassette Player
 - 5 tapes (dictaphone lineup; T-06 was removed Dec 2026, the interview moved into the dossier): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
   T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4 day 3)
-- Assets `tape1.png`–`tape6.png` with label overlays `tapeN label.png`
+- Assets `tape1.png`–`tape5.png` with label overlays `tapeN label.png`
 - Tape text is composited onto the clean `cassette.png` base (in `assets/old assets/`) in the Quentin font
   (~140px wide at font size 45; on-cassette text at (155,50), label text at (49,22)
-  in a 248×96 canvas) — tape6 was regenerated this way to match tapes 1–5
+  in a 248×96 canvas)
 - Tape stack on left, player on right with play/stop/rewind buttons
 
 ### Map (Left Monitor)

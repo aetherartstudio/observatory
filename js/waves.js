@@ -51,16 +51,7 @@ const WaveSystem = (function() {
 
   // Feature availability per wave (v12)
   const featureWaves = {
-    terminal:      1,
-    map:           1,
-    mapFootage:    2,
-    journal:       1,
-    pinboard:      1,
-    cassette:      1,
     uvLampObject:  3, // the hidden lamp appears in the clutter from W3, with the first UV writing
-    uv:            1, // UV toggle appears after uvLampFound, not wave-gated
-    safe:          1, // safe is in the desk art from launch
-    safeDial:      1, // dial turns from launch; code hints arrive W3 (hard) → W5 (easy)
     safeDossier:   3, // opened earlier, the safe holds only a teaser
     sourceMonitor: 5
   };
@@ -233,11 +224,6 @@ const WaveSystem = (function() {
 
   function setWave(n) { setWaveDebug(n); }
 
-  // Days elapsed inside a given wave's window (for drip gating)
-  function daysIntoWave(wave) {
-    return daysSinceLaunch() - (TIME_GATES[wave] || 0);
-  }
-
   // Item visibility: wave gate + per-item drip offset.
   // In debug override the whole selected wave (all drips) is shown, unless a
   // day has been picked — then the gates run on that simulated day.
@@ -298,24 +284,20 @@ const WaveSystem = (function() {
       case 'uvLamp':     state.uvLampUsed = true; break;
       case 'safe':       if (!id) return; state.safeOpened = true; state.safeKey = id; break;
       case 'liveEntry':  state.liveEntryShown = true; break;
-      default: return; // journal/tape/mapDot/… — accepted, no longer stored
+      default: return;
     }
     saveState();
     updateDebugPanel();
   }
 
   // ===== GATE QUERIES =====
-  function isSafeDialAvailable() { return getWave() >= featureWaves.safeDial; }
   function isSafeOpened() { return state.safeOpened; }
   function getSafeKey() { return state.safeKey; }
   // The lamp only exists from its wave on — an old "found" flag means nothing before it
   function isUVLampFound() { return state.uvLampFound && getWave() >= featureWaves.uvLampObject; }
   function isLiveEntryShown() { return state.liveEntryShown; }
-  function hasTapePlayed() { return true; } // no per-tape history in v12
 
   function isFeatureAvailable(featureId) {
-    if (featureId === 'safeDial') return isSafeDialAvailable();
-    if (featureId === 'uv') return isUVLampFound();
     return getWave() >= (featureWaves[featureId] || 999);
   }
 
@@ -351,7 +333,7 @@ const WaveSystem = (function() {
         <div>Clock wave: <span id="debug-wave-earned"></span> | Showing: <span id="debug-wave-num"></span></div>
         <div>Days since launch: <span id="debug-days"></span> | Next gate: <span id="debug-time-gate"></span></div>
         <div>Gallery live: <span id="debug-gallery"></span></div>
-        <div>UV found: <span id="debug-uv-found">✗</span> | UV used: <span id="debug-uv">✗</span> | Safe dial: <span id="debug-safe-dial">NO</span> | Safe: <span id="debug-safe-open">NO</span></div>
+        <div>UV found: <span id="debug-uv-found">✗</span> | UV used: <span id="debug-uv">✗</span> | Safe: <span id="debug-safe-open">NO</span></div>
       </div>
       <div class="debug-features" id="debug-features"></div>
     `;
@@ -432,7 +414,6 @@ const WaveSystem = (function() {
     }
     set('debug-uv-found', state.uvLampFound ? '✓' : '✗');
     set('debug-uv', state.uvLampUsed ? '✓' : '✗');
-    set('debug-safe-dial', isSafeDialAvailable() ? 'YES' : 'NO');
     set('debug-safe-open', state.safeOpened ? 'YES' : 'NO');
     const safeBtn = document.getElementById('debug-safe-toggle');
     if (safeBtn) {
@@ -486,7 +467,6 @@ const WaveSystem = (function() {
     getVisibleContent,
     trackEngagement,
     isFeatureAvailable,
-    isSafeDialAvailable,
     isSafeOpened,
     getSafeKey,
     isUVLampFound,
@@ -494,13 +474,7 @@ const WaveSystem = (function() {
     isGalleryLive,
     isNewlyReleased,
     getNextDropInfo,
-    hasTapePlayed,
     toggleDebugPanel,
-    resetState,
-    clearDebugOverride,
-    daysSinceLaunch,
-    daysIntoWave,
-    timeGateMet,
     getItemAgeDays,
     setDay: setDayDebug,
     stepDay: stepDayDebug
