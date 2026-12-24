@@ -558,7 +558,6 @@
 
     // Clear existing
     surface.innerHTML = '';
-    renderUVItems(); // the note hidden on the bare board follows the wave and day too
 
     const visibleItems = WaveSystem.getVisibleContent(PINBOARD_ITEMS);
 
@@ -627,9 +626,6 @@
         div.addEventListener('click', (e) => {
           e.stopPropagation();
           zoomPinboardItem(div, 'zoomed');
-          // Track M.'s note interaction for wave progression
-          if (item.author === 'm') {
-          }
         });
         if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
         surface.appendChild(div);
@@ -1478,14 +1474,10 @@
   function setupUVLamp() {
     const toggle = document.getElementById('uv-toggle');
     const pinboardFull = document.querySelector('.pinboard-full');
-    const uvLayer = document.getElementById('uv-layer');
     const uvMask = document.getElementById('uv-mask');
-    if (!toggle || !pinboardFull || !uvLayer || !uvMask) return;
+    if (!toggle || !pinboardFull || !uvMask) return;
 
     updateUVToggleVisibility();
-
-    // Render UV items from data
-    renderUVItems();
 
     // Toggle UV mode
     toggle.addEventListener('click', (e) => {
@@ -1526,11 +1518,9 @@
     WaveSystem.trackEngagement('uvLamp');
     const toggle = document.getElementById('uv-toggle');
     const pinboardFull = document.querySelector('.pinboard-full');
-    const uvLayer = document.getElementById('uv-layer');
     const uvMask = document.getElementById('uv-mask');
     toggle.classList.add('active');
     pinboardFull.classList.add('uv-mode');
-    uvLayer.classList.add('active');
     uvMask.classList.add('active');
     // Set initial mask to center
     uvMask.style.background = 'radial-gradient(circle 0px at 50% 50%, rgba(60,50,200,0.25) 0%, rgba(70,55,220,0.35) 70%, rgba(40,20,180,0.15) 95%, rgba(0,0,0,0.85) 100%)';
@@ -1540,15 +1530,11 @@
     uvActive = false;
     const toggle = document.getElementById('uv-toggle');
     const pinboardFull = document.querySelector('.pinboard-full');
-    const uvLayer = document.getElementById('uv-layer');
     const uvMask = document.getElementById('uv-mask');
     toggle.classList.remove('active');
     pinboardFull.classList.remove('uv-mode');
     pinboardFull.classList.remove('uv-has-zoom');
-    uvLayer.classList.remove('active');
     uvMask.classList.remove('active');
-    // Hide all UV items
-    uvLayer.querySelectorAll('.uv-item').forEach(el => el.classList.remove('uv-visible'));
     // Hide all post-it UV content
     document.querySelectorAll('.postit-uv-content').forEach(el => el.classList.remove('uv-revealed'));
   }
@@ -1565,20 +1551,6 @@
     // zoomed states. When zoomed, CSS raises uv-mask above the zoomed element.
     const uvMask = document.getElementById('uv-mask');
     uvMask.style.background = `radial-gradient(circle ${radiusPx}px at ${xPct}% ${yPct}%, rgba(60,50,200,0.25) 0%, rgba(70,55,220,0.35) 70%, rgba(40,20,180,0.15) 95%, rgba(0,0,0,0.85) 100%)`;
-
-    // Show/hide UV items based on proximity to cursor
-    const uvLayer = document.getElementById('uv-layer');
-    uvLayer.querySelectorAll('.uv-item').forEach(el => {
-      const itemRect = el.getBoundingClientRect();
-      const itemCenterX = itemRect.left + itemRect.width / 2 - rect.left;
-      const itemCenterY = itemRect.top + itemRect.height / 2 - rect.top;
-      const dist = Math.sqrt((x - itemCenterX) ** 2 + (y - itemCenterY) ** 2);
-      if (dist < radiusPx * 1.1) {
-        el.classList.add('uv-visible');
-      } else {
-        el.classList.remove('uv-visible');
-      }
-    });
 
     // Show/hide UV content embedded in post-its
     document.querySelectorAll('.full-postit[data-has-uv]').forEach(postit => {
@@ -1599,21 +1571,6 @@
         uv.classList.toggle('uv-revealed', reveal);
       });
     });
-  }
-
-  function renderUVItems() {
-    const uvLayer = document.getElementById('uv-layer');
-    if (!uvLayer) return;
-
-    let html = '';
-    WaveSystem.getVisibleContent(PINBOARD_UV).filter(item => !item.postitId).forEach((item, i) => {
-      if (item.type === 'note') {
-        html += `<div class="uv-item uv-note" style="top:${item.position.top};left:${item.position.left};transform:rotate(${item.rotation || 0}deg)">
-          ${item.text}
-        </div>`;
-      }
-    });
-    uvLayer.innerHTML = html;
   }
 
 })();

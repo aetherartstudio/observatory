@@ -1280,41 +1280,6 @@ body {
 /* Red strings removed — looked like random lines without endpoint pins */
 
 /* ===== UV LAMP ===== */
-.uv-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 20;
-  display: none;
-}
-.uv-layer.active {
-  display: block;
-}
-.uv-layer .uv-item {
-  position: absolute;
-  font-family: var(--font-handwriting);
-  color: #88aaff;
-  text-shadow:
-    0 0 6px #6090ff,
-    0 0 14px #4070ff,
-    0 0 30px #3355ee,
-    0 0 60px rgba(50,60,255,0.7),
-    0 0 100px rgba(40,40,255,0.5),
-    0 0 150px rgba(30,30,220,0.3);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.uv-layer .uv-item.uv-visible {
-  opacity: 1;
-}
-.uv-layer .uv-note {
-  font-size: clamp(10px, 1.2vw, 18px);
-  max-width: 200px;
-  line-height: 1.4;
-}
 .uv-mask {
   position: absolute;
   top: 0;
@@ -1367,11 +1332,12 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.3px;
   line-height: 1.2;
-  color: #88aaff;
+  /* Deep ink with a tight glow: the old pale ink vanished on blue and lilac papers */
+  color: #2a36e8;
+  font-weight: 600;
   text-shadow:
-    0 0 4px #6090ff,
-    0 0 10px #4070ff,
-    0 0 20px rgba(50,60,255,0.6);
+    0 0 3px rgba(120,150,255,0.9),
+    0 0 9px rgba(90,120,255,0.55);
   opacity: 0;
   transition: opacity 0.15s ease;
   pointer-events: none;

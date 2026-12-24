@@ -207,7 +207,7 @@ const PINBOARD_ITEMS = [
   { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor.' },
   { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The Source is NOT.', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
   // Wave 5
-  { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', text: 'I sat with it. Eleven minutes. It likes company.', rotation: -3, position: { top: '39%', left: '77.5%' }, author: 'm' },
+  { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', id: 'sat-with-it', text: 'I sat with it. Eleven minutes. It likes company.', rotation: -3, position: { top: '39%', left: '77.5%' }, author: 'm' },
   { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source', caption: 'They came to sit with it. It is brighter today.' },
 ];
 
@@ -229,7 +229,7 @@ const PINBOARD_UV = [
   { type: 'note', text: 'M. knows more than she says.', postitId: 'm-not-from-here', wave: 3, releaseDay: 4 },
   // Wave 5
   { type: 'note', text: 'The safe: the clock on the first corrupted report. Hours, minutes, seconds.', postitId: 'feed-hint', wave: 5 },
-  { type: 'note', text: 'Still reading? Good. What comes next is not on this board.', position: { top: '86%', left: '30%' }, rotation: 1, wave: 5 },
+  { type: 'note', text: 'Still reading? Good. What comes next is not on this board.', postitId: 'sat-with-it', wave: 5 },
 ];
 
 // ===== CASSETTE TAPES (v12 lineup — dictaphone logic) =====
