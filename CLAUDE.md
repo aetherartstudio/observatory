@@ -112,7 +112,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Reveals hidden text on post-its and UV annotations on pinboard
 
 ### Source monitor (Monitor C, W5)
-- No scrolling: `.source-stage` = THE WORLD’S MOOD gauge (−100..+100, red below zero, blue above) · the Source canvas · SHARED CALM gauge; then the reading bar, status, one feed line and the one-minute button. Values in `SOURCE_MONITOR` (`world`, `calm`, `calmMax`); no `readings` list any more
+- No scrolling: `.source-stage` = THE WORLD’S MOOD gauge (−100..+100, red below zero, blue above) · the Source canvas · SHARED CALM gauge; then the reading bar, status, one feed line and the one-minute button. Values in `SOURCE_MONITOR` (`world`, `calm`, `calmMax`); before the room opens `pre.days` holds one `{ wave: 5, releaseDay, world, calm }` per day so the relayed reading moves
 - The reading is calculated, never typed: `sourceReading(world, calm)` in app.js. The world's mood sets a floor (−100 → 10%, −46 → 38%, 0 → 53%, +100 → 80%); shared calm closes part of the gap above it (1,400 minutes close 63%). Each of the visitor's own minutes also adds a point (max 9) so they see a response. Agreed for the real feed, not built yet: one count shared by all visitors, minutes losing half their weight every 24 h, a minute in the room weighing five remote minutes — this needs a server (which service: to be decided by the user)
 
 ### Terminal (Center Monitor)

@@ -274,6 +274,11 @@ const SAFE_TEASER = {
 // The reading is not stored: app.js works it out from `world` (-100..+100) and
 // `calm` (minutes of shared calm) — see sourceReading()
 const SOURCE_MONITOR = {
-  pre: { world: -46, calm: 11, calmMax: 3000, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.' },
+  // Before the room opens: one entry per day of Wave 5, so the relayed reading moves
+  pre: { calmMax: 3000, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.',
+    days: [
+      { wave: 5, releaseDay: 0, world: -46, calm: 11 },
+      { wave: 5, releaseDay: 1, world: -43, calm: 280 }
+    ] },
   live: { world: -38, calm: 1204, calmMax: 3000, status: 'LIVE — SITE FEED', action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Sit quietly. Breathe slowly for one minute. The Source hears you from anywhere.' }
 };

@@ -1308,7 +1308,9 @@
     }
 
     // The relayed detector reading until the room opens, then the live view
-    const data = WaveSystem.isGalleryLive() ? SOURCE_MONITOR.live : SOURCE_MONITOR.pre;
+    const pre = SOURCE_MONITOR.pre;
+    const data = WaveSystem.isGalleryLive() ? SOURCE_MONITOR.live
+      : Object.assign({}, pre, WaveSystem.getVisibleContent(pre.days).pop());
     // The visitor's own calm minutes join the count; each also nudges the reading by a
     // point (up to 9) so that a minute given is a minute seen — a shared count needs a server
     const myMinutes = data.action ? getCalmMinutes() : 0;
