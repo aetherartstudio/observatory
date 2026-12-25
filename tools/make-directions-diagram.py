@@ -180,8 +180,7 @@ for start in ('Laoag', 'Fukuoka', 'Osaka'):
 for k, r in ROUTES.items():
     if 'enter' in r:
         a, b = P(*r['enter']), XY[r['path'][0]]
-        if k == 'W': a, b = shift(a, b, 0)
-        dashed(md, a, b, PEN[k] + (235,), 4.2); arrow(md, a, b, PEN[k] + (255,), size=24, at=0.5 if k != 'T' else 0.45)
+        dashed(md, a, b, PEN[k] + (235,), 4.2); arrow(md, a, b, PEN[k] + (255,), size=24, at={'T': 0.45, 'W': 0.27}.get(k, 0.5))   # W: clear of the pushpin
 # the moves themselves
 shared = {('Tokyo', 'Osaka')}
 for k, r in ROUTES.items():
