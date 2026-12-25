@@ -1280,6 +1280,18 @@
   let sourceDebugReading = null;   // debug panel slider: forces the reading (0-100)
   document.addEventListener('source-debug', (e) => { sourceDebugReading = e.detail; populateSource(); });
 
+  // How well the Source is, 0-100.
+  // The world sets the floor: 10 at its worst (-100), 38 at -46, 53 when neutral, 80 at its best.
+  // Shared calm closes part of the gap that is left above the floor, the first minutes counting
+  // most: 500 minutes close 30% of it, 1,400 close 63%, 3,000 close 88%.
+  // `calmMinutes` is the effective count: a minute loses half its weight every 24 hours, and a
+  // minute given in the room weighs more than one given from afar — both are the feed's job.
+  function sourceReading(world, calmMinutes) {
+    const floor = 10 + 70 * Math.pow((world + 100) / 200, 0.7);
+    const lift = (100 - floor) * (1 - Math.exp(-calmMinutes / 1400));
+    return Math.round(floor + lift);
+  }
+
   function populateSource() {
     const screen = document.getElementById('source-screen');
     if (!screen) return;
@@ -1297,12 +1309,13 @@
 
     // The relayed detector reading until the room opens, then the live view
     const data = WaveSystem.isGalleryLive() ? SOURCE_MONITOR.live : SOURCE_MONITOR.pre;
-    // Symbolic for now: the visitor's own calm minutes nudge the reading (a shared count needs a server)
+    // The visitor's own calm minutes join the count; each also nudges the reading by a
+    // point (up to 9) so that a minute given is a minute seen — a shared count needs a server
     const myMinutes = data.action ? getCalmMinutes() : 0;
-    const coherence = sourceDebugReading !== null ? sourceDebugReading
-      : Math.min(99, data.coherence + Math.min(myMinutes, 9));
     const calm = data.calm + myMinutes;
     const world = Math.max(-100, Math.min(100, data.world));
+    const coherence = sourceDebugReading !== null ? sourceDebugReading
+      : Math.min(99, sourceReading(world, calm) + Math.min(myMinutes, 9));
     const worldPct = Math.abs(world) / 2;                      // half the bar is 100
     const calmPct = Math.min(100, calm / data.calmMax * 100);
 
