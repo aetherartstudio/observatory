@@ -254,27 +254,6 @@ const WaveSystem = (function() {
     return age >= 0 && age < 3;
   }
 
-  // Next scheduled content drop (for the terminal footer).
-  // Scans an array of items for the soonest future release.
-  function getNextDropInfo(arrays) {
-    let bestDays = null;
-    (arrays || []).forEach(arr => {
-      arr.forEach(item => {
-        const rel = (TIME_GATES[item.wave] || 0) + (item.releaseDay || 0);
-        if (rel > contentDays() && (bestDays === null || rel < bestDays)) bestDays = rel;
-      });
-    });
-    if (bestDays === null) return null;
-    const when = new Date(LAUNCH_DATE.getTime() + bestDays * 86400000);
-    // Shown as a countdown: a calendar date would be the real one, which does
-    // not match the dates in the story, and the station has no home time zone
-    const inDays = Math.max(1, Math.ceil(bestDays - contentDays()));
-    const y = when.getUTCFullYear();
-    const m = String(when.getUTCMonth() + 1).padStart(2, '0');
-    const d = String(when.getUTCDate()).padStart(2, '0');
-    return { date: `${y}-${m}-${d}`, label: inDays === 1 ? 'IN 1 DAY' : `IN ${inDays} DAYS` };
-  }
-
   // ===== ENGAGEMENT API (v12: cosmetic flags only) =====
   // Wave progression no longer consumes engagement. The tracked flags
   // that remain are the two skill gates + the one-time live entry.
@@ -473,7 +452,6 @@ const WaveSystem = (function() {
     isLiveEntryShown,
     isGalleryLive,
     isNewlyReleased,
-    getNextDropInfo,
     toggleDebugPanel,
     getItemAgeDays,
     setDay: setDayDebug,

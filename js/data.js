@@ -65,8 +65,7 @@ const TERMINAL_LINES = {
   feed_start: '--- BEGIN LIVE FEED ---',
   live_waiting: '[ MONITORING... AWAITING NEW SIGNALS ]',
   live_incoming: '>> INCOMING TRANSMISSION <<',
-  next_drop: '[ NEXT REPORT SYNC: {next} ]',
-  no_next_drop: '[ MONITORING... AWAITING NEW SIGNALS ]',
+  feed_end: '[ MONITORING... AWAITING NEW SIGNALS ]',
   prompt: 'C:\\OBSERVATORY\\FEED>',
 };
 

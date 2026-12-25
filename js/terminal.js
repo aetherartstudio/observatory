@@ -82,7 +82,7 @@ class SightingTerminal {
 
     if (this.currentIndex >= this.entries.length) {
       this.addSystemLine('');
-      this.addNextObservationLine();
+      this.addFeedEndLine();
       this.addCursor();
       return;
     }
@@ -136,17 +136,10 @@ class SightingTerminal {
     type();
   }
 
-  // Diegetic footer: when the next drip is scheduled (v12 time-only waves)
-  addNextObservationLine() {
-    let info = null;
-    try {
-      info = WaveSystem.getNextDropInfo([SIGHTINGS, JOURNAL_PAGES, PINBOARD_ITEMS, CASSETTE_TAPES]);
-    } catch (e) { /* data arrays not present — degrade */ }
-    if (info) {
-      this.addSystemLine(TERMINAL_LINES.next_drop.replace('{next}', info.label));
-    } else {
-      this.addSystemLine(TERMINAL_LINES.no_next_drop);
-    }
+  // Closing line of the feed. It never says when more is coming: real days
+  // between drops do not match the dates in the story.
+  addFeedEndLine() {
+    this.addSystemLine(TERMINAL_LINES.feed_end);
   }
 
   addCursor() {
