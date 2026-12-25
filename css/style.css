@@ -1059,85 +1059,6 @@ body {
   top: 6px;
 }
 
-/* ===== PHOTO (polaroid style) ===== */
-.pinboard-photo {
-  position: absolute;
-  width: 11cqw;
-  background: #f5f3ee;
-  border: none;
-  padding: 0.6cqw 0.6cqw 2.5cqw;
-  box-shadow: 3px 4px 12px rgba(0,0,0,0.35);
-  cursor: pointer;
-  transition: transform 0.3s ease;
-}
-.pinboard-photo:hover {
-  transform: scale(1.08) !important;
-  z-index: 10;
-}
-.pinboard-photo-frame {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: #1a1a1a;
-}
-.pinboard-photo-placeholder {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 50%, #2a2a2a 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-.photo-icon {
-  font-size: 2cqw;
-  opacity: 0.4;
-  position: relative;
-  z-index: 1;
-}
-.photo-static {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(255,255,255,0.02) 2px,
-    rgba(255,255,255,0.02) 4px
-  );
-  animation: photoStatic 0.3s steps(3) infinite;
-}
-@keyframes photoStatic {
-  0% { opacity: 0.3; }
-  50% { opacity: 0.15; }
-  100% { opacity: 0.3; }
-}
-.pinboard-photo-label {
-  font-family: var(--font-handwriting);
-  font-size: 0.7cqw;
-  color: #555;
-  margin-top: 0.4cqw;
-  text-align: center;
-}
-.pinboard-photo-caption {
-  font-family: var(--font-handwriting);
-  font-size: 0.65cqw;
-  color: #888;
-  text-align: center;
-  font-style: italic;
-}
-.pinboard-photo.photo-zoomed-active {
-  position: fixed;
-  width: 35vw;
-  max-width: 420px;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) rotate(0deg) !important;
-  z-index: 1000;
-  padding: 12px 12px 40px;
-}
-
 /* ===== DIAGRAM (hand-drawn on grid paper) ===== */
 .pinboard-diagram {
   position: absolute;
@@ -1605,8 +1526,7 @@ body {
    for ~3 days after release — the returning visitor's "what's new" cue */
 /* The glow goes on the paper, not the whole item: a filter on the item itself
    made the handwriting on some post-its fail to paint. */
-.newly-pinned > .postit-bg,
-.newly-pinned > .pinboard-photo-frame {
+.newly-pinned > .postit-bg {
   filter: drop-shadow(0 0 6px rgba(255, 200, 120, 0.35));
 }
 .newly-pinned > img {
@@ -2461,7 +2381,6 @@ body {
   50% { box-shadow: 0 0 16px 6px rgba(255, 215, 120, 1); }
 }
 .newly-pinned > .postit-bg,
-.newly-pinned > .pinboard-photo-frame,
 .newly-pinned > img { animation: pinNewPaper 2.6s ease-in-out infinite; }
 .newly-pinned > .pin-thumb,
 .newly-pinned .pin-thumb { animation: pinNewPin 2.6s ease-in-out infinite; }

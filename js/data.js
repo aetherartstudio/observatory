@@ -161,17 +161,17 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 10, type: 'sketch', image: 'groovix-sketch-1.webp', position: { top: '50%', left: '4%' }, rotation: -3, label: '' },
   { wave: 1, releaseDay: 9, type: 'sketch', image: 'muncha-sketch-2.webp', position: { top: '52%', left: '48%' }, rotation: 4, label: '' },
   // Street-camera prints (Wave 1) — each matches a terminal report / map dot in the same city
-  { wave: 1, releaseDay: 9, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43', caption: 'Street camera, two nights on. Groovix, in full.' },
-  { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17', caption: 'Alley camera. Spines only — the fast one.' },
-  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17', caption: 'Porch camera. Something tall, crossing the yard. Blurred.' },
-  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '70%', left: '4.5%' }, rotation: -3, label: 'Beijing — 14:26', caption: 'Lane camera. The loud one, walking in like he owns it.' },
-  { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36', caption: 'Street camera. Something small, gone round the corner before it could be seen.' },
-  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00', caption: 'The big-mouthed one found the camera before it found him.' },
+  { wave: 1, releaseDay: 9, type: 'photo', image: 'camera-02.webp', size: 'small', position: { top: '2%', left: '19%' }, rotation: -3, label: 'El Segundo — 02:43' },
+  { wave: 1, releaseDay: 2, type: 'photo', image: 'camera-04.webp', size: 'small', position: { top: '3%', left: '85%' }, rotation: 2, label: 'Tokyo — 23:17' },
+  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-06.webp', size: 'small', position: { top: '31%', left: '17%' }, rotation: 3, label: 'Near Los Angeles — 03:17' },
+  { wave: 1, releaseDay: 5, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '70%', left: '4.5%' }, rotation: -3, label: 'Beijing — 14:26' },
+  { wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36' },
+  { wave: 1, releaseDay: 7, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00' },
   // First colour pictures (Wave 1, second week) — PLACEHOLDER images until the real polaroids arrive
-  { wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-muncha-bangkok.webp', position: { top: '60%', left: '71%' }, rotation: 3, label: 'Bangkok', caption: 'First colour picture. Muncha, mid-meal, in broad daylight.' },
-  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-groovix-venice.jpg', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach', caption: 'Groovix, dancing on the boardwalk. People filming.' },
-  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-mrq-chicago.webp', position: { top: '2%', left: '46%' }, rotation: 2, label: 'Chicago', caption: 'Mr Q posing with tourists.' },
-  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-fugu-newyork.webp', position: { top: '2%', left: '28%' }, rotation: -3, label: 'New York', caption: 'Fugu and a little girl with a flower. He stayed.' },
+  { wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-muncha-bangkok.webp', position: { top: '60%', left: '71%' }, rotation: 3, label: 'Bangkok' },
+  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-groovix-venice.jpg', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach' },
+  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-mrq-chicago.webp', position: { top: '2%', left: '46%' }, rotation: 2, label: 'Chicago' },
+  { wave: 1, releaseDay: 13, type: 'photo', size: 'small', image: 'polaroid-fugu-newyork.webp', position: { top: '2%', left: '28%' }, rotation: -3, label: 'New York' },
   // Wave 2
   { wave: 2, releaseDay: 1, type: 'postit', asset: 'postit-1.webp', text: 'What they take from us stays in them. They were not made for it.', rotation: -2, position: { top: '14%', left: '18%' }, author: 'm' },
   { wave: 2, releaseDay: 4, type: 'postit', asset: 'postit-6.webp', text: 'They rest more and more… but never recover.', rotation: 5, position: { top: '23.5%', left: '70.5%' }, author: 'm' },
@@ -187,7 +187,7 @@ const PINBOARD_ITEMS = [
   // Wave 2
   { wave: 2, releaseDay: 0, type: 'postit', asset: 'postit-9.webp', text: 'Energy output declining across ALL types. What is costing them?', rotation: 4, position: { top: '63%', left: '38%' }, author: 'researcher' },
   { wave: 2, releaseDay: 6, type: 'postit', asset: 'postit-10.webp', text: 'Mr Q left without his victory pose. He NEVER skips the pose. Why?', rotation: -3, position: { top: '2%', left: '40%' }, author: 'researcher' },
-  { wave: 2, releaseDay: 2, type: 'photo', size: 'small', image: 'polaroid-groovix-istanbul.jpg', position: { top: '34%', left: '56%' }, rotation: -2, label: 'Istanbul', caption: 'Groovix against a carpet stall, catching his breath. Not dancing.' },
+  { wave: 2, releaseDay: 2, type: 'photo', size: 'small', image: 'polaroid-groovix-istanbul.jpg', position: { top: '34%', left: '56%' }, rotation: -2, label: 'Istanbul' },
   { wave: 2, releaseDay: 7, type: 'postit', asset: 'postit-18.webp', id: 'light', text: 'A lantern. A billboard. A street light. They stop for LIGHT now. What are they looking for?', rotation: 2, position: { top: '72%', left: '61%' }, author: 'researcher' },
   { wave: 2, releaseDay: 7, type: 'postit', asset: 'postit-14.webp', id: 'm-not-from-here', text: 'They cannot recharge here. Home is too far.', rotation: -2, position: { top: '55%', left: '22%' }, author: 'm' },
   // Wave 4
@@ -196,18 +196,18 @@ const PINBOARD_ITEMS = [
   { wave: 3, releaseDay: 1, type: 'diagram', position: { top: '2%', left: '82%' }, rotation: -1, title: 'DIRECTIONS SINCE NOVEMBER 4', description: 'One arrow per sighting since November 4th. They all cross at one place.' },
   { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', id: 'm-source', text: 'The Source.', rotation: 3, position: { top: '21%', left: '82%' }, author: 'm' },
   { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: '“The Source.” Nothing else. What does she mean?', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
-  { wave: 3, releaseDay: 1, type: 'photo', size: 'small', image: 'polaroid-mrq-fukuoka.jpg', position: { top: '2%', left: '54%' }, rotation: 2, label: 'Fukuoka', caption: 'A dock worker’s snapshot. The flash where Mr Q was standing.' },
-  { wave: 3, releaseDay: 6, type: 'photo', size: 'small', image: 'polaroid-fugu-taipei.jpg', position: { top: '70%', left: '74%' }, rotation: -2, label: 'Taipei', caption: 'Mine. The first one I took myself. He never turned round.' },
+  { wave: 3, releaseDay: 1, type: 'photo', size: 'small', image: 'polaroid-mrq-fukuoka.jpg', position: { top: '2%', left: '54%' }, rotation: 2, label: 'Fukuoka' },
+  { wave: 3, releaseDay: 6, type: 'photo', size: 'small', image: 'polaroid-fugu-taipei.jpg', position: { top: '70%', left: '74%' }, rotation: -2, label: 'Taipei' },
   { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fugu-direction', text: 'Fugu is circling something north of the river. What?', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
   // Wave 4
   { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-17.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
-  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '40%', left: '88%' }, rotation: -2, label: 'M.’s detector', caption: 'M.’s detector.' },
+  { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '40%', left: '88%' }, rotation: -2, label: 'M.’s detector' },
   { wave: 4, releaseDay: 2, type: 'postit', asset: 'postit-16.webp', id: 'readings', text: 'The detector’s number climbs as we get closer. Highest in ONE street. Which door?', rotation: -2, position: { top: '22%', left: '6%' }, author: 'researcher' },
-  { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source', caption: 'The Source. Third floor.' },
+  { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source' },
   { wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The Source is NOT.', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
   // Wave 5
   { wave: 5, releaseDay: 0, type: 'postit', asset: 'postit-21.webp', text: 'I sat with it. Eleven minutes. It likes company.', rotation: -3, position: { top: '39%', left: '77.5%' }, author: 'm' },
-  { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source', caption: 'They came to sit with it. It is brighter today.' },
+  { wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source' },
 ];
 
 // UV layer content: annotations from Wave 3.

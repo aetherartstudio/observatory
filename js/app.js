@@ -526,13 +526,13 @@
       document.querySelector('.pinboard-full')?.classList.remove('uv-has-zoom');
     } else {
       // Unzoom any other zoomed items
-      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .photo-zoomed-active, .diagram-zoomed-active').forEach(p => {
+      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .diagram-zoomed-active').forEach(p => {
         if (p.dataset.originalTransform !== undefined) {
           p.style.transform = p.dataset.originalTransform;
           p.style.top = p.dataset.originalTop || '';
           p.style.left = p.dataset.originalLeft || '';
         }
-        p.classList.remove('zoomed', 'sketch-zoomed-active', 'photo-zoomed-active', 'diagram-zoomed-active');
+        p.classList.remove('zoomed', 'sketch-zoomed-active', 'diagram-zoomed-active');
         p.querySelectorAll('.postit-uv-content').forEach(uv => uv.classList.remove('uv-revealed'));
       });
       // Save and clear inline styles so CSS class takes effect
@@ -653,34 +653,17 @@
         div.style.top = item.position.top;
         div.style.left = item.position.left;
         div.style.transform = `rotate(${item.rotation}deg)`;
-        if (item.image) {
-          // Photo with asset: render like a sketch — just the image
-          div.className = 'pinboard-sketch';
-          div.innerHTML = `
-            <div class="pin-thumb"></div>
-            <img src="assets/${item.image}" alt="${item.label || ''}" class="pinboard-sketch-img"/>
-          `;
-          if (item.size === 'small') div.classList.add('pinboard-print-small');
-          div.addEventListener('click', (e) => {
-            e.stopPropagation();
-            zoomPinboardItem(div, 'sketch-zoomed-active');
-          });
-        } else {
-          // No asset: placeholder polaroid
-          div.className = 'pinboard-photo';
-          div.innerHTML = `
-            <div class="pin-thumb"></div>
-            <div class="pinboard-photo-frame">
-              <div class="pinboard-photo-placeholder"><span class="photo-icon">📷</span><span class="photo-static"></span></div>
-            </div>
-            <div class="pinboard-photo-label">${item.label}</div>
-            ${item.caption ? `<div class="pinboard-photo-caption">${item.caption}</div>` : ''}
-          `;
-          div.addEventListener('click', (e) => {
-            e.stopPropagation();
-            zoomPinboardItem(div, 'photo-zoomed-active');
-          });
-        }
+        // A photo is just its image — any writing is in the picture
+        div.className = 'pinboard-sketch';
+        div.innerHTML = `
+          <div class="pin-thumb"></div>
+          <img src="assets/${item.image}" alt="${item.label || ''}" class="pinboard-sketch-img"/>
+        `;
+        if (item.size === 'small') div.classList.add('pinboard-print-small');
+        div.addEventListener('click', (e) => {
+          e.stopPropagation();
+          zoomPinboardItem(div, 'sketch-zoomed-active');
+        });
         if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
         surface.appendChild(div);
 
@@ -729,7 +712,7 @@
       document.getElementById('pinboard-detail').appendChild(overlay);
     }
     overlay.addEventListener('click', () => {
-      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .photo-zoomed-active, .diagram-zoomed-active').forEach(p => {
+      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .diagram-zoomed-active').forEach(p => {
         // Restore saved inline styles before removing zoom class
         if (p.dataset.originalTransform !== undefined) {
           p.style.transform = p.dataset.originalTransform;
@@ -738,7 +721,7 @@
         }
         p.style.webkitMaskImage = '';
         p.style.maskImage = '';
-        p.classList.remove('zoomed', 'sketch-zoomed-active', 'photo-zoomed-active', 'diagram-zoomed-active');
+        p.classList.remove('zoomed', 'sketch-zoomed-active', 'diagram-zoomed-active');
         p.querySelectorAll('.postit-uv-content').forEach(uv => uv.classList.remove('uv-revealed'));
       });
       overlay.classList.remove('active');
