@@ -526,13 +526,13 @@
       document.querySelector('.pinboard-full')?.classList.remove('uv-has-zoom');
     } else {
       // Unzoom any other zoomed items
-      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .diagram-zoomed-active').forEach(p => {
+      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active').forEach(p => {
         if (p.dataset.originalTransform !== undefined) {
           p.style.transform = p.dataset.originalTransform;
           p.style.top = p.dataset.originalTop || '';
           p.style.left = p.dataset.originalLeft || '';
         }
-        p.classList.remove('zoomed', 'sketch-zoomed-active', 'diagram-zoomed-active');
+        p.classList.remove('zoomed', 'sketch-zoomed-active');
         p.querySelectorAll('.postit-uv-content').forEach(uv => uv.classList.remove('uv-revealed'));
       });
       // Save and clear inline styles so CSS class takes effect
@@ -660,6 +660,7 @@
           <img src="assets/${item.image}" alt="${item.label || ''}" class="pinboard-sketch-img"/>
         `;
         if (item.size === 'small') div.classList.add('pinboard-print-small');
+        if (item.size === 'half') div.classList.add('pinboard-sketch-half');
         div.addEventListener('click', (e) => {
           e.stopPropagation();
           zoomPinboardItem(div, 'sketch-zoomed-active');
@@ -667,40 +668,6 @@
         if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
         surface.appendChild(div);
 
-      } else if (item.type === 'diagram') {
-        const div = document.createElement('div');
-        div.className = 'pinboard-diagram';
-        div.style.top = item.position.top;
-        div.style.left = item.position.left;
-        div.style.transform = `rotate(${item.rotation}deg)`;
-        div.innerHTML = `
-          <div class="pin-thumb"></div>
-          <div class="diagram-title">${item.title}</div>
-          <div class="diagram-visual">
-            <svg viewBox="0 0 100 100" class="diagram-svg">
-              <circle cx="50" cy="50" r="3" fill="#cc3333" opacity="0.8"/>
-              <line x1="15" y1="20" x2="50" y2="50" stroke="#cc3333" stroke-width="0.5" opacity="0.6"/>
-              <line x1="85" y1="25" x2="50" y2="50" stroke="#cc3333" stroke-width="0.5" opacity="0.6"/>
-              <line x1="20" y1="80" x2="50" y2="50" stroke="#cc3333" stroke-width="0.5" opacity="0.6"/>
-              <line x1="80" y1="75" x2="50" y2="50" stroke="#cc3333" stroke-width="0.5" opacity="0.6"/>
-              <line x1="50" y1="10" x2="50" y2="50" stroke="#cc3333" stroke-width="0.5" opacity="0.6"/>
-              <line x1="10" y1="50" x2="50" y2="50" stroke="#cc3333" stroke-width="0.5" opacity="0.6"/>
-              <circle cx="15" cy="20" r="2" fill="none" stroke="#666" stroke-width="0.5"/>
-              <circle cx="85" cy="25" r="2" fill="none" stroke="#666" stroke-width="0.5"/>
-              <circle cx="20" cy="80" r="2" fill="none" stroke="#666" stroke-width="0.5"/>
-              <circle cx="80" cy="75" r="2" fill="none" stroke="#666" stroke-width="0.5"/>
-              <circle cx="50" cy="10" r="2" fill="none" stroke="#666" stroke-width="0.5"/>
-              <circle cx="10" cy="50" r="2" fill="none" stroke="#666" stroke-width="0.5"/>
-            </svg>
-          </div>
-          <div class="diagram-desc">${item.description}</div>
-        `;
-        div.addEventListener('click', (e) => {
-          e.stopPropagation();
-          zoomPinboardItem(div, 'diagram-zoomed-active');
-        });
-        if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
-        surface.appendChild(div);
       }
     });
 
@@ -712,7 +679,7 @@
       document.getElementById('pinboard-detail').appendChild(overlay);
     }
     overlay.addEventListener('click', () => {
-      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active, .diagram-zoomed-active').forEach(p => {
+      document.querySelectorAll('.full-postit.zoomed, .sketch-zoomed-active').forEach(p => {
         // Restore saved inline styles before removing zoom class
         if (p.dataset.originalTransform !== undefined) {
           p.style.transform = p.dataset.originalTransform;
@@ -721,7 +688,7 @@
         }
         p.style.webkitMaskImage = '';
         p.style.maskImage = '';
-        p.classList.remove('zoomed', 'sketch-zoomed-active', 'diagram-zoomed-active');
+        p.classList.remove('zoomed', 'sketch-zoomed-active');
         p.querySelectorAll('.postit-uv-content').forEach(uv => uv.classList.remove('uv-revealed'));
       });
       overlay.classList.remove('active');
