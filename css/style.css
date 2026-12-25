@@ -1538,7 +1538,7 @@ body {
   transform: scale(1.08) !important;
   z-index: 10;
 }
-/* The creature sketches and the directions map: half size on the board to leave room, same size when zoomed */
+/* The creature sketches: half size on the board to leave room, same size when zoomed */
 .pinboard-sketch.pinboard-sketch-half {
   width: 6cqw;
 }
@@ -1546,6 +1546,13 @@ body {
   transform: translate(-50%, -50%) rotate(0deg) scale(8) !important;
 }
 .pinboard-sketch.pinboard-sketch-half > .pin-thumb { transform: translateX(-50%) scale(0.75); }
+/* The directions map: 35% bigger than the sketches on the board, same size when zoomed */
+.pinboard-sketch.pinboard-print-medium {
+  width: 8.1cqw;
+}
+.pinboard-sketch.pinboard-print-medium.sketch-zoomed-active {
+  transform: translate(-50%, -50%) rotate(0deg) scale(5.93) !important;
+}
 /* Small prints (street-camera shots): 35% smaller on the board, same size when zoomed */
 .pinboard-sketch.pinboard-print-small {
   width: 7.8cqw;

@@ -660,7 +660,7 @@
           <img src="assets/${item.image}" alt="${item.label || ''}" class="pinboard-sketch-img"/>
         `;
         if (item.size === 'small') div.classList.add('pinboard-print-small');
-        if (item.size === 'half') div.classList.add('pinboard-sketch-half');
+        if (item.size === 'medium') div.classList.add('pinboard-print-medium');
         div.addEventListener('click', (e) => {
           e.stopPropagation();
           zoomPinboardItem(div, 'sketch-zoomed-active');

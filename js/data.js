@@ -192,7 +192,7 @@ const PINBOARD_ITEMS = [
   // Wave 4
   { wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'dusk-dawn', text: 'They go in at dusk. They come out at dawn. Where do they spend the night?', rotation: 1, position: { top: '24%', left: '37%' }, author: 'researcher' },
   // Wave 3
-  { wave: 3, releaseDay: 1, type: 'photo', size: 'half', image: 'diagram-directions.webp', position: { top: '2%', left: '82%' }, rotation: -1, label: 'Directions since November 4' },
+  { wave: 3, releaseDay: 1, type: 'photo', size: 'medium', image: 'diagram-directions.webp', position: { top: '6%', left: '90.5%' }, rotation: -1, label: 'Directions since November 4' },
   { wave: 3, releaseDay: 2, type: 'postit', asset: 'postit-15.webp', id: 'm-source', text: 'The Source.', rotation: 3, position: { top: '21%', left: '82%' }, author: 'm' },
   { wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: '“The Source.” Nothing else. What does she mean?', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
   { wave: 3, releaseDay: 1, type: 'photo', size: 'small', image: 'polaroid-tadaputz-fukuoka.jpg', position: { top: '2%', left: '54%' }, rotation: 2, label: 'Fukuoka' },
