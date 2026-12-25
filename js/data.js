@@ -272,6 +272,6 @@ const SAFE_TEASER = {
 // `pre` = the detector's reading relayed to the desk (Wave 5, before opening day);
 // `live` = live Source feed (from gallery opening day — WaveSystem.isGalleryLive()).
 const SOURCE_MONITOR = {
-  pre: { coherence: 56, world: -46, calm: 11, calmMax: 3000, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.' },
+  pre: { coherence: 38, world: -46, calm: 11, calmMax: 3000, status: 'LINKED — READING UNSTABLE', feed: 'Link to site detector established. Reading falls with world tension. Holds in quiet hours.' },
   live: { coherence: 61, world: -38, calm: 1204, calmMax: 3000, status: 'LIVE — SITE FEED', action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Sit quietly. Breathe slowly for one minute. The Source hears you from anywhere.' }
 };
