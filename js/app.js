@@ -1285,7 +1285,7 @@
   // Shared calm closes part of the gap that is left above the floor, the first minutes counting
   // most: 500 minutes close 30% of it, 1,400 close 63%, 3,000 close 88%.
   // `calmMinutes` is the effective count: a minute loses half its weight every 24 hours, and a
-  // minute given in the room weighs more than one given from afar — both are the feed's job.
+  // minute given in the room weighs five given from afar — both are the feed's job.
   function sourceReading(world, calmMinutes) {
     const floor = 10 + 70 * Math.pow((world + 100) / 200, 0.7);
     const lift = (100 - floor) * (1 - Math.exp(-calmMinutes / 1400));
