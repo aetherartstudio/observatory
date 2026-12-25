@@ -178,7 +178,7 @@ const PINBOARD_ITEMS = [
   { wave: 1, releaseDay: 7, type: 'postit', asset: 'postit-28.webp', id: 'everywhere', text: 'The same four everywhere? Or are there more?', rotation: 2, position: { top: '24%', left: '48%' }, author: 'researcher' },
   { wave: 1, releaseDay: 3, type: 'postit', asset: 'postit-7.webp', text: 'Is it EATING the arguments?', rotation: -2, position: { top: '28.5%', left: '25.5%' }, author: 'researcher' },
   { wave: 1, releaseDay: 3, type: 'postit', asset: 'postit-8.webp', text: 'Munchaputz?? Stop it. It needs a number, not a name.', rotation: -3, position: { top: '38%', left: '68%' }, author: 'researcher' },
-  { wave: 1, releaseDay: 10, type: 'postit', asset: 'postit-25.webp', text: 'Did you see him puff up in front of the pitbull?? A blowfish with legs. Fizzaputz.', rotation: 2, position: { top: '3%', left: '73.5%' }, author: 'researcher' },
+  { wave: 1, releaseDay: 10, type: 'postit', asset: 'postit-25.webp', text: 'Too fast for the camera again. All I got was the sound: fizza! Fizzaputz, then.', rotation: 2, position: { top: '3%', left: '73.5%' }, author: 'researcher' },
   // Wave 2
   { wave: 2, releaseDay: 1, type: 'postit', asset: 'postit-12.webp', text: 'M.’s notes arrive in my mailbox. No stamp. I pin them up. I don’t know why.', rotation: 2, position: { top: '70%', left: '14%' }, author: 'researcher' },
   // Wave 3
