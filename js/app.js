@@ -470,7 +470,7 @@
     const visibleDots = WaveSystem.getVisibleContent(SHILIN_DOTS);
     visibleDots.forEach(dot => {
       const el = document.createElement('div');
-      el.className = 'map-dot' + (dot.isSource ? ' source-dot' : mapDotAgeClass(dot));
+      el.className = 'map-dot' + (dot.isSource ? ' source-dot' + (dot.id === 'source-revealed' ? ' source-dot-resolved' : '') : mapDotAgeClass(dot));
       el.style.left = dot.left;
       el.style.top = dot.top;
 
