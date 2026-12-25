@@ -200,11 +200,6 @@
       terminal = new SightingTerminal(feedEl, visibleSightings);
       terminal.start();
     }
-
-    // Track journal pages when journal is opened
-    if (targetId === 'notepad-detail') {
-      trackCurrentSpread();
-    }
   }
 
   function closeDetail() {
@@ -742,7 +737,7 @@
     if (!prevBtn._bound) {
       prevBtn.addEventListener('click', () => {
         if (journalSpreadIndex > 0) {
-          flipPage('right', () => { journalSpreadIndex--; renderSpread(); trackCurrentSpread(); });
+          flipPage('right', () => { journalSpreadIndex--; renderSpread(); });
         }
       });
       prevBtn._bound = true;
@@ -752,7 +747,7 @@
         const pages = WaveSystem.getVisibleContent(JOURNAL_PAGES);
         const totalSpreads = Math.ceil(pages.length / pagesPerSpread);
         if (journalSpreadIndex < totalSpreads - 1) {
-          flipPage('left', () => { journalSpreadIndex++; renderSpread(); trackCurrentSpread(); });
+          flipPage('left', () => { journalSpreadIndex++; renderSpread(); });
         }
       });
       nextBtn._bound = true;
@@ -777,16 +772,6 @@
     }
   }
 
-  function trackCurrentSpread() {
-    const pages = WaveSystem.getVisibleContent(JOURNAL_PAGES);
-    const startIndex = journalSpreadIndex * pagesPerSpread;
-    for (let i = 0; i < pagesPerSpread; i++) {
-      const entryIndex = startIndex + i;
-      if (entryIndex < pages.length) {
-      }
-    }
-  }
-
   // Journal ink markers from notepad-content-map.docx: [black] [later] [u] [x]
   function inkMarkup(text) {
     return text.replace(/\[(black|later|u|x)\]([\s\S]*?)\[\/\1\]/g, '<span class="ink-$1">$2</span>');
@@ -798,6 +783,9 @@
 
     const pages = WaveSystem.getVisibleContent(JOURNAL_PAGES);
     const totalSpreads = Math.ceil(pages.length / pagesPerSpread);
+    // Never past the last written page (quick clicks during a page turn each
+    // ask for one more page) nor before the first
+    journalSpreadIndex = Math.max(0, Math.min(journalSpreadIndex, totalSpreads - 1));
     const startIndex = journalSpreadIndex * pagesPerSpread;
 
     let html = '<div class="journal-spread">';
