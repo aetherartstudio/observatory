@@ -1025,7 +1025,7 @@
       return;
     }
 
-    display.textContent = 'PULL HANDLE TO CONFIRM';
+    display.textContent = 'PULL HANDLE\nTO CONFIRM';
     container.classList.add('safe-dial-active');
     setupSafeDial();
   }
@@ -1155,7 +1155,7 @@
       const handle = document.getElementById('safe-handle');
       handle.classList.add('flash');
       setTimeout(() => handle.classList.remove('flash'), 300);
-      display.textContent = 'PULL HANDLE TO CONFIRM';
+      display.textContent = 'PULL HANDLE\nTO CONFIRM';
       return;
     }
 
@@ -1234,7 +1234,7 @@
         display.classList.remove('denied');
         safeCodeEntries = [];
         updateSafeDigitDisplay();
-        display.textContent = 'PULL HANDLE TO CONFIRM';
+        display.textContent = 'PULL HANDLE\nTO CONFIRM';
       }, 2000);
     }
   }

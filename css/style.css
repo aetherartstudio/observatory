@@ -1889,18 +1889,20 @@ body {
   font-size: 18px;
 }
 
+/* The readout on the small black plate under the digits. Centred on the plate and
+   sized from the door (2% of its width), so two lines fill it on any screen */
 .safe-display {
   position: absolute;
-  top: 79%;
-  left: 51%;
-  transform: translateX(-55%);
+  top: 79.9%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   font-family: var(--font-terminal);
-  font-size: 8px;
-  color: rgba(255,200,100,0.5);
-  letter-spacing: 1px;
+  font-size: max(7px, min(1.7vh, 1.7vw, 15px));
+  line-height: 0.95;
+  color: rgba(255,200,100,0.85);
+  letter-spacing: 0.08em;
   text-align: center;
-  white-space: nowrap;
-  min-height: 12px;
+  white-space: pre;
   transition: color 0.3s;
 }
 .safe-display.granted { color: rgba(100,255,100,0.9); }
