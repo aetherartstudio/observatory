@@ -52,7 +52,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v22.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v23.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
