@@ -1862,7 +1862,7 @@ body {
   align-items: center;
   gap: 2px;
   font-family: var(--font-terminal);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 1px;
 }
 .safe-digit {
@@ -1889,15 +1889,15 @@ body {
   font-size: 18px;
 }
 
-/* The readout on the small black plate under the digits. Centred on the plate and
-   sized from the door (2% of its width), so two lines fill it on any screen */
+/* The readout on the small black plate under the digits. Centred on the plate;
+   12px, shrinking with the door (2% of its width) on small screens so two lines still fit */
 .safe-display {
   position: absolute;
-  top: 79.9%;
+  top: calc(79.9% - 1px);
   left: 50%;
   transform: translate(-50%, -50%);
   font-family: var(--font-terminal);
-  font-size: max(7px, min(1.7vh, 1.7vw, 15px));
+  font-size: max(7px, min(1.7vh, 1.7vw, 12px));
   line-height: 0.95;
   color: rgba(255,200,100,0.85);
   letter-spacing: 0.08em;
