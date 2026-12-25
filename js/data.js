@@ -199,7 +199,7 @@ const PINBOARD_ITEMS = [
   { wave: 3, releaseDay: 6, type: 'photo', size: 'small', image: 'polaroid-fizzaputz-taipei.jpg', position: { top: '70%', left: '74%' }, rotation: -2, label: 'Taipei' },
   { wave: 3, releaseDay: 6, type: 'postit', asset: 'postit-23.webp', id: 'fizzaputz-direction', text: 'Fizzaputz is circling something north of the river. What?', rotation: -1, position: { top: '72%', left: '26%' }, author: 'researcher' },
   // Wave 4
-  { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-17.webp', id: 'feed-hint', text: 'the feed hides what the feed cannot say.', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
+  { wave: 4, releaseDay: 3, type: 'postit', asset: 'postit-17.webp', id: 'feed-hint', text: 'the terminal feed hides what the feed cannot say.', rotation: -3, position: { top: '66%', left: '50%' }, author: 'researcher' },
   { wave: 4, releaseDay: 2, type: 'photo', size: 'small', image: 'sketch-detector.jpg', position: { top: '40%', left: '88%' }, rotation: -2, label: 'M.’s detector' },
   { wave: 4, releaseDay: 2, type: 'postit', asset: 'postit-16.webp', id: 'readings', text: 'The detector’s number climbs as we get closer. Highest in ONE street. Which door?', rotation: -2, position: { top: '22%', left: '6%' }, author: 'researcher' },
   { wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source' },
