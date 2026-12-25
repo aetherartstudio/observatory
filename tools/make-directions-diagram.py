@@ -110,7 +110,7 @@ LABELS = [
  ('Tokyo', 'Tokyo  Nov 7', 'r', (196, 44)),
  ('Osaka', 'Osaka  Nov 9', 'l', (-70, 96)),
  ('Fukuoka', 'Fukuoka  Nov 12', 'r', (-26, 2)),
- ('X', 'Nov 7. Has not left.', 'l', (52, 30)),
+ ('X', 'Nov 7. Has not left.', 'l', (96, 44)),
  ('Laoag', 'Laoag  Nov 11', 'r', (-24, -22)),
  ('Manila', 'Manila  Nov 4', 'l', (26, 22)),
  ('Bangkok', 'Bangkok  Oct 31', 'l', (22, -58)),
@@ -172,9 +172,11 @@ for isl in ISLANDS:
     pts = [P(*p) for p in isl]; md.line(S(wobble(pts, 1.0, 5, closed=True)), fill=PENCIL + (215,), width=int(2.2 * SS), joint='curve')
 
 XY = {k: P(*v) for k, v in SPOT.items()}
-# the way each was facing when last seen: thin red pencil, meeting at one place
-for start in ('Laoag', 'Fukuoka', 'Osaka'):
-    a, b = XY[start], XY['X']; L = math.hypot(b[0] - a[0], b[1] - a[1]); e = (b[0] + (b[0] - a[0]) / L * 70, b[1] + (b[1] - a[1]) / L * 70)
+# the way each was facing when last seen: thin red pencil. The three lines do NOT meet in one
+# point: they cross loosely around the north of the island (the exact place is not known yet)
+AIM = {'Laoag': (122.25, 26.3), 'Fukuoka': (121.75, 26.15), 'Osaka': (121.05, 24.75)}
+for start, aim in AIM.items():
+    a, b = XY[start], P(*aim); L = math.hypot(b[0] - a[0], b[1] - a[1]); e = (b[0] + (b[0] - a[0]) / L * 80, b[1] + (b[1] - a[1]) / L * 80)
     dashed(md, a, e, RED + (235,), 2.6, on=7, off=10, amp=0.5); arrow(md, a, b, RED + (235,), size=17, at=0.62)
 # arrivals from places off the map: long dashes in the pen of the Kanaputz
 for k, r in ROUTES.items():
@@ -196,9 +198,9 @@ for k, r in ROUTES.items():
         if p in ('Tokyo', 'Osaka'): x, y = x + (9 if k == 'T' else -9) * 0.25, y + (9 if k == 'T' else -9)
         md.ellipse(S([(x - 10, y - 10), (x + 10, y + 10)]), fill=PEN[k] + (255,), outline=INK + (255,), width=SS)
 # the place where everything meets: circled, not named
-cx, cy = XY['X']; ring = [(cx + 46 * math.cos(t / 40 * 6.5 + 0.4) * (1 + 0.05 * math.sin(t / 7)), cy + 40 * math.sin(t / 40 * 6.5 + 0.4)) for t in range(41)]
+cx, cy = P(121.7, 25.75); ring = [(cx + 84 * math.cos(t / 40 * 6.5 + 0.4) * (1 + 0.05 * math.sin(t / 7)), cy + 70 * math.sin(t / 40 * 6.5 + 0.4)) for t in range(41)]
 md.line(S(wobble(ring, 0.8, 5)), fill=RED + (240,), width=int(4.4 * SS), joint='curve')
-text(md, (cx - 150, cy - 118), '?', 108, RED + (245,))
+text(md, (cx - 190, cy - 150), '?', 108, RED + (245,))
 for key, s, anc, (dx, dy) in LABELS:
     text(md, (XY[key][0] + dx, XY[key][1] + dy), s, 42, INK + (255,), anc)
 text(md, (30, 16), 'Directions since', 70, INK + (255,))

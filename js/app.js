@@ -970,13 +970,20 @@
     const key = nums.length === 3 ? await tryUnlockSafe(nums) : null;
     if (!key) { window.alert('Wrong combination.'); return; }
     WaveSystem.trackEngagement('safe', key);
-    if (isDetailOpen) pendingRepopulate = true; else populateAll();
+    const safeView = document.getElementById('safe-detail');
+    if (isDetailOpen && safeView && safeView.classList.contains('active')) {
+      // Standing in front of the safe: it opens the way it does with the dial
+      const display = document.getElementById('safe-display');
+      if (display) { display.textContent = 'ACCESS GRANTED'; display.classList.add('granted'); }
+      setTimeout(playSafeOpening, 600);
+    } else if (isDetailOpen) pendingRepopulate = true; else populateAll();
   });
 
   let safeDialValue = 0;      // current number the dial points to (0-99)
   let safeCodeEntries = [];    // numbers confirmed so far
   let safeDialRotation = 0;    // visual rotation in degrees
   let safeDoorClickable = false; // flag: door click opens dossier
+  let safeOpeningVideo = null;   // the opening film, fetched while the code is being checked
   let safeDragging = false;
   let safeDragStart = 0;
   let safeRotationStart = 0;
@@ -1166,7 +1173,60 @@
 
     // All 3 entered — check code (takes a moment: the key derivation is slow on purpose)
     display.textContent = 'CHECKING…';
+    // Start fetching the opening film now, so it is ready when the check ends
+    safeOpeningVideo = makeSafeVideo();
+    safeOpeningVideo.load();
     tryUnlockSafe(safeCodeEntries.slice()).then(key => finishSafeAttempt(key, display));
+  }
+
+  function makeSafeVideo() {
+    const video = document.createElement('video');
+    video.className = 'safe-opening-video';
+    // Muted + inline, as attributes too: phones and Safari only start a film
+    // by themselves when both are set on the element
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.preload = 'auto';
+    video.src = 'assets/safe-opening.mp4';
+    return video;
+  }
+
+  // The door swings open on film. If the film cannot play (the browser refuses
+  // to start it, or it does not arrive) the safe simply shows open — nobody is
+  // left in front of a door that accepted the code and then did nothing.
+  function playSafeOpening() {
+    const door = document.getElementById('safe-door');
+    if (!door) return;
+    const video = safeOpeningVideo || makeSafeVideo();
+    safeOpeningVideo = null;
+    let settled = false;
+    let watchdog = null;
+    const finish = (played) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(watchdog);
+      if (played) {
+        // Stay on the last frame; a click on it shows the dossier
+        video.pause();
+        video.style.cursor = 'pointer';
+        safeDoorClickable = true;
+      } else {
+        populateSafe();   // the safe is open now: draws it open and clickable
+      }
+    };
+    door.appendChild(video);
+    // Hide dial/handle/displays behind the video
+    door.classList.add('safe-door-animating');
+    video.addEventListener('ended', () => finish(true));
+    video.addEventListener('error', () => finish(false));
+    const started = video.play();
+    if (started && started.catch) started.catch(() => finish(false));
+    // Not moving after 8 seconds: do not keep waiting for it
+    watchdog = setTimeout(() => { if (video.currentTime === 0) finish(false); }, 8000);
+    populateCassette();
   }
 
   function finishSafeAttempt(key, display) {
@@ -1174,31 +1234,9 @@
       display.textContent = 'ACCESS GRANTED';
       display.classList.add('granted');
       WaveSystem.trackEngagement('safe', key);
-
-      setTimeout(() => {
-        const door = document.getElementById('safe-door');
-        // Play opening animation video
-        const video = document.createElement('video');
-        video.src = 'assets/safe-opening.mp4';
-        video.className = 'safe-opening-video';
-        video.muted = true;
-        video.playsInline = true;
-        video.autoplay = true;
-        door.appendChild(video);
-        // Hide dial/handle/displays behind the video
-        door.classList.add('safe-door-animating');
-
-        video.play().catch(() => {});
-        video.addEventListener('ended', () => {
-          // Pause on last frame — don't remove video, don't swap background
-          video.pause();
-          // Enable clicking the door/video to view dossier
-          video.style.cursor = 'pointer';
-          safeDoorClickable = true;
-        }, { once: true });
-        populateCassette();
-      }, 1000);
+      setTimeout(playSafeOpening, 1000);
     } else {
+      safeOpeningVideo = null;
       display.textContent = 'ACCESS DENIED';
       display.classList.add('denied');
       // Flash door red

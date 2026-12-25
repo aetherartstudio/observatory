@@ -114,9 +114,39 @@ class SightingTerminal {
     this.typeText(descLine, `> ${entry.description}`, () => {
       // Track that this entry was read (engagement-based wave progression)
       this.currentIndex++;
-      // An anomaly stays on screen long enough to be read and noted
-      setTimeout(() => this.showNextEntry(), entry.isAnomaly ? (entry.hold || 7) * 1000 : this.entryDelay);
+      if (entry.isAnomaly) {
+        // A corrupted report can be read for a few seconds, then the signal goes
+        setTimeout(() => {
+          if (!this.running) return;
+          this.scramble(div);
+          setTimeout(() => this.showNextEntry(), 900);
+        }, (entry.hold || 7) * 1000);
+      } else {
+        setTimeout(() => this.showNextEntry(), this.entryDelay);
+      }
     });
+  }
+
+  // Breaks a corrupted report up into noise, for good: to read it again the
+  // terminal has to be reopened. No digits in the noise — a number there would
+  // look like a clue.
+  scramble(div) {
+    const NOISE = '#%@&$?/\\=+*:;~';
+    const lines = [...div.querySelectorAll('.feed-date, .feed-location, .feed-desc')];
+    const originals = lines.map(l => l.textContent);
+    div.classList.add('feed-anomaly-lost');
+    const PASSES = 6;
+    let pass = 0;
+    const step = () => {
+      if (!div.isConnected) return;
+      pass++;
+      lines.forEach((l, i) => {
+        l.textContent = originals[i].replace(/\S/g, ch =>
+          Math.random() < pass / PASSES ? NOISE[Math.floor(Math.random() * NOISE.length)] : ch);
+      });
+      if (pass < PASSES) setTimeout(step, 90);
+    };
+    step();
   }
 
   typeText(el, text, callback) {
