@@ -111,7 +111,7 @@ const SHILIN_DOTS = [
   { id: 's11', wave: 3, releaseDay: 6, date: '2024-11-26', time: '01:50:00', location: 'Rose garden — north of the river', left: '42.0%', top: '22.0%', description: 'Fizzaputz paused at the rose beds. Duration 2 min 10 sec. No other activity recorded.' },
   { id: 's6', wave: 3, releaseDay: 4, date: '2024-11-19', time: '14:05:00', location: 'Taipei 101 — Tower Base', left: '59.6%', top: '86.4%', description: 'Fizzaputz at the tower base, staring up at the lit façade for 5 min. No sprint. Walked away north.' },
   // Wave 4
-  { id: 's0', wave: 4, releaseDay: 0, date: '2024-11-30', time: '05:20:00', location: 'Shilin Night Market — Main Gate', left: '39.1%', top: '27.9%', description: 'Fizzaputz leaving the lanes at first light. Three sprints in one street. First sprints recorded since October.' },
+  { id: 's0', wave: 4, releaseDay: 0, date: '2024-11-30', time: '05:20:00', location: 'Shilin Night Market — Main Gate', left: '39.3%', top: '27.9%', description: 'Fizzaputz leaving the lanes at first light. Three sprints in one street. First sprints recorded since October.' },
   { id: 's8', wave: 4, releaseDay: 1, date: '2024-11-30', time: '18:50:00', location: 'Shilin — Cixian Temple forecourt', left: '39.2%', top: '24.6%', description: 'Tadaputz at dusk, walking south-east, fast. Did not stop for the crowd.' },
   { id: 'source', wave: 4, releaseDay: 2, date: '????-??-??', time: '??:??:??', replacedByWave: 5, location: '[THE SOURCE — POSITION NOT RESOLVED]', left: '41.3%', top: '26.9%', description: 'Signal narrowed to one street. Position not resolved.', isSource: true },
   // Wave 5
