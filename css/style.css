@@ -2309,13 +2309,6 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 .source-gauge-world.is-negative .source-gauge-value { color: #f0705f; }
 .source-gauge-world.is-positive .source-gauge-value,
 .source-gauge-calm .source-gauge-value { color: #9fd4ff; }
-.source-gauge-value small {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: rgba(255, 180, 100, 0.5);
-}
-
 .source-reading-line {
   flex: none;
   font-family: var(--font-terminal);

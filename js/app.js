@@ -1732,7 +1732,7 @@
           <div class="source-gauge-track">
             <div class="source-gauge-fill" style="height:${calmPct}%"></div>
           </div>
-          <div class="source-gauge-value">${calm.toLocaleString('en-US')}<small>shared calm</small></div>
+          <div class="source-gauge-value">${calm.toLocaleString('en-US')}</div>
         </div>
       </div>
     `;
