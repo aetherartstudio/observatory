@@ -1056,7 +1056,20 @@
   let safeCodeEntries = [];    // numbers confirmed so far
   let safeDialRotation = 0;    // visual rotation in degrees
   let safeDoorClickable = false; // flag: door click opens dossier
-  let safeOpeningVideo = null;   // the opening film, fetched while the code is being checked
+  // The opening film is downloaded whole before it is played, and played from
+  // memory: played straight from the server it stalls whenever the connection
+  // is slower than the film (5 Mbit/s) and the door opens in jerks.
+  let safeFilm = null;           // promise of a blob: address, or null if it could not be fetched
+  function fetchSafeFilm() {
+    if (!safeFilm) {
+      const get = () => fetch('assets/safe-opening.mp4')
+        .then(r => r.ok ? r.blob() : Promise.reject(new Error('film ' + r.status)));
+      safeFilm = get().catch(get)             // a dropped connection: one more try
+        .then(blob => URL.createObjectURL(blob))
+        .catch(() => { safeFilm = null; return null; });
+    }
+    return safeFilm;
+  }
   let safeDragging = false;
   let safeDragStart = 0;
   let safeRotationStart = 0;
@@ -1228,6 +1241,7 @@
   function confirmSafeDigit() {
     safeCodeEntries.push(safeDialValue);
     updateSafeDigitDisplay();
+    fetchSafeFilm();   // from the first pull of the handle: ready by the time the door opens
 
     const display = document.getElementById('safe-display');
 
@@ -1243,12 +1257,11 @@
     // All 3 entered — check code (takes a moment: the key derivation is slow on purpose)
     display.textContent = 'CHECKING…';
     // Start fetching the opening film now, so it is ready when the check ends
-    safeOpeningVideo = makeSafeVideo();
-    safeOpeningVideo.load();
+    fetchSafeFilm();
     tryUnlockSafe(safeCodeEntries.slice()).then(key => finishSafeAttempt(key, display));
   }
 
-  function makeSafeVideo() {
+  function makeSafeVideo(src) {
     const video = document.createElement('video');
     video.className = 'safe-opening-video';
     // Muted + inline, as attributes too: phones and Safari only start a film
@@ -1259,7 +1272,7 @@
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
     video.preload = 'auto';
-    video.src = 'assets/safe-opening.mp4';
+    video.src = src;
     return video;
   }
 
@@ -1267,10 +1280,20 @@
   // to start it, or it does not arrive) the safe simply shows open — nobody is
   // left in front of a door that accepted the code and then did nothing.
   function playSafeOpening() {
+    const display = document.getElementById('safe-display');
+    // Wait for the whole film (usually here already: it is fetched from the first
+    // pull of the handle), but never more than 12 seconds
+    Promise.race([fetchSafeFilm(), new Promise(r => setTimeout(() => r(null), 12000))]).then(src => {
+      if (!src) { populateSafe(); populateCassette(); return; }   // no film: the safe just shows open
+      if (display) display.textContent = 'ACCESS GRANTED';
+      startSafeFilm(src);
+    });
+  }
+
+  function startSafeFilm(src) {
     const door = document.getElementById('safe-door');
     if (!door) return;
-    const video = safeOpeningVideo || makeSafeVideo();
-    safeOpeningVideo = null;
+    const video = makeSafeVideo(src);
     let settled = false;
     let watchdog = null;
     const finish = (played) => {
@@ -1305,7 +1328,6 @@
       WaveSystem.trackEngagement('safe', key);
       setTimeout(playSafeOpening, 1000);
     } else {
-      safeOpeningVideo = null;
       display.textContent = 'ACCESS DENIED';
       display.classList.add('denied');
       // Flash door red
