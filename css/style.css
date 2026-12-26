@@ -3,9 +3,6 @@
    ============================================================ */
 
 @font-face { font-family: 'Catlove'; src: url('../assets/fonts/Catlove.ttf') format('truetype'); font-display: swap; }
-/* Dossier typewriter faces under comparison (fetched only when the dossier is opened) */
-@font-face { font-family: 'TT2020 E'; src: url('../assets/fonts/TT2020StyleE-Regular.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'LTR NCND'; src: url('../assets/fonts/LTR-NCND.woff2') format('woff2'), url('../assets/fonts/LTR-NCND.otf') format('opentype'); font-display: swap; }
 @font-face { font-family: 'Festigan'; src: url('../assets/fonts/Festigan.otf') format('opentype'); font-display: swap; }
 
 :root {
@@ -2064,7 +2061,7 @@ body {
   inset: 0;
   z-index: 1;
   padding: 7.5% 10% 0;
-  font-family: var(--dz-font, var(--font-typewriter), 'Courier New', monospace);
+  font-family: var(--font-typewriter), 'Courier New', monospace;
   font-size: var(--dz-fs, 14px);
   line-height: calc(var(--dz-lh, 20px) * var(--dz-squeeze, 1));
   color: #2b2622;
@@ -2136,9 +2133,6 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 }
 .dossier-nav-btn:hover:not(:disabled) { background: rgba(0,0,0,0.75); border-color: rgba(236,228,206,0.65); }
 .dossier-nav-btn:disabled { opacity: 0.3; cursor: default; }
-.dossier-face-btn { min-width: 40px; padding-left: 8px; padding-right: 8px; opacity: 0.6; }
-.dossier-face-btn.on { opacity: 1; border-color: rgba(236,228,206,0.8); }
-.dossier-face-btn[hidden] { display: none; }
 .dossier-nav-count {
   font-family: var(--font-typewriter), 'Courier New', monospace;
   font-size: 13px;

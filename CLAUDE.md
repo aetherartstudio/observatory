@@ -85,9 +85,7 @@ All zones are positioned as percentage-based overlays on the room background ima
   549×786 — change the percentages on `.dossier-sheet::before` and `--dz-ar` if the photo changes). Pages are cut in app.js by counting characters
   (`DOSSIER_FORMATS`: columns and rows per sheet), each section starts a new sheet, the front page
   is the contents list with page numbers. BACK / CONTENTS / NEXT, arrow keys and swipe turn pages.
-  Buttons A / B (/ C) compare typewriter faces (`DOSSIER_FACES`): Special Elite, TT2020 Style E
-  (OFL, bundled), and LTR NCND — its button only shows once `assets/fonts/LTR-NCND.woff2` or
-  `.otf` exists. Remove the buttons once a face is chosen
+  Typed in Special Elite (TT2020 and LTR NCND were compared and dropped)
 - Flow: rotate dial → pull handle to confirm each digit → after the 3rd, "CHECKING…" →
   video animation → click to open the dossier view (before Wave 3: one typed page, the teaser)
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets

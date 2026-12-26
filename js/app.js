@@ -1326,15 +1326,6 @@
     wide:   { cols: 54, rows: 36 },   // desks, tablets, phones held sideways
     narrow: { cols: 40, rows: 36 },   // narrow upright windows: bigger type, more pages
   };
-  // Typewriter faces to compare (buttons under the page). The third is a paid
-  // face: its button only appears once assets/fonts/LTR-NCND.woff2 (or .otf) exists.
-  const DOSSIER_FACES = [
-    { id: 'A', name: 'Special Elite', family: '"Special Elite"' },
-    { id: 'B', name: 'TT2020', family: '"TT2020 E"' },
-    { id: 'C', name: 'LTR NCND', family: '"LTR NCND"', optional: true },
-  ];
-  let dossierFace = DOSSIER_FACES[0];
-  const dossierFamily = () => dossierFace.family + ', "Courier New", monospace';
   let dossierDoc = null;      // { title, sections } or the teaser
   let dossierFormat = null;
   let dossierPages = [];
@@ -1445,7 +1436,7 @@
     }
     // Font size: the widest typed line must fit the text column
     const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '100px ' + dossierFamily();
+    ctx.font = '100px "Special Elite", "Courier New", monospace';
     let widest = fmt.cols * 0.5;
     dossierPages.forEach(pg => pg.lines.forEach(l => { widest = Math.max(widest, ctx.measureText(l.t).width / 100); }));
     dossierInk = widest;
@@ -1585,39 +1576,8 @@
       startX = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) turnDossier(dossierIndex + (dx < 0 ? 1 : -1));
     }, { passive: true });
-    // Typeface comparison
-    const nav = document.getElementById('dossier-nav');
-    DOSSIER_FACES.forEach(face => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'dossier-nav-btn dossier-face-btn';
-      btn.textContent = face.id;
-      btn.title = 'Typeface: ' + face.name;
-      btn.dataset.face = face.id;
-      btn.addEventListener('click', () => setDossierFace(face));
-      if (face.optional) {
-        btn.hidden = true;
-        document.fonts.load('16px ' + face.family).then(found => { btn.hidden = !found.length; }).catch(() => {});
-      }
-      nav.appendChild(btn);
-    });
     window.addEventListener('resize', fitDossier);
     if (window.ResizeObserver) new ResizeObserver(fitDossier).observe(document.getElementById('dossier-sheet'));
-  }
-
-  // The face may still be on its way: measure and fit again once it is here
-  function setDossierFace(face) {
-    dossierFace = face;
-    document.querySelector('.dossier-desk').style.setProperty('--dz-font', dossierFamily());
-    document.querySelectorAll('.dossier-face-btn').forEach(b => b.classList.toggle('on', b.dataset.face === face.id));
-    const refit = () => {
-      if (dossierFace !== face || !dossierDoc || !dossierFormat) return;
-      const at = dossierIndex;
-      buildDossier(); dossierIndex = at;
-      drawDossierPage(false); fitDossier();
-    };
-    refit();
-    if (document.fonts && document.fonts.load) document.fonts.load('16px ' + face.family).then(refit).catch(() => {});
   }
 
   // Opened from the open safe: the dossier lies on the desk, one typed page at a time
@@ -1641,7 +1601,15 @@
     openDetail('dossier-detail');
     dossierFormat = null;       // forces a fresh cut for this window
     fitDossier();
-    setDossierFace(dossierFace);
+    // The typewriter face may still be on its way: measure and fit again once it is here
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('16px "Special Elite"').then(() => {
+        if (dossierDoc !== doc) return;
+        const at = dossierIndex;
+        buildDossier(); dossierIndex = at;
+        drawDossierPage(false); fitDossier();
+      }).catch(() => {});
+    }
   }
 
   // ===== SOURCE MONITOR =====
