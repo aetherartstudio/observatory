@@ -214,6 +214,15 @@ const WaveSystem = (function() {
     updateDebugPanel();
   }
 
+  // The remembered key no longer opens the dossier (it was re-encrypted with a
+  // new salt): the safe is closed again, to be dialled once more.
+  function forgetSafe() {
+    state.safeOpened = false;
+    state.safeKey = null;
+    saveState();
+    updateDebugPanel();
+  }
+
   function clearDebugOverride() {
     state.debugOverride = null;
     state.debugDay = null;
@@ -448,6 +457,7 @@ const WaveSystem = (function() {
     isFeatureAvailable,
     isSafeOpened,
     getSafeKey,
+    forgetSafe,
     isUVLampFound,
     isLiveEntryShown,
     isGalleryLive,

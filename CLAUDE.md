@@ -80,8 +80,9 @@ All zones are positioned as percentage-based overlays on the room background ima
   (outside the repo). `python tools/dossier-from-docx.py <draft.docx> <safe-dossier.json>` turns it
   into `{ title, sections: [{ title, style?, blocks }] }` (the tool's header lists which Word styles
   become what), then `node tools/encrypt-dossier.mjs <safe-dossier.json> <code>` rewrites the block
-- Dossier view (`#dossier-detail`, opened by clicking the open safe): typed pages on a desk
-  (`dossier-desk.webp`, `dossier-paper.webp`). Pages are cut in app.js by counting characters
+- Dossier view (`#dossier-detail`, opened by clicking the open safe): typed pages on the photo of a
+  pile of paper on a desk (`dossier-bg.webp`, 864×1152; the text box is the top sheet at 157,185,
+  549×786 — change the percentages on `.dossier-sheet::before` and `--dz-ar` if the photo changes). Pages are cut in app.js by counting characters
   (`DOSSIER_FORMATS`: columns and rows per sheet), each section starts a new sheet, the front page
   is the contents list with page numbers. BACK / CONTENTS / NEXT, arrow keys and swipe turn pages.
   Buttons A / B (/ C) compare typewriter faces (`DOSSIER_FACES`): Special Elite, TT2020 Style E

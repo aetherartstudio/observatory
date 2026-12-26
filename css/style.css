@@ -2018,10 +2018,11 @@ body {
   max-width: none;
 }
 .dossier-desk {
-  --dz-ar: 0.74;                 /* sheet width / height, set by app.js */
+  --dz-ar: 0.6985;               /* the photographed sheet, width / height */
+  position: relative;
   width: 100%;
   height: 100%;
-  background: #1c120b url('../assets/dossier-desk.webp') center / cover no-repeat;
+  background: #140d08;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2030,31 +2031,38 @@ body {
   padding: 12px 10px 10px;
   overflow: hidden;
 }
-/* The sheet in the reader's hands, with the rest of the pile under it */
+/* Wide screens: the same photo, blurred and dark, carries the desk on to the edges */
+.dossier-desk::before {
+  content: '';
+  position: absolute;
+  inset: -60px;
+  background: url('../assets/dossier-bg.webp') center / cover no-repeat;
+  filter: blur(34px) brightness(0.5);
+}
+/* The box of the top sheet in the photo: the text is typed into it. The photo
+   (864 x 1152, sheet at 157,185, 549 x 786) is hung around it so the two match. */
 .dossier-sheet {
   position: relative;
   flex: none;
   height: min(calc(100vh - 86px), calc((100vw - 24px) / var(--dz-ar)));
   height: min(calc(100dvh - 86px), calc((100vw - 24px) / var(--dz-ar)));
   aspect-ratio: var(--dz-ar);
-  transform: rotate(-0.5deg);
 }
-.dossier-sheet::before,
-.dossier-sheet::after {
+.dossier-sheet::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: #d9d0b8 url('../assets/dossier-paper.webp') center / 100% 100%;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  left: -28.6%;
+  top: -23.54%;
+  width: 157.38%;
+  height: 146.56%;
+  background: url('../assets/dossier-bg.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
 }
-.dossier-sheet::before { transform: rotate(1.6deg) translate(0.6%, 0.5%); filter: brightness(0.86); }
-.dossier-sheet::after  { transform: rotate(0.7deg) translate(-0.3%, 0.3%); filter: brightness(0.93); }
 .dossier-page {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #ece4ce url('../assets/dossier-paper.webp') center / 100% 100%;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.4), 0 14px 40px rgba(0,0,0,0.55);
   padding: 8% 10% 0;
   font-family: var(--dz-font, var(--font-typewriter), 'Courier New', monospace);
   font-size: var(--dz-fs, 14px);
@@ -2066,7 +2074,7 @@ body {
 }
 .dossier-page.dz-turn { animation: dz-turn 0.32s ease-out; }
 @keyframes dz-turn {
-  from { opacity: 0; transform: translateY(1.2%) rotate(0.5deg); }
+  from { opacity: 0; transform: translateY(0.8%); }
   to   { opacity: 1; transform: none; }
 }
 /* One typed line. Ink is never even: app.js gives each line its own weight */
@@ -2140,7 +2148,7 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 /* Phones are held sideways here: the sheet keeps a readable width and the
    desk scrolls under it; the buttons stay at the foot of the screen */
 @media (max-height: 560px) {
-  .dossier-desk { overflow-y: auto; justify-content: flex-start; padding-bottom: 60px; -webkit-overflow-scrolling: touch; }
+  .dossier-desk { overflow-y: auto; overflow-x: hidden; justify-content: flex-start; padding-bottom: 60px; -webkit-overflow-scrolling: touch; }
   .dossier-sheet { height: calc(min(100vw - 130px, 620px) / var(--dz-ar)); }
   .dossier-nav { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(20,13,8,0.94); border-top: 1px solid rgba(236,228,206,0.15); }
   .dossier-nav-btn { min-height: 34px; padding-top: 6px; padding-bottom: 4px; }

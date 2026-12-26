@@ -73,7 +73,7 @@
     'notepad-detail': ['notebook-new.webp'],
     'cassette-detail': ['cassette player-bg.webp'],
     'safe-detail': ['safe-bg.webp', 'rotary dial-bg.webp', 'safe-opened-bg.webp'],
-    'dossier-detail': ['dossier-desk.webp', 'dossier-paper.webp'],
+    'dossier-detail': ['dossier-bg.webp'],
   };
   const VIEW_ORDER = ['pinboard-detail', 'terminal-detail', 'profiles-detail', 'notepad-detail', 'cassette-detail', 'safe-detail', 'source-detail'];
 
@@ -1323,8 +1323,8 @@
   // by counting characters, never by measuring pixels, so every screen of the
   // same shape gets the same pages and the contents list can give page numbers.
   const DOSSIER_FORMATS = {
-    wide:   { cols: 54, rows: 32, ar: 0.74 },   // desks and tablets
-    narrow: { cols: 38, rows: 30, ar: 0.62 },   // phones held upright
+    wide:   { cols: 54, rows: 33 },   // desks, tablets, phones held sideways
+    narrow: { cols: 40, rows: 33 },   // narrow upright windows: bigger type, more pages
   };
   // Typewriter faces to compare (buttons under the page). The third is a paid
   // face: its button only appears once assets/fonts/LTR-NCND.woff2 (or .otf) exists.
@@ -1540,7 +1540,6 @@
       dossierFormat = want;
       buildDossier();
       dossierIndex = at >= 0 && dossierToc[at] ? dossierToc[at].page : 0;
-      desk.style.setProperty('--dz-ar', DOSSIER_FORMATS[want].ar);
       drawDossierPage(false);
     }
     const fmt = DOSSIER_FORMATS[dossierFormat];
@@ -1617,6 +1616,14 @@
   async function renderDossier() {
     // Before the dossier's wave, an opened safe holds only the teaser
     const data = WaveSystem.isFeatureAvailable('safeDossier') ? await loadDossier() : null;
+    if (!data && WaveSystem.isFeatureAvailable('safeDossier')) {
+      // The remembered key does not fit: never the teaser here — the safe
+      // shuts and the visitor dials the combination again
+      WaveSystem.forgetSafe();
+      populateSafe();
+      updateRoomBackground();
+      return;
+    }
     const doc = data && Array.isArray(data.sections) ? data : {
       teaser: true,
       sections: [{ style: 'closing', blocks: [{ text: SAFE_TEASER.title }]
