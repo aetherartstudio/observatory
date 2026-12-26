@@ -94,7 +94,7 @@ All zones are positioned as percentage-based overlays on the room background ima
   opened); from W3 one of four torch renders — safe closed: `room-bg-lamp` / `room-bg_safe-closed_monitor`
   (W5, Source monitor on the desk); safe opened: `room-bg_safe-opened_no-monitor` (W3–4) /
   `room-bg_safe-opened_monitor` (W5). Each render ships twice: `<name>.webp` (3840 px) and `<name>-1920.webp`;
-  the browser picks one through `srcset` (phones and ordinary screens take the 1920 file)
+  the browser picks one through `srcset` + `sizes` (`ROOM_SIZES` in app.js, same value on the `<img>` in index.html): ordinary 1x screens take the 1920 file, touch screens the 3840 one because people pinch the small desk larger
 
 ### Cassette Player
 - 5 tapes (dictaphone lineup; T-06 was removed Dec 2026, the interview moved into the dossier): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
@@ -130,8 +130,15 @@ All zones are positioned as percentage-based overlays on the room background ima
   and `.crt-green .crt-bezel` padding maps the text onto the screen area)
 - Typewriter effect via `terminal.js`
 
+## Phones (landscape only; portrait shows the rotate prompt)
+- An iPhone in Safari gives about 734 × 340 CSS px at 3x. Test every layout change at that size with touch emulation
+- Nothing drawn on a picture may have a fixed pixel size: size it on its picture (`cqw` of a container, or the same `min(vw, vh)` expression as the picture) with the desktop value as the cap — safe plate and digits, pins, terminal text are done this way
+- Notebook: touch devices and windows up to 768 px get ONE-PAGE MODE (`.single-page` on `.notebook-outer`, `.one-page` on `#notepad-detail`): the right-hand page of the picture across the full width, scrolled vertically, with the two-page layout's own proportions (so a page that fits there fits here)
+- `@media (max-height: 520px)` holds the phone-only adjustments (safe nearly full height, tapes in two columns)
+- `touch-action: manipulation` on body: quick taps never zoom the page, pinching still does
+
 ## Debug Mode
-- **Toggle:** Press `D` key (or triple-tap on mobile)
+- **Toggle:** Press `D` key; on a phone or tablet, tap three times quickly on an empty part of the desk picture (not on an object)
 - **Adds `.debug` class** to `#room` and `#detail-overlay`
 - **Shows:** Red dashed outlines on all zones, purple outline on UV lamp, wave control panel
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes

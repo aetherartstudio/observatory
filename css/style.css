@@ -26,6 +26,9 @@
 body {
   background: #0a0806;
   overflow: hidden;
+  /* touch screens: quick taps (page turns, the triple tap for the debug panel) do not
+     zoom the page; pinching still does */
+  touch-action: manipulation;
   cursor: default;
   font-family: var(--font-mono);
   width: 100vw;
@@ -897,7 +900,8 @@ body {
 .terminal-header {
   padding: 8px 12px 8px 2em;
   font-family: var(--font-terminal);
-  font-size: 14px;
+  /* 14px once the monitor picture is 700px or more; smaller with it, never under 8px */
+  font-size: clamp(8px, min(1.74vw, 1.8vh), 14px);
   color: var(--dos-green);
   display: flex;
   justify-content: space-between;
@@ -915,7 +919,8 @@ body {
   padding: 2em 15px 12px;
   overflow-y: auto;
   font-family: var(--font-terminal);
-  font-size: 16px;
+  /* 16px once the monitor picture is 700px or more; smaller with it, never under 9px */
+  font-size: clamp(9px, min(1.99vw, 2.06vh), 16px);
   color: var(--dos-green);
   line-height: 1.6;
   z-index: 5;
@@ -1075,11 +1080,13 @@ body {
 /* Push-pin thumbtack on all pinboard items */
 .pin-thumb {
   position: absolute;
-  top: 4px;
+  /* 10px on a board 1250px wide or more; smaller with the board (a phone), so the
+     pin keeps its size against the paper */
+  top: min(4px, 0.32cqw);
   left: 50%;
   transform: translateX(-50%);
-  width: 10px;
-  height: 10px;
+  width: min(10px, 0.8cqw);
+  height: min(10px, 0.8cqw);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #e44, #a11);
   box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.3);
@@ -1088,7 +1095,7 @@ body {
 }
 /* Sketch pins: slightly lower from edge */
 .pinboard-sketch > .pin-thumb {
-  top: 6px;
+  top: min(6px, 0.48cqw);
 }
 
 /* Red strings removed — looked like random lines without endpoint pins */
@@ -1199,19 +1206,24 @@ body {
   margin: auto;
 }
 
-/* Single-page mode: zoom into right page, scrollable */
+/* ONE-PAGE MODE (touch devices and narrow windows): the right-hand page of the
+   picture across the full width, read by scrolling down. Every measure below is
+   the two-page layout's own proportion, so a page that fits there fits here:
+   the page is the right half of the picture (ratio 2 x 768 / 1376), the text box
+   starts 9.24% from the left and 9.6% from the top and is 64.76% wide. */
+#notepad-detail.one-page {
+  width: min(96vw, 1000px);
+  height: 92vh;
+  height: 92dvh;
+}
 .notebook-outer.single-page {
-  aspect-ratio: auto;
-  width: 96vw;
-  height: 88vh;
-  height: 88dvh;
-  max-height: none;
-  background: url('../assets/notebook-new.webp') right top / 200% 100% no-repeat;
-  background-attachment: local;
-  background-color: #f5f0e0;
+  display: block;
+  background: #1a1510;
   border-radius: 4px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  container-type: inline-size;
+  padding-bottom: 44px;          /* the last lines can be scrolled clear of the buttons */
 }
 
 .notebook-content {
@@ -1223,23 +1235,32 @@ body {
   container-type: size;
 }
 
-/* Single-page: text padding within the zoomed page area */
+/* One page: the picture's right half; its content box is the text box, so the
+   cqw used inside are hundredths of the text width */
 .single-page .notebook-content {
-  padding: 80px 12% 20px 8%;
-  overflow: visible;
+  height: 111.63cqw;
+  padding: 9.6cqw 26cqw 0 9.24cqw;
+  background: url('../assets/notebook-new.webp') right top / 200% 100% no-repeat;
   container-type: inline-size;
-  min-height: 100%;
 }
-
-/* Bigger text in single-page mode */
+.single-page .journal-spread { display: block; height: auto; }
+.single-page .journal-page {
+  height: 145.7cqw;
+  clip-path: inset(0 -2.7cqw 0 -2.7cqw);
+}
+.single-page .journal-page-content { clip-path: none; }
 .single-page .notebook-date {
-  font-size: 28px;
-  margin-bottom: 8px;
-  line-height: 1.4;
+  font-size: 5.185cqw;
+  margin-bottom: 0.85cqw;
 }
 .single-page .notebook-text {
-  font-size: 31px;
-  line-height: 1.5;
+  font-size: 5.185cqw;
+  line-height: 5.574cqw;
+}
+.single-page .journal-page-number {
+  font-size: 3.16cqw;
+  bottom: 2.4cqw;
+  right: 5.5cqw;
 }
 
 .journal-spread {
@@ -1313,15 +1334,11 @@ body {
   right: 0;
   z-index: 10;
 }
-/* On touch devices, make nav sticky so it's always visible */
-.single-page .notebook-nav {
-  position: sticky;
+/* One-page mode: the buttons sit over the scrolling page, on a dark strip */
+#notepad-detail.one-page .notebook-nav {
   bottom: 0;
-  background: rgba(26, 21, 16, 0.85);
-  padding: 10px 30px;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border-radius: 0 0 4px 4px;
+  padding: 6px 30px max(6px, env(safe-area-inset-bottom));
+  background: rgba(26, 21, 16, 0.88);
 }
 .notebook-nav-btn {
   background: rgba(0,0,0,0.5);
@@ -1378,9 +1395,6 @@ body {
   .detail-content { width: 96vw; height: 92vh; }
   .crt-bezel { padding: 10px 12px 8px; border-radius: 10px; }
   .crt-knobs { display: none; }
-  .journal-page { padding: 12px 20px 30px 40px; font-size: 16px; }
-  .notebook-text { font-size: 17px; line-height: 24px; }
-  .notebook-date { font-size: 15px; line-height: 24px; }
   .notebook-nav-btn { font-size: 14px; padding: 3px 10px; }
   .notebook-nav-count { font-size: 12px; }
   .pinboard-surface { overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -1555,8 +1569,9 @@ body {
   transform-origin: left top;
 }
 .single-page .notebook-margin-note {
-  font-size: 18px;
-  margin-top: 16px;
+  font-size: 4.28cqw;
+  margin-top: 3cqw;
+  padding-left: 2.7cqw;
 }
 
 /* ===== PINBOARD SKETCHES (merged onto cork board) ===== */
@@ -1764,6 +1779,7 @@ body {
   width: min(85vh, 85vw);
   max-width: 750px;
   aspect-ratio: 1 / 1;
+  container-type: inline-size;   /* the number plate is sized on the door */
   background: url('../assets/safe-bg.webp') center / contain no-repeat;
   border-radius: 8px;
   position: relative;
@@ -1776,9 +1792,9 @@ body {
   left: 52%;
   transform: translateX(-55%);
   font-family: var(--font-terminal);
-  font-size: 9px;
+  font-size: min(9px, 1.29cqw);     /* 9px on a 700px door, smaller with it */
   color: rgba(255,200,100,0.4);
-  letter-spacing: 2px;
+  letter-spacing: 0.22em;
   text-align: center;
   white-space: nowrap;
 }
@@ -1872,17 +1888,18 @@ body {
   transform: translateX(-55%);
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: min(2px, 0.29cqw);
   font-family: var(--font-terminal);
-  font-size: 14px;
-  letter-spacing: 1px;
+  /* sized on the door (cqw = 1% of its width): 14px on a 700px door, smaller with it */
+  font-size: min(14px, 2cqw);
+  letter-spacing: 0.07em;
 }
 .safe-digit {
   color: rgba(255,200,100,0.3);
   background: rgba(0,0,0,0.5);
-  padding: 2px 6px;
+  padding: min(2px, 0.29cqw) min(6px, 0.86cqw);
   border-radius: 2px;
-  min-width: 24px;
+  min-width: min(24px, 3.43cqw);
   text-align: center;
   border: 1px solid rgba(255,200,100,0.1);
   transition: all 0.3s;
@@ -1898,7 +1915,7 @@ body {
 }
 .safe-digit-sep {
   color: rgba(255,200,100,0.3);
-  font-size: 18px;
+  font-size: min(18px, 2.57cqw);
 }
 
 /* The readout on the small black plate under the digits. Centred on the plate;
@@ -2397,6 +2414,12 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 }
 .calm-done { margin-bottom: 8px; }
 @media (max-height: 520px) {
+  /* a phone held sideways: the tapes in two columns, small enough for five to fit */
+  .cassette-tape-stack { display: grid; grid-template-columns: 1fr 1fr; width: auto; gap: 6px; }
+  .cassette-tape-thumb { width: min(180px, 30vh); }
+  /* the safe takes nearly the whole height */
+  #safe-detail { height: 96vh; height: 96dvh; }
+  .safe-door { width: min(96vh, 85vw); width: min(96dvh, 85vw); }
   .source-header { font-size: 12px; padding-bottom: 4px; margin-bottom: 6px; }
   .source-screen { padding: 8px 12px; }
   .source-feed-text { font-size: 11px; padding: 3px 8px; }

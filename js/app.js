@@ -173,11 +173,12 @@
   }
 
   // ===== THE DESK PICTURE =====
-  // Two sizes of each render: 1920 px for phones and ordinary screens, 3840 px
-  // for large or high-density ones. The browser chooses (srcset + sizes).
+  // Two sizes of each render: 1920 px and 3840 px. The browser chooses (srcset + sizes)
+  // from the width of the picture on screen times the screen's density: an ordinary
+  // 1x screen takes the 1920 file. Touch screens are told twice the width, because
+  // the desk is small there and people pinch it larger: they take the 3840 file.
   const ROOM_V = '?v=6';
-  // Phones (up to 1000 px wide) are told the picture is 640 px wide, so even at 3x density they take the 1920 file
-  const ROOM_SIZES = '(max-width: 1000px) 640px, min(100vw, 177.78vh)';
+  const ROOM_SIZES = '(pointer: coarse) 200vw, min(100vw, 177.78vh)';
   function roomSrcset(name) {
     return 'assets/' + name + '-1920.webp' + ROOM_V + ' 1920w, assets/' + name + '.webp' + ROOM_V + ' 3840w';
   }
@@ -800,6 +801,7 @@
       const singlePage = isMobileTouch || isNarrow.matches;
       pagesPerSpread = singlePage ? 1 : 2;
       if (notebookOuter) notebookOuter.classList.toggle('single-page', singlePage);
+      document.getElementById('notepad-detail').classList.toggle('one-page', singlePage);
     }
     updatePageMode();
 
@@ -913,10 +915,9 @@
     document.getElementById('journal-prev').disabled = (journalSpreadIndex === 0);
     document.getElementById('journal-next').disabled = (journalSpreadIndex >= totalSpreads - 1);
 
-    // Check overflow
-    book.querySelectorAll('.journal-page-content').forEach(el => {
-      if (el.scrollHeight > el.clientHeight) el.classList.add('overflows');
-    });
+    // One-page mode scrolls: a new page starts at its top
+    const outer = document.querySelector('.notebook-outer');
+    if (outer) outer.scrollTop = 0;
   }
 
   function flipPage(direction, onMidpoint) {
