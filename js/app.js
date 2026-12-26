@@ -59,8 +59,12 @@
   // Each view's content stays hidden (CSS: opacity 0 until .bg-ready) until its
   // background is loaded AND decoded, so nothing ever floats over a missing
   // backdrop.
+  // The pinboard goes further, because a browser may draw text before it has
+  // finished decoding a big picture that is already downloaded: its background
+  // is a real <img decoding="sync"> ({ file, into }), and every item on it waits
+  // for its own picture (holdUntilPictured). Order on screen: board, paper, text.
   const DETAIL_BGS = {
-    'pinboard-detail': ['pinboard-bg.webp'],
+    'pinboard-detail': [{ file: 'pinboard-bg.webp', into: '.pinboard-bg-img' }],
     'terminal-detail': ['Mid_Monitor_v01.webp'],
     'profiles-detail': () => taipeiViewOpen()
       ? ['left monitor levelled_noMap.webp', 'Left Monitor_screenMapwithButton.webp', 'Mid_Monitor_TaipeiMap_withButton.webp']
@@ -83,8 +87,10 @@
     if (!files || !el) return Promise.resolve();
     if (typeof files === 'function') files = files();
     if (!bgPreloadPromises[id]) {
-      const all = Promise.all(files.map(file => new Promise(resolve => {
-        const img = new Image();
+      const all = Promise.all(files.map(entry => new Promise(resolve => {
+        const file = entry.file || entry;
+        // { file, into }: load the picture into the <img> already in the page
+        const img = (entry.into && el.querySelector(entry.into)) || new Image();
         if (quiet) img.fetchPriority = 'low';
         const settle = () => {
           img.onload = null;
@@ -127,6 +133,20 @@
     })));
   }
 
+  // A pinboard item (post-it, sketch, photo) stays hidden until its picture
+  // has arrived, so the pin and the handwriting never show before the paper.
+  // decoding="sync" makes the browser draw the picture in the same frame as
+  // what is written on it. Call it before or right after the address is set.
+  function holdUntilPictured(item, img) {
+    if (!img) return;
+    img.decoding = 'sync';
+    if (img.getAttribute('src') && img.complete) return; // already here (redraw)
+    item.classList.add('paper-wait');
+    const show = () => item.classList.remove('paper-wait');
+    img.addEventListener('load', show);
+    img.addEventListener('error', show); // a missing picture must not hide the text for ever
+  }
+
   function setupStagedLoading() {
     const bg = document.querySelector('.room-bg');
     const deskReady = new Promise(resolve => {
@@ -136,6 +156,10 @@
       setTimeout(resolve, 8000);
     });
     deskReady.then(async () => {
+      // The handwriting fonts, so the post-its are written once, in the right hand
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load("16px 'Festigan'"); document.fonts.load("16px 'Catlove'");
+      }
       for (const id of VIEW_ORDER) {
         await ensureViewBackgrounds(id, true);
         await Promise.race([releaseImages(document.getElementById(id)), new Promise(r => setTimeout(r, 15000))]);
@@ -143,10 +167,6 @@
       // From here on new pictures (wave change, redraws) load straight away
       holdImages = false;
       releaseImages();
-      // The handwriting fonts, so the first post-it does not redraw
-      if (document.fonts && document.fonts.load) {
-        document.fonts.load("16px 'Festigan'"); document.fonts.load("16px 'Catlove'");
-      }
     });
   }
 
@@ -632,6 +652,7 @@
         const bgImg = document.createElement('img');
         bgImg.className = 'postit-bg';
         setHeldSrc(bgImg, `assets/${imgFile}`);
+        holdUntilPictured(div, bgImg);
         bgImg.alt = '';
         bgImg.draggable = false;
         // Scale up square/wide images so they match the visual width of portrait ones
@@ -698,6 +719,7 @@
           <img ${heldSrc(`assets/${item.image}`)} alt="${item.label}" class="pinboard-sketch-img"/>
           <div class="pinboard-sketch-label">${item.label}</div>
         `;
+        holdUntilPictured(div, div.querySelector('img'));
         div.addEventListener('click', (e) => {
           e.stopPropagation();
           zoomPinboardItem(div, 'sketch-zoomed-active');
@@ -716,6 +738,7 @@
           <div class="pin-thumb"></div>
           <img ${heldSrc(`assets/${item.image}`)} alt="${item.label || ''}" class="pinboard-sketch-img"/>
         `;
+        holdUntilPictured(div, div.querySelector('img'));
         if (item.size === 'small') div.classList.add('pinboard-print-small');
         if (item.size === 'medium') div.classList.add('pinboard-print-medium');
         div.addEventListener('click', (e) => {

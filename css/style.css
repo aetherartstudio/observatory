@@ -944,8 +944,8 @@ body {
   /* Lock to image ratio so stickers scale proportionally */
   width: min(96vw, 92vh * 1456 / 816);
   height: min(92vh, 96vw * 816 / 1456);
-  background: url('../assets/pinboard-bg.webp') center / 100% 100% no-repeat;
-  background-color: #1a1510;
+  /* the cork board itself is the <img class="pinboard-bg-img"> inside */
+  background: #1a1510;
   border: none;
   box-shadow: 0 0 40px rgba(0,0,0,0.5);
   overflow: hidden;
@@ -957,6 +957,34 @@ body {
 
 .pinboard-header {
   display: none;
+}
+
+/* The board picture: a real <img decoding="sync">, so the browser draws it in
+   the same frame as what is pinned on it (a CSS background may be drawn late).
+   First child and no z-index: it stays under every other (positioned) child. */
+.pinboard-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Board first, then the paper, then what is written on it: an item is hidden
+   until its picture has arrived (app.js holdUntilPictured), and the writing
+   follows a moment after the paper */
+.full-postit.paper-wait,
+.pinboard-sketch.paper-wait {
+  visibility: hidden;
+}
+.full-postit .postit-inner {
+  transition: opacity 0.25s ease 0.1s;
+}
+.full-postit.paper-wait .postit-inner {
+  opacity: 0;
+  transition: none;
 }
 
 .pinboard-surface {
