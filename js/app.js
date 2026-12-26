@@ -73,9 +73,9 @@
     'notepad-detail': ['notebook-new.webp'],
     'cassette-detail': ['cassette player-bg.webp'],
     'safe-detail': ['safe-bg.webp', 'rotary dial-bg.webp', 'safe-opened-bg.webp'],
-    'dossier-detail': ['dossier-bg.webp'],
+    'dossier-detail': ['dossier-bg.webp', 'dossier-bg-blur.webp'],
   };
-  const VIEW_ORDER = ['pinboard-detail', 'terminal-detail', 'profiles-detail', 'notepad-detail', 'cassette-detail', 'safe-detail', 'source-detail'];
+  const VIEW_ORDER = ['pinboard-detail', 'terminal-detail', 'profiles-detail', 'notepad-detail', 'cassette-detail', 'safe-detail', 'dossier-detail', 'source-detail'];
 
   const bgPreloadPromises = {};
 
@@ -279,6 +279,8 @@
     ensureViewBackgrounds(targetId);
     releaseImages(target);
     if (targetId === 'source-detail') askHub(true);   // fresh figures each time the monitor is opened
+    // In front of the safe: have the dossier's picture ready before the door is clicked
+    if (targetId === 'safe-detail') ensureViewBackgrounds('dossier-detail', true);
 
     target.classList.add('active');
     overlay.classList.remove('hidden');

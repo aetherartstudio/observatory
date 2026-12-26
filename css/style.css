@@ -2028,13 +2028,13 @@ body {
   padding: 12px 10px 10px;
   overflow: hidden;
 }
-/* Wide screens: the same photo, blurred and dark, carries the desk on to the edges */
+/* Wide screens: a tiny, already blurred and darkened copy of the photo carries
+   the desk on to the edges (a picture, not a CSS blur: that is slow on big screens) */
 .dossier-desk::before {
   content: '';
   position: absolute;
-  inset: -60px;
-  background: url('../assets/dossier-bg.webp') center / cover no-repeat;
-  filter: blur(34px) brightness(0.5);
+  inset: 0;
+  background: url('../assets/dossier-bg-blur.webp') center / cover no-repeat;
 }
 /* The box of the top sheet in the photo: the text is typed into it. The photo
    (864 x 1152, sheet at 157,185, 549 x 786) is hung around it so the two match. */
@@ -2069,7 +2069,7 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
-.dossier-page.dz-turn { animation: dz-turn 0.32s ease-out; }
+.dossier-page.dz-turn { animation: dz-turn 0.18s ease-out; }
 @keyframes dz-turn {
   from { opacity: 0; transform: translateY(0.8%); }
   to   { opacity: 1; transform: none; }
