@@ -2063,10 +2063,10 @@ body {
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: 8% 10% 0;
+  padding: 7.5% 10% 0;
   font-family: var(--dz-font, var(--font-typewriter), 'Courier New', monospace);
   font-size: var(--dz-fs, 14px);
-  line-height: var(--dz-lh, 20px);
+  line-height: calc(var(--dz-lh, 20px) * var(--dz-squeeze, 1));
   color: #2b2622;
   overflow: hidden;
   -webkit-user-select: none;
@@ -2080,14 +2080,14 @@ body {
 /* One typed line. Ink is never even: app.js gives each line its own weight */
 .dz-line {
   display: block;
-  height: var(--dz-lh, 20px);
+  height: calc(var(--dz-lh, 20px) * var(--dz-squeeze, 1));
   white-space: pre;
   text-shadow: 0 0 0.6px rgba(43,38,34,0.75);
 }
 .dz-center { text-align: center; }
 .dz-right  { text-align: right; }
 .dz-h1 span, .dz-h2 span { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.18em; }
-.dz-title { text-align: center; letter-spacing: 0.3em; }
+.dz-title { text-align: center; letter-spacing: 0.2em; }
 .dz-title span { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.25em; }
 button.dz-toc {
   display: flex;
@@ -2107,8 +2107,9 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4.5%;
+  bottom: 3.2%;
   text-align: center;
+  line-height: var(--dz-lh, 20px);
   opacity: 0.8;
 }
 .dossier-nav {

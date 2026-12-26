@@ -1323,8 +1323,8 @@
   // by counting characters, never by measuring pixels, so every screen of the
   // same shape gets the same pages and the contents list can give page numbers.
   const DOSSIER_FORMATS = {
-    wide:   { cols: 54, rows: 33 },   // desks, tablets, phones held sideways
-    narrow: { cols: 40, rows: 33 },   // narrow upright windows: bigger type, more pages
+    wide:   { cols: 54, rows: 36 },   // desks, tablets, phones held sideways
+    narrow: { cols: 40, rows: 36 },   // narrow upright windows: bigger type, more pages
   };
   // Typewriter faces to compare (buttons under the page). The third is a paid
   // face: its button only appears once assets/fonts/LTR-NCND.woff2 (or .otf) exists.
@@ -1340,6 +1340,9 @@
   let dossierPages = [];
   let dossierToc = [];        // [{ title, page }] — page is an index into dossierPages
   let dossierIndex = 0;
+  // A section's last few lines are not sent to a sheet of their own: the sheet
+  // before takes up to this many extra lines, typed a little closer together
+  const DOSSIER_STRETCH = 3;
   let dossierInk = 0.6;       // widest line, in em per sheet — sets the font size
 
   // What a typewriter has: straight quotes, two hyphens for a dash
@@ -1423,12 +1426,13 @@
     // Cut each section on its own, so its first page is known
     const body = [];
     dossierDoc.sections.forEach(section => {
-      // A section should not end on a nearly empty sheet: type the earlier
-      // sheets a line or two shorter and the last one fills up
       let pages = paginateDossier({ sections: [section] }, fmt).pages;
-      for (let less = 1; less <= 4 && pages.length > 1 && pages[pages.length - 1].lines.length < 6; less++) {
-        const tried = paginateDossier({ sections: [section] }, Object.assign({}, fmt, { rows: fmt.rows - less })).pages;
-        if (tried.length === pages.length) pages = tried;
+      // A few lines left over: the sheet before them takes them in
+      if (pages.length > 1 && pages[pages.length - 1].lines.length <= DOSSIER_STRETCH + 1) {
+        for (let more = 1; more <= DOSSIER_STRETCH; more++) {
+          const tried = paginateDossier({ sections: [section] }, Object.assign({}, fmt, { rows: fmt.rows + more })).pages;
+          if (tried.length < pages.length) { pages = tried; break; }
+        }
       }
       dossierToc.push({ title: section.title, offset: body.length });
       body.push(...pages);
@@ -1452,6 +1456,8 @@
     const lines = [
       { t: '', cls: '' }, { t: '', cls: '' },
       { t: typed(dossierDoc.title || ''), cls: 'dz-title' },
+      { t: '', cls: '' },
+      { t: typed(dossierDoc.subtitle || ''), cls: 'dz-center' },
       { t: '', cls: '' }, { t: '', cls: '' }, { t: '', cls: '' },
       { t: 'CONTENTS', cls: 'dz-h2' }, { t: '', cls: '' },
     ];
@@ -1483,6 +1489,8 @@
     const page = dossierPages[dossierIndex];
     pageEl.textContent = '';
     let lines = page.lines;
+    // A sheet that took in a section's last lines is typed closer together
+    pageEl.style.setProperty('--dz-squeeze', Math.min(1, fmt.rows / lines.length).toFixed(4));
     if (page.closing) {
       // The closing page sits in the middle of the sheet
       const pad = Math.max(0, Math.floor((fmt.rows - lines.length) / 2) - 2);
@@ -1546,7 +1554,7 @@
     const w = sheet.clientWidth, h = sheet.clientHeight;
     if (!w || !h) return;
     desk.style.setProperty('--dz-fs', (w * 0.8 / dossierInk).toFixed(2) + 'px');
-    desk.style.setProperty('--dz-lh', (h * 0.82 / fmt.rows).toFixed(2) + 'px');
+    desk.style.setProperty('--dz-lh', (h * 0.87 / fmt.rows).toFixed(2) + 'px');
   }
 
   function turnDossier(to) {

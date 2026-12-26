@@ -8,6 +8,7 @@
 #
 # What the manuscript may contain, and what it becomes on the typed pages:
 #   Title                     -> the title on the front page
+#   Subtitle                  -> the line under it
 #   Heading 1                 -> a section: starts a new page, listed in the contents
 #   Heading 1 "Contents"      -> skipped (the site builds the list, with page numbers)
 #   Heading 1 "Last page"     -> the closing page: no heading, centred
@@ -59,7 +60,7 @@ def starts_bold(p):
 
 def convert(docx_path):
     root = ET.fromstring(zipfile.ZipFile(docx_path).read('word/document.xml'))
-    doc = {'title': '', 'sections': []}
+    doc = {'title': '', 'subtitle': '', 'sections': []}
     section = None
     skipping = False
     for p in root.find(W + 'body').iter(W + 'p'):
@@ -70,6 +71,9 @@ def convert(docx_path):
         style = st.get(W + 'val') if st is not None else ''
         if style == 'Title':
             doc['title'] = text
+            continue
+        if style == 'Subtitle':
+            doc['subtitle'] = text
             continue
         if style == 'Heading1':
             skipping = text.lower() == 'contents'
