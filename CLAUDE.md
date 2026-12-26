@@ -81,8 +81,8 @@ All zones are positioned as percentage-based overlays on the room background ima
   into `{ title, sections: [{ title, style?, blocks }] }` (the tool's header lists which Word styles
   become what), then `node tools/encrypt-dossier.mjs <safe-dossier.json> <code>` rewrites the block
 - Dossier view (`#dossier-detail`, opened by clicking the open safe): typed pages on the photo of a
-  pile of paper on a desk (`dossier-bg.webp`, 864×1152; the text box is the top sheet at 157,185,
-  549×786 — change the percentages on `.dossier-sheet::before` and `--dz-ar` if the photo changes). Pages are cut in app.js by counting characters
+  pile of paper on a busy desk (`dossier-desk.webp`, 2560×1440, 16:9, so it fills a PC screen; the text box is the top sheet at 887,131,
+  826×1184 — change the percentages on `.dossier-sheet`, `.dossier-sheet::before` and `--dz-ar` if the photo changes; `dossier-desk-blur.webp` is its tiny darkened copy for windows wider than 16:9). Pages are cut in app.js by counting characters
   (`DOSSIER_FORMATS`: columns and rows per sheet), each section starts a new sheet, the front page
   is the contents list with page numbers. BACK / CONTENTS / NEXT, arrow keys and swipe turn pages.
   Typed in Special Elite (TT2020 and LTR NCND were compared and dropped)

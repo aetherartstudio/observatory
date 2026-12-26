@@ -2032,7 +2032,7 @@ body {
   max-width: none;
 }
 .dossier-desk {
-  --dz-ar: 0.6985;               /* the photographed sheet, width / height */
+  --dz-ar: 0.6976;               /* the photographed sheet, width / height */
   position: relative;
   width: 100%;
   height: 100%;
@@ -2041,37 +2041,47 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 12px 10px 10px;
+  padding: 0 10px;
   overflow: hidden;
 }
-/* Wide screens: a tiny, already blurred and darkened copy of the photo carries
-   the desk on to the edges (a picture, not a CSS blur: that is slow on big screens) */
+/* Windows wider than the photo: a tiny, already blurred and darkened copy of it
+   carries the desk on to the edges (a picture, not a CSS blur: that is slow on big screens) */
 .dossier-desk::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('../assets/dossier-bg-blur.webp') center / cover no-repeat;
+  background: url('../assets/dossier-desk-blur.webp') center / cover no-repeat;
 }
 /* The box of the top sheet in the photo: the text is typed into it. The photo
-   (864 x 1152, sheet at 157,185, 549 x 786) is hung around it so the two match. */
+   (dossier-desk.webp, 2560 x 1440, 16:9; sheet at 887,131, 826 x 1184) is hung
+   around it so the two match. The sheet is 82.22% of the photo's height, so on a
+   16:9 screen the photo fills the screen exactly; a narrower window crops its
+   sides, a very narrow one makes the sheet (and the photo) smaller. */
 .dossier-sheet {
   position: relative;
   flex: none;
-  height: min(calc(100vh - 86px), calc((100vw - 24px) / var(--dz-ar)));
-  height: min(calc(100dvh - 86px), calc((100vw - 24px) / var(--dz-ar)));
+  height: min(82.22vh, calc((100vw - 24px) / var(--dz-ar)));
+  height: min(82.22dvh, calc((100vw - 24px) / var(--dz-ar)));
   aspect-ratio: var(--dz-ar);
+  /* the sheet is a little right of and below the photo's middle: this puts the
+     photo, not the sheet, in the middle of the screen */
+  transform: translate(2.42%, 0.25%);
 }
 .dossier-sheet::before {
   content: '';
   position: absolute;
-  left: -28.6%;
-  top: -23.54%;
-  width: 157.38%;
-  height: 146.56%;
-  background: url('../assets/dossier-bg.webp') center / 100% 100% no-repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  left: -107.38%;
+  top: -11.06%;
+  width: 309.93%;
+  height: 121.62%;
+  background: url('../assets/dossier-desk.webp') center / 100% 100% no-repeat;
+}
+/* wider than 16:9: the photo's two sides melt into the blurred copy */
+@media (min-aspect-ratio: 16/9) {
+  .dossier-sheet::before {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
 }
 .dossier-page {
   position: absolute;
@@ -2127,7 +2137,12 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   opacity: 0.8;
 }
 .dossier-nav {
-  flex: none;
+  /* in the strip of desk under the sheet (8.7% of the photo's height) */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(4px, calc(4.34vh - 20px));
+  bottom: max(4px, calc(4.34dvh - 20px));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2160,8 +2175,8 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 /* Phones are held sideways here: the sheet keeps a readable width and the
    desk scrolls under it; the buttons stay at the foot of the screen */
 @media (max-height: 560px) {
-  .dossier-desk { overflow-y: auto; overflow-x: hidden; justify-content: flex-start; padding-bottom: 60px; -webkit-overflow-scrolling: touch; }
-  .dossier-sheet { height: calc(min(100vw - 130px, 620px) / var(--dz-ar)); }
+  .dossier-desk { overflow-y: auto; overflow-x: hidden; justify-content: flex-start; padding-top: 24px; padding-bottom: 60px; -webkit-overflow-scrolling: touch; }
+  .dossier-sheet { height: calc(min(100vw - 130px, 620px) / var(--dz-ar)); transform: none; }
   .dossier-nav { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgba(20,13,8,0.94); border-top: 1px solid rgba(236,228,206,0.15); }
   .dossier-nav-btn { min-height: 34px; padding-top: 6px; padding-bottom: 4px; }
 }

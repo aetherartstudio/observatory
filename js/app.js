@@ -73,7 +73,7 @@
     'notepad-detail': ['notebook-new.webp'],
     'cassette-detail': ['cassette player-bg.webp'],
     'safe-detail': ['safe-bg.webp', 'rotary dial-bg.webp', 'safe-opened-bg.webp'],
-    'dossier-detail': ['dossier-bg.webp', 'dossier-bg-blur.webp'],
+    'dossier-detail': ['dossier-desk.webp', 'dossier-desk-blur.webp'],
   };
   const VIEW_ORDER = ['pinboard-detail', 'terminal-detail', 'profiles-detail', 'notepad-detail', 'cassette-detail', 'safe-detail', 'dossier-detail', 'source-detail'];
 
