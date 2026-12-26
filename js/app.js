@@ -278,6 +278,7 @@
     // it is loaded and decoded) and the pictures that sit on it
     ensureViewBackgrounds(targetId);
     releaseImages(target);
+    if (targetId === 'source-detail') askHub(true);   // fresh figures each time the monitor is opened
 
     target.classList.add('active');
     overlay.classList.remove('hidden');
@@ -1628,6 +1629,56 @@
     return Math.round(floor + lift);
   }
 
+  // ===== THE SOURCE HUB =====
+  // One small service shared by every visitor (code kept outside this repository):
+  //   GET /state -> { calm, world, worldDay, at }   POST /calm -> one finished minute
+  // calm is the count that matters to sourceReading(): every minute given counts 1 (5 in the
+  // room) and loses half its weight every 24 hours. world is the world's mood of the latest
+  // day the daily calculator has stored (null until it runs).
+  // Used only once the room is open. The last answer is kept in this browser, so a hub that
+  // cannot be reached leaves the last known figures on screen (the typed ones if there never
+  // was an answer).
+  const SOURCE_HUB = 'https://source-hub.kanaputz.workers.dev';
+  const HUB_KEY = 'kanaputz_source_hub';
+  let hubState = null;
+  let hubAskedAt = 0;
+  try { hubState = JSON.parse(localStorage.getItem(HUB_KEY) || 'null'); } catch (e) { hubState = null; }
+  if (!hubState || typeof hubState.calm !== 'number') hubState = null;
+
+  function takeHubState(s) {
+    if (!s || typeof s.calm !== 'number' || !isFinite(s.calm)) return false;
+    hubState = { calm: Math.max(0, s.calm), world: typeof s.world === 'number' && isFinite(s.world) ? s.world : null, at: s.at };
+    try { localStorage.setItem(HUB_KEY, JSON.stringify(hubState)); } catch (e) { /* storage blocked */ }
+    return true;
+  }
+
+  // Ask the hub for the current figures (at most every 30 s unless forced) and redraw
+  function askHub(force) {
+    if (!WaveSystem.isFeatureAvailable('sourceMonitor') || !WaveSystem.isGalleryLive()) return;
+    if (!force && Date.now() - hubAskedAt < 30000) return;
+    hubAskedAt = Date.now();
+    fetch(SOURCE_HUB + '/state')
+      .then(r => (r.ok ? r.json() : null))
+      .then(s => { if (takeHubState(s) && !calmTimer) populateSource(); })
+      .catch(() => { /* hub unreachable: keep what is on screen */ });
+  }
+
+  // A finished minute goes to the hub; its answer is the new shared count
+  function sendCalmMinute() {
+    if (!WaveSystem.isGalleryLive()) return;
+    if (hubState) hubState.calm += 1;            // seen at once, confirmed by the answer
+    fetch(SOURCE_HUB + '/calm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(s => { if (takeHubState(s) && !calmTimer) populateSource(); })
+      .catch(() => { /* not counted this time */ });
+  }
+
+  // While the monitor is open, the figures follow the hub once a minute
+  setInterval(() => {
+    const view = document.getElementById('source-detail');
+    if (view && view.classList.contains('active') && isDetailOpen && !document.hidden && !calmTimer) askHub(true);
+  }, 60000);
+
   function populateSource() {
     const screen = document.getElementById('source-screen');
     if (!screen) return;
@@ -1645,13 +1696,18 @@
 
     // The relayed detector reading until the room opens, then the live view
     const pre = SOURCE_MONITOR.pre;
-    const data = WaveSystem.isGalleryLive() ? SOURCE_MONITOR.live
+    const live = WaveSystem.isGalleryLive();
+    const data = live ? SOURCE_MONITOR.live
       : Object.assign({}, pre, WaveSystem.getVisibleContent(pre.days).pop());
-    // The visitor's own calm minutes join the count; each also nudges the reading by a
-    // point (up to 9) so that a minute given is a minute seen — a shared count needs a server
+    // Live: the shared count and the world's mood come from the hub (typed figures until it
+    // has answered once, and for the mood until the daily calculator feeds it).
+    const hub = live ? hubState : null;
+    if (live) askHub(false);
+    // Each of the visitor's own minutes also nudges the reading by a point (up to 9), so
+    // that a minute given is a minute seen
     const myMinutes = data.action ? getCalmMinutes() : 0;
-    const calm = data.calm + myMinutes;
-    const world = Math.max(-100, Math.min(100, data.world));
+    const calm = hub ? Math.round(hub.calm) : data.calm + myMinutes;
+    const world = Math.round(Math.max(-100, Math.min(100, hub && hub.world !== null ? hub.world : data.world)));
     const coherence = sourceDebugReading !== null ? sourceDebugReading
       : Math.min(99, sourceReading(world, calm) + Math.min(myMinutes, 9));
     const worldPct = Math.abs(world) / 2;                      // half the bar is 100
@@ -1686,10 +1742,14 @@
       ? `<div class="source-calm" id="source-calm"><button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button></div>` : '');
     const calmBtn = document.getElementById('source-calm-btn');
     if (calmBtn) calmBtn.addEventListener('click', startCalmMinute);
+    // The confirmation stays a few seconds, through the redraw that the hub's answer triggers
+    const calmBox = document.getElementById('source-calm');
+    if (calmBox && Date.now() - calmDoneAt < 8000) calmBox.insertAdjacentHTML('afterbegin', '<div class="calm-done">ONE MINUTE ADDED.</div>');
   }
 
   const CALM_KEY = 'kanaputz_calm_minutes';
   let calmTimer = null;
+  let calmDoneAt = 0;      // when the last guided minute ended
 
   function getCalmMinutes() {
     try { return parseInt(localStorage.getItem(CALM_KEY) || '0', 10) || 0; } catch (e) { return 0; }
@@ -1717,9 +1777,9 @@
         clearInterval(calmTimer);
         calmTimer = null;
         try { localStorage.setItem(CALM_KEY, String(getCalmMinutes() + 1)); } catch (e) { /* storage blocked */ }
+        calmDoneAt = Date.now();
+        sendCalmMinute();
         populateSource();
-        const done = document.getElementById('source-calm');
-        if (done) done.insertAdjacentHTML('afterbegin', '<div class="calm-done">ONE MINUTE ADDED.</div>');
       }
     }, 1000);
   }
