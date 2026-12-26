@@ -20,7 +20,7 @@
     populateAll();
     updateZoneVisibility();
     setupUVLamp();
-    setupDetailBgGating();
+    setupStagedLoading();
 
     // Re-render everything when wave changes
     document.addEventListener('wavechange', (e) => {
@@ -38,8 +38,8 @@
       // pictures once, so the desk changes at once instead of after a download
       if (e.detail && e.detail.debug && !window._deskArtPreloaded) {
         window._deskArtPreloaded = true;
-        ['room-bg_no-lamp.jpg', 'room-bg-lamp.jpg', 'room-bg_safe closed_monitor.jpg', 'Room-bg_opened safe_no-monitor.jpg', 'Room-bg_opened safe-monitor.jpg']
-          .forEach(n => { new Image().src = 'assets/' + n + '?v=4'; });
+        ['room-bg_no-lamp', 'room-bg-lamp', 'room-bg_safe-closed_monitor', 'room-bg_safe-opened_no-monitor', 'room-bg_safe-opened_monitor']
+          .forEach(n => { const im = new Image(); im.sizes = ROOM_SIZES; im.srcset = roomSrcset(n); });
       }
     });
 
@@ -49,31 +49,43 @@
     });
   });
 
-  // ===== BACKGROUND-FIRST LOADING =====
-  // Each detail view's content stays hidden (CSS: opacity 0 until .bg-ready)
-  // until its background images are loaded, so overlays never appear
-  // floating over a missing background on slow connections.
+  // ===== LOADING ORDER =====
+  // 1. The desk picture comes first and alone: nothing else is requested
+  //    until it has arrived (or 8 s have passed).
+  // 2. Then the rest is fetched quietly, one view at a time, in the order a
+  //    visitor is likely to open them: each view's background, then the
+  //    pictures that sit on it.
+  // 3. A view the visitor opens before its turn jumps the queue.
+  // Each view's content stays hidden (CSS: opacity 0 until .bg-ready) until its
+  // background is loaded AND decoded, so nothing ever floats over a missing
+  // backdrop.
   const DETAIL_BGS = {
-    'terminal-detail': ['Mid_Monitor_v01.jpg'],
-    'profiles-detail': ['left monitor levelled_noMap.jpg', 'Left Monitor_screenMap.webp', 'Left Monitor_screenMapwithButton.webp', 'Mid_Monitor_TaipeiMap_withButton.webp'],
-    'notepad-detail': ['notebook-new.jpg'],
-    'cassette-detail': ['cassette player-bg.jpg'],
-    'safe-detail': ['safe-bg.jpg', 'rotary dial-bg.webp', 'safe-opened-bg.jpg'],
+    'pinboard-detail': ['pinboard-bg.webp'],
+    'terminal-detail': ['Mid_Monitor_v01.webp'],
+    'profiles-detail': () => taipeiViewOpen()
+      ? ['left monitor levelled_noMap.webp', 'Left Monitor_screenMapwithButton.webp', 'Mid_Monitor_TaipeiMap_withButton.webp']
+      : ['left monitor levelled_noMap.webp', 'Left Monitor_screenMap.webp'],
+    'notepad-detail': ['notebook-new.webp'],
+    'cassette-detail': ['cassette player-bg.webp'],
+    'safe-detail': ['safe-bg.webp', 'rotary dial-bg.webp', 'safe-opened-bg.webp'],
   };
+  const VIEW_ORDER = ['pinboard-detail', 'terminal-detail', 'profiles-detail', 'notepad-detail', 'cassette-detail', 'safe-detail', 'source-detail'];
 
   const bgPreloadPromises = {};
 
   // Load AND decode a view's background images, then mark the view ready.
   // decode() matters: onload alone leaves the pixels undecoded, so the big
   // background can paint several frames after the small, already-decoded
-  // content — tapes/text briefly visible before their backdrop.
-  function ensureViewBackgrounds(id) {
-    const files = DETAIL_BGS[id];
+  // content. Returns a promise that settles when the view can be shown.
+  function ensureViewBackgrounds(id, quiet) {
+    let files = DETAIL_BGS[id];
     const el = document.getElementById(id);
-    if (!files || !el) return;
+    if (!files || !el) return Promise.resolve();
+    if (typeof files === 'function') files = files();
     if (!bgPreloadPromises[id]) {
-      bgPreloadPromises[id] = Promise.all(files.map(file => new Promise(resolve => {
+      const all = Promise.all(files.map(file => new Promise(resolve => {
         const img = new Image();
+        if (quiet) img.fetchPriority = 'low';
         const settle = () => {
           img.onload = null;
           // decode() so the pixels are ready and the background paints in
@@ -89,12 +101,63 @@
         img.src = 'assets/' + file;
         if (img.complete && img.naturalWidth) settle();
       })));
+      // A stalled connection must not keep a view blank for ever
+      bgPreloadPromises[id] = Promise.race([all, new Promise(r => setTimeout(r, 15000))]);
     }
-    bgPreloadPromises[id].then(() => el.classList.add('bg-ready'));
+    return bgPreloadPromises[id].then(() => el.classList.add('bg-ready'));
   }
 
-  function setupDetailBgGating() {
-    Object.keys(DETAIL_BGS).forEach(ensureViewBackgrounds);
+  // Pictures that sit on a view (post-its, photos, tapes) are created with
+  // their address parked in data-src while the desk picture is still loading,
+  // so they do not compete with it. releaseImages() starts them.
+  let holdImages = true;
+  function heldSrc(url) {
+    return (holdImages ? 'data-src' : 'src') + '="' + url + '"';
+  }
+  function setHeldSrc(img, url) {
+    if (holdImages) img.dataset.src = url; else img.src = url;
+  }
+  function releaseImages(root) {
+    const imgs = Array.from((root || document).querySelectorAll('img[data-src]'));
+    return Promise.all(imgs.map(img => new Promise(resolve => {
+      img.addEventListener('load', resolve, { once: true });
+      img.addEventListener('error', resolve, { once: true });
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+    })));
+  }
+
+  function setupStagedLoading() {
+    const bg = document.querySelector('.room-bg');
+    const deskReady = new Promise(resolve => {
+      if (!bg || (bg.complete && bg.naturalWidth)) return resolve();
+      bg.addEventListener('load', resolve, { once: true });
+      bg.addEventListener('error', resolve, { once: true });
+      setTimeout(resolve, 8000);
+    });
+    deskReady.then(async () => {
+      for (const id of VIEW_ORDER) {
+        await ensureViewBackgrounds(id, true);
+        await Promise.race([releaseImages(document.getElementById(id)), new Promise(r => setTimeout(r, 15000))]);
+      }
+      // From here on new pictures (wave change, redraws) load straight away
+      holdImages = false;
+      releaseImages();
+      // The handwriting fonts, so the first post-it does not redraw
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load("16px 'Festigan'"); document.fonts.load("16px 'Catlove'");
+      }
+    });
+  }
+
+  // ===== THE DESK PICTURE =====
+  // Two sizes of each render: 1920 px for phones and ordinary screens, 3840 px
+  // for large or high-density ones. The browser chooses (srcset + sizes).
+  const ROOM_V = '?v=6';
+  // Phones (up to 1000 px wide) are told the picture is 640 px wide, so even at 3x density they take the 1920 file
+  const ROOM_SIZES = '(max-width: 1000px) 640px, min(100vw, 177.78vh)';
+  function roomSrcset(name) {
+    return 'assets/' + name + '-1920.webp' + ROOM_V + ' 1920w, assets/' + name + '.webp' + ROOM_V + ' 3840w';
   }
 
   // ===== WAVE UNLOCK NOTIFICATION =====
@@ -122,17 +185,21 @@
     // Four renders with the torch (wave 3+): safe closed/open x Source monitor
     // absent/present. Before the lamp's wave the room keeps the no-lamp picture
     // even if the safe has been opened (there is no opened-safe render without it).
-    let src = 'assets/room-bg_no-lamp.jpg';
+    let name = 'room-bg_no-lamp';
     if (WaveSystem.isFeatureAvailable('uvLampObject')) {
       const monitor = WaveSystem.isFeatureAvailable('sourceMonitor');
       if (WaveSystem.isSafeOpened()) {
-        src = monitor ? 'assets/Room-bg_opened safe-monitor.jpg' : 'assets/Room-bg_opened safe_no-monitor.jpg';
+        name = monitor ? 'room-bg_safe-opened_monitor' : 'room-bg_safe-opened_no-monitor';
       } else {
-        src = monitor ? 'assets/room-bg_safe closed_monitor.jpg' : 'assets/room-bg-lamp.jpg';
+        name = monitor ? 'room-bg_safe-closed_monitor' : 'room-bg-lamp';
       }
     }
-    src += '?v=5';
-    if (bg.getAttribute('src') !== src) bg.src = src;
+    const srcset = roomSrcset(name);
+    if (bg.getAttribute('srcset') !== srcset) {
+      bg.sizes = ROOM_SIZES;
+      bg.srcset = srcset;
+      bg.src = 'assets/' + name + '.webp' + ROOM_V;
+    }
   }
 
   function populateAll() {
@@ -143,6 +210,8 @@
     populateSafe();
     populateSource();
     updateRoomBackground();
+    // Redrawn while a view is open: its new pictures must not wait for the queue
+    if (isDetailOpen) releaseImages(document.getElementById('detail-overlay'));
   }
 
   // ===== ZONE VISIBILITY =====
@@ -183,9 +252,10 @@
     const target = document.getElementById(targetId);
     if (!target) return;
 
-    // Re-check this view's backgrounds are loaded+decoded before its
-    // content shows (no-op once bg-ready is set)
+    // This view now goes first: its background (content stays hidden until
+    // it is loaded and decoded) and the pictures that sit on it
     ensureViewBackgrounds(targetId);
+    releaseImages(target);
 
     target.classList.add('active');
     overlay.classList.remove('hidden');
@@ -375,14 +445,6 @@
       monitor._mapClickBound = true;
     }
 
-    // Show dots only after monitor image loads
-    if (!mapScreen.classList.contains('bg-loaded')) {
-      const bgImg = new Image();
-      bgImg.onload = () => mapScreen.classList.add('bg-loaded');
-      bgImg.src = 'assets/left monitor levelled_noMap.jpg';
-      if (bgImg.complete) mapScreen.classList.add('bg-loaded');
-    }
-
     // Shilin zoom controls
     setupMapZoom();
   }
@@ -569,7 +631,7 @@
         // Post-it background as <img> to preserve aspect ratio
         const bgImg = document.createElement('img');
         bgImg.className = 'postit-bg';
-        bgImg.src = `assets/${imgFile}`;
+        setHeldSrc(bgImg, `assets/${imgFile}`);
         bgImg.alt = '';
         bgImg.draggable = false;
         // Scale up square/wide images so they match the visual width of portrait ones
@@ -633,7 +695,7 @@
         div.style.transform = `rotate(${item.rotation}deg)`;
         div.innerHTML = `
           <div class="pin-thumb"></div>
-          <img src="assets/${item.image}" alt="${item.label}" class="pinboard-sketch-img"/>
+          <img ${heldSrc(`assets/${item.image}`)} alt="${item.label}" class="pinboard-sketch-img"/>
           <div class="pinboard-sketch-label">${item.label}</div>
         `;
         div.addEventListener('click', (e) => {
@@ -652,7 +714,7 @@
         div.className = 'pinboard-sketch';
         div.innerHTML = `
           <div class="pin-thumb"></div>
-          <img src="assets/${item.image}" alt="${item.label || ''}" class="pinboard-sketch-img"/>
+          <img ${heldSrc(`assets/${item.image}`)} alt="${item.label || ''}" class="pinboard-sketch-img"/>
         `;
         if (item.size === 'small') div.classList.add('pinboard-print-small');
         if (item.size === 'medium') div.classList.add('pinboard-print-medium');
@@ -690,16 +752,6 @@
       document.querySelector('.pinboard-full')?.classList.remove('uv-has-zoom');
     });
 
-    // Reveal items only after background image is loaded
-    if (!surface.classList.contains('bg-loaded')) {
-      const bgImg = new Image();
-      bgImg.onload = () => surface.classList.add('bg-loaded');
-      bgImg.src = 'assets/pinboard-bg.jpg';
-      if (bgImg.complete) surface.classList.add('bg-loaded');
-    } else {
-      // Already loaded from previous render — make sure items are visible
-      surface.classList.add('bg-loaded');
-    }
   }
 
   // ===== JOURNAL (page-flip notebook, wave-filtered) =====
@@ -849,7 +901,7 @@
 
   // ===== CASSETTE PLAYER =====
   // Map tape IDs to image assets
-  const TAPE_IMAGES = { 'T-01': 'tape1.png', 'T-02': 'tape2.png', 'T-03': 'tape3.png', 'T-04': 'tape4.png', 'T-05': 'tape5.png' };
+  const TAPE_IMAGES = { 'T-01': 'tape1.webp', 'T-02': 'tape2.webp', 'T-03': 'tape3.webp', 'T-04': 'tape4.webp', 'T-05': 'tape5.webp' };
   const TAPE_LABELS = { 'T-01': 'tape1 label.png', 'T-02': 'tape2 label.png', 'T-03': 'tape3 label.png', 'T-04': 'tape4 label.png', 'T-05': 'tape5 label.png' };
 
   function populateCassette() {
@@ -863,7 +915,7 @@
     visibleTapes.forEach(tape => {
       const img = document.createElement('img');
       img.className = 'cassette-tape-thumb';
-      img.src = `assets/${TAPE_IMAGES[tape.id]}`;
+      setHeldSrc(img, `assets/${TAPE_IMAGES[tape.id]}`);
       img.alt = tape.label;
       img.title = tape.label;
       if (tape.id === currentCassetteId) img.classList.add('active');
@@ -888,6 +940,7 @@
       });
       playBtn._bound = true;
     }
+    if (isDetailOpen) releaseImages(stack);
   }
 
   function loadTape(tape) {

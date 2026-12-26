@@ -521,6 +521,7 @@ body {
    view .bg-ready (its background images finished loading) */
 #terminal-detail .crt-monitor,
 #profiles-detail .map-monitor,
+#pinboard-detail .pinboard-full,
 #notepad-detail .notebook-outer,
 #notepad-detail .notebook-nav,
 #cassette-detail .cassette-scene,
@@ -530,6 +531,7 @@ body {
 }
 #terminal-detail.bg-ready .crt-monitor,
 #profiles-detail.bg-ready .map-monitor,
+#pinboard-detail.bg-ready .pinboard-full,
 #notepad-detail.bg-ready .notebook-outer,
 #notepad-detail.bg-ready .notebook-nav,
 #cassette-detail.bg-ready .cassette-scene,
@@ -550,7 +552,7 @@ body {
 
 /* --- Image-backed CRT (terminal) --- */
 .crt-green {
-  background: url('../assets/Mid_Monitor_v01.jpg') center / contain no-repeat;
+  background: url('../assets/Mid_Monitor_v01.webp') center / contain no-repeat;
   /* Lock to the square Mid_Monitor image so bezel padding maps onto it */
   width: min(87vw, 90vh);
   height: min(87vw, 90vh);
@@ -705,7 +707,7 @@ body {
   /* Lock to monitor image ratio — 4096 x 3567 = 1.1483 */
   width: min(98vw, calc(96vh * 4096 / 3567));
   height: min(96vh, calc(98vw * 3567 / 4096));
-  background: url('../assets/left monitor levelled_noMap.jpg') center / contain no-repeat;
+  background: url('../assets/left monitor levelled_noMap.webp') center / contain no-repeat;
   background-color: #0a0805;
   position: relative;
   border-radius: 6px;
@@ -730,11 +732,6 @@ body {
   left: 10%;
   right: 10%;
   bottom: 31.5%;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.map-screen.bg-loaded {
-  opacity: 1;
 }
 
 .map-dot {
@@ -947,7 +944,7 @@ body {
   /* Lock to image ratio so stickers scale proportionally */
   width: min(96vw, 92vh * 1456 / 816);
   height: min(92vh, 96vw * 816 / 1456);
-  background: url('../assets/pinboard-bg.jpg') center / 100% 100% no-repeat;
+  background: url('../assets/pinboard-bg.webp') center / 100% 100% no-repeat;
   background-color: #1a1510;
   border: none;
   box-shadow: 0 0 40px rgba(0,0,0,0.5);
@@ -970,14 +967,6 @@ body {
   height: 90%;
   overflow: hidden;
   container-type: size;
-}
-/* Hide pinboard children until background image is loaded */
-.pinboard-surface > * {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.pinboard-surface.bg-loaded > * {
-  opacity: 1;
 }
 
 .full-postit {
@@ -1170,7 +1159,7 @@ body {
   /* Fill the detail container */
   width: 100%;
   height: 100%;
-  background: url('../assets/notebook-new.jpg') center / 100% 100% no-repeat;
+  background: url('../assets/notebook-new.webp') center / 100% 100% no-repeat;
   background-color: #1a1510;
   display: flex;
   flex-direction: column;
@@ -1187,7 +1176,7 @@ body {
   height: 88vh;
   height: 88dvh;
   max-height: none;
-  background: url('../assets/notebook-new.jpg') right top / 200% 100% no-repeat;
+  background: url('../assets/notebook-new.webp') right top / 200% 100% no-repeat;
   background-attachment: local;
   background-color: #f5f0e0;
   border-radius: 4px;
@@ -1658,7 +1647,7 @@ body {
   flex: 1;
   aspect-ratio: 1 / 1;
   max-height: 80vh;
-  background: url('../assets/cassette player-bg.jpg') center / contain no-repeat;
+  background: url('../assets/cassette player-bg.webp') center / contain no-repeat;
   position: relative;
   border-radius: 8px;
 }
@@ -1745,7 +1734,7 @@ body {
   width: min(85vh, 85vw);
   max-width: 750px;
   aspect-ratio: 1 / 1;
-  background: url('../assets/safe-bg.jpg') center / contain no-repeat;
+  background: url('../assets/safe-bg.webp') center / contain no-repeat;
   border-radius: 8px;
   position: relative;
   box-shadow: 0 8px 40px rgba(0,0,0,0.6);
@@ -1764,7 +1753,7 @@ body {
   white-space: nowrap;
 }
 .safe-door.safe-door-opened {
-  background: url('../assets/safe-opened-bg.jpg') center / contain no-repeat;
+  background: url('../assets/safe-opened-bg.webp') center / contain no-repeat;
   cursor: pointer;
 }
 .safe-door.safe-door-opened .safe-plate,

@@ -39,8 +39,8 @@ D:/Dropbox/Kanaputz/observatory-v2/
   uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown. Safe to lose (in-app browsers wipe it)
 - Feature waves: safe + working dial from W1, real dossier from W3 (`safeDossier`;
   opened earlier the safe holds `SAFE_TEASER`), sourceMonitor W5, Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
-  without the torch (`room-bg_no-lamp.jpg`), W3+ `room-bg-lamp.jpg`; bump the `?v=` in
-  `updateRoomBackground()` and index.html when replacing either
+  without the torch (`room-bg_no-lamp.webp`), W3+ `room-bg-lamp.webp`; bump `ROOM_V` in app.js and the `?v=` in
+  index.html when replacing either
 - Only the dossier is behind the safe (M.'s interview is part of it — there is no T-06); the safe gates content, never
   wave progression. THE COMBINATION IS DELIBERATELY NOT WRITTEN IN THIS REPO
   (it is public) — ask the user; never add it to code, comments or docs here
@@ -58,7 +58,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
   lists what changed from the previous version
 
 ### Interactive Elements (Clickable Zones)
-All zones are positioned as percentage-based overlays on the room background image (`room-bg-lamp.jpg`, 3840×2160).
+All zones are positioned as percentage-based overlays on the room background image (`room-bg-lamp.webp`, 3840×2160).
 
 | Zone ID | Element | Approx Position |
 |---------|---------|-----------------|
@@ -82,15 +82,16 @@ All zones are positioned as percentage-based overlays on the room background ima
   video animation → click to view dossier (teaser before Wave 3)
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets
 - `WaveSystem.isSafeOpened()` persists in localStorage; return visits show static opened-safe image
-- Room background (`updateRoomBackground()`): W1–2 always `room-bg_no-lamp.jpg` (even with the safe
-  opened); from W3 one of four torch renders — safe closed: `room-bg-lamp.jpg` / `room-bg_safe closed_monitor.jpg`
-  (W5, Source monitor on the desk); safe opened: `Room-bg_opened safe_no-monitor.jpg` (W3–4) /
-  `Room-bg_opened safe-monitor.jpg` (W5)
+- Room background (`updateRoomBackground()`): W1–2 always `room-bg_no-lamp` (even with the safe
+  opened); from W3 one of four torch renders — safe closed: `room-bg-lamp` / `room-bg_safe-closed_monitor`
+  (W5, Source monitor on the desk); safe opened: `room-bg_safe-opened_no-monitor` (W3–4) /
+  `room-bg_safe-opened_monitor` (W5). Each render ships twice: `<name>.webp` (3840 px) and `<name>-1920.webp`;
+  the browser picks one through `srcset` (phones and ordinary screens take the 1920 file)
 
 ### Cassette Player
 - 5 tapes (dictaphone lineup; T-06 was removed Dec 2026, the interview moved into the dossier): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
   T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4 day 3)
-- Assets `tape1.png`–`tape5.png` with label overlays `tapeN label.png`
+- Assets `tape1.webp`–`tape5.webp` with label overlays `tapeN label.png`
 - Tape text is composited onto the clean `cassette.png` base (in `assets/old assets/`) in the Quentin font
   (~140px wide at font size 45; on-cassette text at (155,50), label text at (49,22)
   in a 248×96 canvas)
@@ -98,7 +99,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 
 ### Map (Left Monitor)
 - LCD monitor with two views: global map and Shilin/Taipei zoom
-- Monitor frame: `left monitor levelled_noMap.jpg` (empty screen); the map is a
+- Monitor frame: `left monitor levelled_noMap.webp` (empty screen); the map is a
   separate `.map-overlay` layer swapped by wave in app.js —
   `Left Monitor_screenMap.webp` (W1–2) / `Left Monitor_screenMapwithButton.webp`
   (W3+, has baked-in Taipei button); overlay hidden in the Taipei detail view.
@@ -117,7 +118,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 
 ### Terminal (Center Monitor)
 - CRT scanline/grainy effects via CSS
-- Background: `Mid_Monitor_v01.jpg` (square 2048×2048; `.crt-green` is ratio-locked
+- Background: `Mid_Monitor_v01.webp` (square 2048×2048; `.crt-green` is ratio-locked
   and `.crt-green .crt-bezel` padding maps the text onto the screen area)
 - Typewriter effect via `terminal.js`
 
@@ -133,10 +134,11 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions
-- **Large background images:** Convert to JPG (quality 90) for web performance. Source TIF/PNG files kept in `assets/old assets/` (untracked).
-- **Transparency needed:** Use WebP quality 88 (post-its, sketches, polaroids, rotary dial) — post-its ~1000px wide, sketches/polaroids max 1600px. Small UI elements (tapes, buttons) may stay PNG.
+- **Large background images:** WebP quality 84 (`method=6`), about half the weight of a JPG at quality 90 with no visible difference. Source TIF/PNG/JPG files are kept outside the repo (`Kanaputz/backup observatory assets/assets/`).
+- **Loading order (app.js, `setupStagedLoading`):** the desk picture loads first and alone; only then are the view backgrounds and the pictures on them fetched, one view at a time (`VIEW_ORDER`). Pictures created while the desk is loading park their address in `data-src` (`setHeldSrc` / `heldSrc`), so always use those helpers for new `<img>` in a detail view. Each view stays hidden until its background is loaded and decoded (`DETAIL_BGS` + `.bg-ready`): add new view backgrounds to `DETAIL_BGS`. No `<link rel="preload">` for view backgrounds — they would compete with the desk picture.
+- **Transparency needed:** Use WebP quality 88 (post-its, sketches, polaroids, rotary dial) — post-its ~1000px wide, sketches/polaroids max 1600px. Small UI elements (tape labels, buttons) may stay PNG.
 - **Never ship multi-MB PNGs:** anything over ~1MB should be resized/converted before commit (this caused the 2025-09 slow-pinboard bug).
-- **Pinboard background:** `pinboard-bg.jpg` (referenced in index.html preload, style.css, app.js)
+- **Pinboard background:** `pinboard-bg.webp` (referenced in style.css and `DETAIL_BGS` in app.js)
 - **Handwriting fonts (design brief 5.3/5.4):** researcher = Festigan everywhere
   (journal, post-its); M. = Catlove, pinboard post-its ONLY
   (never the journal), on her exclusive papers `postit-1.webp` / `postit-6.webp`;
@@ -150,7 +152,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 
 ### Updating room background
 1. Place new TIF/PNG in `assets/`
-2. Convert: `python -c "from PIL import Image; img = Image.open('assets/NewFile.tif').convert('RGB'); img.save('assets/room-bg-lamp.jpg', 'JPEG', quality=90)"`
+2. Convert to both sizes: `python -c "from PIL import Image; im = Image.open('assets/NewFile.tif').convert('RGB'); im.save('assets/room-bg-lamp.webp', 'WEBP', quality=84, method=6); im.resize((1920,1080), Image.LANCZOS).save('assets/room-bg-lamp-1920.webp', 'WEBP', quality=84, method=6)"`, then bump `ROOM_V` in app.js and the `?v=` in index.html
 3. Use debug mode cursor overlay to get new zone coordinates
 4. Update zone positions in `css/style.css` (search for `#zone-`)
 
