@@ -22,7 +22,15 @@ const code = nums.join('-');
 const plain = JSON.stringify(JSON.parse(readFileSync(srcPath, 'utf8')));
 
 const enc = new TextEncoder();
-const salt = crypto.getRandomValues(new Uint8Array(16));
+const dataPath = fileURLToPath(new URL('../js/data.js', import.meta.url));
+const src = readFileSync(dataPath, 'utf8');
+// The salt is kept from one run to the next: a browser that already opened the
+// safe remembers the key derived with it, and must still be able to read the
+// new text. (Pass --new-salt to change it: every visitor then dials again.)
+const oldSalt = src.match(/SAFE_DOSSIER_ENC = \{[\s\S]*?salt: '([^']+)'/);
+const salt = oldSalt && !process.argv.includes('--new-salt')
+  ? new Uint8Array(Buffer.from(oldSalt[1], 'base64'))
+  : crypto.getRandomValues(new Uint8Array(16));
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
 const key = await crypto.subtle.deriveKey(
@@ -41,8 +49,6 @@ const SAFE_DOSSIER_ENC = {
 };
 // <<< SAFE_DOSSIER_ENC`;
 
-const dataPath = fileURLToPath(new URL('../js/data.js', import.meta.url));
-const src = readFileSync(dataPath, 'utf8');
 const re = /\/\/ >>> SAFE_DOSSIER_ENC[\s\S]*?\/\/ <<< SAFE_DOSSIER_ENC/;
 if (!re.test(src)) { console.error('SAFE_DOSSIER_ENC markers not found in js/data.js'); process.exit(1); }
 writeFileSync(dataPath, src.replace(re, () => block));
