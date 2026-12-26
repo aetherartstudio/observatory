@@ -6,7 +6,7 @@
   <title>The Observatory — Kanaputz Research Station</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Sedgwick+Ave&family=Special+Elite&family=VT323&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=152">
+  <link rel="stylesheet" href="css/style.css?v=156">
 </head>
 <body>
 
@@ -174,8 +174,21 @@
           <div class="safe-hint" id="safe-hint"></div>
           <div class="safe-handle" id="safe-handle"></div>
         </div>
-        <!-- Dossier content (shown after safe opens) -->
-        <div class="safe-dossier hidden" id="safe-dossier"></div>
+      </div>
+    </div>
+
+    <!-- Dossier: typed pages on a desk (opened from the open safe) -->
+    <div class="detail-content" id="dossier-detail">
+      <div class="dossier-desk">
+        <div class="dossier-sheet" id="dossier-sheet">
+          <div class="dossier-page" id="dossier-page"></div>
+        </div>
+        <div class="dossier-nav" id="dossier-nav">
+          <button class="dossier-nav-btn" id="dossier-prev" type="button">&#9664; BACK</button>
+          <button class="dossier-nav-btn" id="dossier-contents" type="button">CONTENTS</button>
+          <span class="dossier-nav-count" id="dossier-count"></span>
+          <button class="dossier-nav-btn" id="dossier-next" type="button">NEXT &#9654;</button>
+        </div>
       </div>
     </div>
 
@@ -193,9 +206,9 @@
   </div>
 
   <script src="js/waves.js?v=55"></script>
-  <script src="js/data.js?v=173"></script>
+  <script src="js/data.js?v=174"></script>
   <script src="js/terminal.js?v=47"></script>
   <script src="js/source-crystal.js?v=5"></script>
-  <script src="js/app.js?v=114"></script>
+  <script src="js/app.js?v=117"></script>
 </body>
 </html>

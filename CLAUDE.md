@@ -76,10 +76,19 @@ All zones are positioned as percentage-based overlays on the room background ima
 - No combination in the code: the dossier ships encrypted (`SAFE_DOSSIER_ENC` in data.js,
   AES-GCM, key = PBKDF2-SHA256 of "N-N-N", 2,000,000 iterations). A successful decrypt
   is the check; the derived key is kept in localStorage so return visits can re-read it
-- Editing the dossier: edit `safe-dossier.json` in "text assets for observatory" (outside
-  the repo), then `node tools/encrypt-dossier.mjs <that file> <code>` rewrites the block
+- Editing the dossier: the manuscript is `safe-dossier-draft.docx` in "text assets for observatory"
+  (outside the repo). `python tools/dossier-from-docx.py <draft.docx> <safe-dossier.json>` turns it
+  into `{ title, sections: [{ title, style?, blocks }] }` (the tool's header lists which Word styles
+  become what), then `node tools/encrypt-dossier.mjs <safe-dossier.json> <code>` rewrites the block
+- Dossier view (`#dossier-detail`, opened by clicking the open safe): typed pages on a desk
+  (`dossier-desk.webp`, `dossier-paper.webp`). Pages are cut in app.js by counting characters
+  (`DOSSIER_FORMATS`: columns and rows per sheet), each section starts a new sheet, the front page
+  is the contents list with page numbers. BACK / CONTENTS / NEXT, arrow keys and swipe turn pages.
+  Buttons A / B (/ C) compare typewriter faces (`DOSSIER_FACES`): Special Elite, TT2020 Style E
+  (OFL, bundled), and LTR NCND — its button only shows once `assets/fonts/LTR-NCND.woff2` or
+  `.otf` exists. Remove the buttons once a face is chosen
 - Flow: rotate dial → pull handle to confirm each digit → after the 3rd, "CHECKING…" →
-  video animation → click to view dossier (teaser before Wave 3)
+  video animation → click to open the dossier view (before Wave 3: one typed page, the teaser)
 - Uses `safeDoorClickable` flag pattern (not anonymous listeners) to prevent click handler persistence across resets
 - `WaveSystem.isSafeOpened()` persists in localStorage; return visits show static opened-safe image
 - Room background (`updateRoomBackground()`): W1–2 always `room-bg_no-lamp` (even with the safe
@@ -182,7 +191,6 @@ git push   # auto-deploys to GitHub Pages
 - Still to produce: sketches of the detector and of the Source room (W4), final photo of people
   sitting with the crystal (W5 day 2), colour polaroids (Venice Beach, Chicago, Istanbul,
   Fukuoka, Taipei), red string overlay (W2+), tape audio recordings
-- The dossier (`safe-dossier.json`) predates the redesign: needs the user to edit and re-encrypt
 
 ## Important Notes
 - Claude Code launches from `D:/Dropbox/Baldone website (new design)/` but this project is at `D:/Dropbox/Kanaputz/observatory-v2/` — always use absolute paths.

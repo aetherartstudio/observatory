@@ -17,6 +17,7 @@
     setupHotspots();
     setupCloseButton();
     setupKeyboard();
+    setupDossier();
     populateAll();
     updateZoneVisibility();
     setupUVLamp();
@@ -72,6 +73,7 @@
     'notepad-detail': ['notebook-new.webp'],
     'cassette-detail': ['cassette player-bg.webp'],
     'safe-detail': ['safe-bg.webp', 'rotary dial-bg.webp', 'safe-opened-bg.webp'],
+    'dossier-detail': ['dossier-desk.webp', 'dossier-paper.webp'],
   };
   const VIEW_ORDER = ['pinboard-detail', 'terminal-detail', 'profiles-detail', 'notepad-detail', 'cassette-detail', 'safe-detail', 'source-detail'];
 
@@ -328,10 +330,14 @@
       if (e.key === 'ArrowLeft' && isDetailOpen) {
         const prevBtn = document.getElementById('journal-prev');
         if (prevBtn && prevBtn.offsetParent !== null) prevBtn.click();
+        const dzPrev = document.getElementById('dossier-prev');
+        if (dzPrev && dzPrev.offsetParent !== null) dzPrev.click();
       }
       if (e.key === 'ArrowRight' && isDetailOpen) {
         const nextBtn = document.getElementById('journal-next');
         if (nextBtn && nextBtn.offsetParent !== null) nextBtn.click();
+        const dzNext = document.getElementById('dossier-next');
+        if (dzNext && dzNext.offsetParent !== null) dzNext.click();
       }
       // Press D to toggle debug panel + hotspot borders
       if ((e.key === 'd' || e.key === 'D') && !isDetailOpen) {
@@ -1061,7 +1067,7 @@
 
     // Reset state from any previous session
     const door = document.getElementById('safe-door');
-    container.classList.remove('safe-opened', 'safe-dial-active');
+    container.classList.remove('safe-dial-active');
     safeDoorClickable = false;
     if (door) {
       door.classList.remove('safe-door-opened', 'safe-door-animating');
@@ -1072,17 +1078,13 @@
       if (!door._safeDoorListener) {
         door.addEventListener('click', () => {
           if (!safeDoorClickable) return;
-          safeDoorClickable = false;
-          container.classList.add('safe-opened');
-          renderDossier();
+          renderDossier();   // the dossier opens as its own view, on the desk
         });
         door._safeDoorListener = true;
       }
     }
     const handle = document.getElementById('safe-handle');
     if (handle) handle.classList.remove('turned');
-    const dossier = document.getElementById('safe-dossier');
-    if (dossier) { dossier.classList.add('hidden'); dossier.innerHTML = ''; }
     safeCodeEntries = [];
     safeDialValue = 0;
     safeDialRotation = 0;
@@ -1315,41 +1317,316 @@
     }
   }
 
-  async function renderDossier() {
-    const dossier = document.getElementById('safe-dossier');
-    if (!dossier) return;
-    dossier.classList.remove('hidden');
+  // ===== DOSSIER: typed pages =====
+  // The dossier is typed, so it is laid out the way a typewriter does it: a
+  // fixed number of characters per line and of lines per sheet. Pages are cut
+  // by counting characters, never by measuring pixels, so every screen of the
+  // same shape gets the same pages and the contents list can give page numbers.
+  const DOSSIER_FORMATS = {
+    wide:   { cols: 54, rows: 32, ar: 0.74 },   // desks and tablets
+    narrow: { cols: 38, rows: 30, ar: 0.62 },   // phones held upright
+  };
+  // Typewriter faces to compare (buttons under the page). The third is a paid
+  // face: its button only appears once assets/fonts/LTR-NCND.woff2 (or .otf) exists.
+  const DOSSIER_FACES = [
+    { id: 'A', name: 'Special Elite', family: '"Special Elite"' },
+    { id: 'B', name: 'TT2020', family: '"TT2020 E"' },
+    { id: 'C', name: 'LTR NCND', family: '"LTR NCND"', optional: true },
+  ];
+  let dossierFace = DOSSIER_FACES[0];
+  const dossierFamily = () => dossierFace.family + ', "Courier New", monospace';
+  let dossierDoc = null;      // { title, sections } or the teaser
+  let dossierFormat = null;
+  let dossierPages = [];
+  let dossierToc = [];        // [{ title, page }] — page is an index into dossierPages
+  let dossierIndex = 0;
+  let dossierInk = 0.6;       // widest line, in em per sheet — sets the font size
 
+  // What a typewriter has: straight quotes, two hyphens for a dash
+  const typed = t => String(t)
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s*\u2014\s*/g, ' -- ').replace(/\u2013/g, '-').replace(/\u2026/g, '...')
+    .replace(/\u00a0/g, ' ');
+
+  function wrapTyped(text, cols, first, rest) {
+    first = first || ''; rest = rest || '';
+    const lines = [];
+    let line = first, empty = true;
+    typed(text).split(/\s+/).filter(Boolean).forEach(word => {
+      if (!empty && line.length + 1 + word.length > cols) {
+        lines.push(line);
+        line = rest; empty = true;
+      }
+      line += (empty ? '' : ' ') + word;
+      empty = false;
+    });
+    if (!empty) lines.push(line);
+    return lines;
+  }
+
+  function dossierBlocks(section, cols) {
+    const closing = section.style === 'closing';
+    const blocks = [];
+    const add = (lines, cls, opts) => blocks.push(Object.assign(
+      { lines: lines.map(t => ({ t, cls: cls || '' })) }, opts));
+    if (!closing && section.title) add(wrapTyped(section.title.toUpperCase(), cols), 'dz-h1', { keep: true, gapAfter: 2 });
+    (section.blocks || []).forEach(b => {
+      if (closing) add([].concat(...(b.lines || [b.text]).map(l => wrapTyped(l, cols))), 'dz-center', { split: true });
+      else if (b.type === 'h2') add(wrapTyped(b.text, cols), 'dz-h2', { keep: true, gapBefore: 2 });
+      else if (b.type === 'dialogue') add(wrapTyped(b.text, cols, b.who + '  ', '    '), '', { split: true });
+      else if (b.type === 'center') add(wrapTyped(b.text, cols), 'dz-center', { keep: true });
+      else if (b.type === 'sig') add([typed(b.text).trim()], 'dz-right');
+      else if (b.type === 'verse') add([].concat(...b.lines.map(l => wrapTyped(l, cols, '', '  '))), '', { split: true });
+      else add(wrapTyped(b.text, cols), '', { split: true });
+    });
+    return blocks;
+  }
+
+  function paginateDossier(doc, fmt) {
+    const pages = [];
+    doc.sections.forEach(section => {
+      const closing = section.style === 'closing';
+      let page = { lines: [], closing };
+      const turn = () => { pages.push(page); page = { lines: [], closing }; };
+      const blocks = dossierBlocks(section, fmt.cols);
+      let gapAfter = 1;
+      blocks.forEach((block, i) => {
+        let lines = block.lines;
+        const gap = () => page.lines.length ? Math.max(gapAfter, block.gapBefore || 1) : 0;
+        const room = () => fmt.rows - page.lines.length - gap();
+        // A heading never sits alone at the foot of a page
+        const next = blocks[i + 1];
+        const wanted = lines.length + (block.keep && next ? (block.gapAfter || 1) + Math.min(3, next.lines.length) : 0);
+        if (page.lines.length && wanted > room() && (!block.split || room() < 2)) turn();
+        while (lines.length) {
+          let take = Math.min(lines.length, room());
+          // …and a paragraph never leaves one line behind or sends one line ahead
+          if (take < lines.length && lines.length - take < 2) take = lines.length - 2;
+          if (take < lines.length && take < 2 && page.lines.length) { turn(); continue; }
+          if (take < 1) take = Math.min(lines.length, fmt.rows);
+          for (let g = gap(); g > 0; g--) page.lines.push({ t: '', cls: '' });
+          page.lines.push(...lines.slice(0, take));
+          lines = lines.slice(take);
+          if (lines.length) turn();
+        }
+        gapAfter = block.gapAfter || 1;
+      });
+      pages.push(page);
+    });
+    return { pages };
+  }
+
+  function buildDossier() {
+    const fmt = DOSSIER_FORMATS[dossierFormat];
+    dossierPages = []; dossierToc = [];
+    if (!dossierDoc) return;
+    // Cut each section on its own, so its first page is known
+    const body = [];
+    dossierDoc.sections.forEach(section => {
+      // A section should not end on a nearly empty sheet: type the earlier
+      // sheets a line or two shorter and the last one fills up
+      let pages = paginateDossier({ sections: [section] }, fmt).pages;
+      for (let less = 1; less <= 4 && pages.length > 1 && pages[pages.length - 1].lines.length < 6; less++) {
+        const tried = paginateDossier({ sections: [section] }, Object.assign({}, fmt, { rows: fmt.rows - less })).pages;
+        if (tried.length === pages.length) pages = tried;
+      }
+      dossierToc.push({ title: section.title, offset: body.length });
+      body.push(...pages);
+    });
+    if (dossierDoc.teaser) { dossierPages = body; dossierToc = []; }
+    else {
+      dossierPages = [{ front: true }].concat(body);
+      dossierToc.forEach(e => { e.page = e.offset + 1; });
+      dossierPages[0].lines = frontPageLines(fmt);
+    }
+    // Font size: the widest typed line must fit the text column
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '100px ' + dossierFamily();
+    let widest = fmt.cols * 0.5;
+    dossierPages.forEach(pg => pg.lines.forEach(l => { widest = Math.max(widest, ctx.measureText(l.t).width / 100); }));
+    dossierInk = widest;
+  }
+
+  // Front page: the title, then the contents with dot leaders and page numbers
+  function frontPageLines(fmt) {
+    const lines = [
+      { t: '', cls: '' }, { t: '', cls: '' },
+      { t: typed(dossierDoc.title || ''), cls: 'dz-title' },
+      { t: '', cls: '' }, { t: '', cls: '' }, { t: '', cls: '' },
+      { t: 'CONTENTS', cls: 'dz-h2' }, { t: '', cls: '' },
+    ];
+    dossierToc.forEach(entry => {
+      const num = String(entry.page + 1);
+      const parts = wrapTyped(entry.title, fmt.cols - 8, '', '   ');
+      parts.forEach((t, i) => {
+        lines.push({ t, cls: 'dz-toc', go: entry.page, num: i === parts.length - 1 ? num : '' });
+      });
+      if (dossierToc.length * 2 + 8 <= fmt.rows) lines.push({ t: '', cls: '' });
+    });
+    return lines;
+  }
+
+  // Each line is struck a little differently: same every time for a given line
+  function inkOf(pageIndex, lineIndex) {
+    let h = (pageIndex + 1) * 73856093 ^ (lineIndex + 1) * 19349663;
+    h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16;
+    const r = ((h >>> 0) % 1000) / 1000;
+    return { opacity: (0.8 + r * 0.2).toFixed(2), shift: ((r * 7 % 1) - 0.5) * 0.06 };
+  }
+
+  function drawDossierPage(animate) {
+    const pageEl = document.getElementById('dossier-page');
+    const nav = document.getElementById('dossier-nav');
+    if (!pageEl || !dossierPages.length) return;
+    dossierIndex = Math.max(0, Math.min(dossierIndex, dossierPages.length - 1));
+    const fmt = DOSSIER_FORMATS[dossierFormat];
+    const page = dossierPages[dossierIndex];
+    pageEl.textContent = '';
+    let lines = page.lines;
+    if (page.closing) {
+      // The closing page sits in the middle of the sheet
+      const pad = Math.max(0, Math.floor((fmt.rows - lines.length) / 2) - 2);
+      lines = Array.from({ length: pad }, () => ({ t: '', cls: '' })).concat(lines);
+    }
+    lines.forEach((l, i) => {
+      const el = document.createElement(l.go !== undefined ? 'button' : 'div');
+      el.className = 'dz-line ' + l.cls;
+      if (l.go !== undefined) { el.type = 'button'; el.dataset.go = l.go; }
+      const span = document.createElement('span');
+      span.textContent = l.t || '\u00a0';
+      el.appendChild(span);
+      if (l.num) {
+        // Dot leaders out to the page number, at the right edge of the column
+        const dots = document.createElement('span');
+        dots.className = 'dz-dots';
+        dots.textContent = '.'.repeat(150);
+        const num = document.createElement('span');
+        num.textContent = l.num;
+        el.append(dots, num);
+      }
+      const ink = inkOf(dossierIndex, i);
+      el.style.opacity = ink.opacity;
+      span.style.position = 'relative';
+      span.style.left = ink.shift + 'em';
+      pageEl.appendChild(el);
+    });
+    if (!page.front && !dossierDoc.teaser) {
+      const folio = document.createElement('div');
+      folio.className = 'dz-folio';
+      folio.textContent = '- ' + (dossierIndex + 1) + ' -';
+      pageEl.appendChild(folio);
+    }
+    document.getElementById('dossier-prev').disabled = dossierIndex === 0;
+    document.getElementById('dossier-next').disabled = dossierIndex === dossierPages.length - 1;
+    document.getElementById('dossier-contents').disabled = dossierIndex === 0;
+    document.getElementById('dossier-count').textContent = (dossierIndex + 1) + ' / ' + dossierPages.length;
+    nav.classList.toggle('single', dossierPages.length < 2);
+    if (animate) {
+      pageEl.classList.remove('dz-turn');
+      void pageEl.offsetWidth;
+      pageEl.classList.add('dz-turn');
+    }
+  }
+
+  // Sheet shape, font size and line height follow the window
+  function fitDossier() {
+    const desk = document.querySelector('.dossier-desk');
+    const sheet = document.getElementById('dossier-sheet');
+    if (!desk || !sheet || !dossierDoc) return;
+    const want = window.innerWidth < 600 && window.innerHeight > window.innerWidth ? 'narrow' : 'wide';
+    if (want !== dossierFormat) {
+      // Another sheet shape: cut the pages again, stay in the same section
+      const at = dossierToc.filter(e => e.page <= dossierIndex).length - 1;
+      dossierFormat = want;
+      buildDossier();
+      dossierIndex = at >= 0 && dossierToc[at] ? dossierToc[at].page : 0;
+      desk.style.setProperty('--dz-ar', DOSSIER_FORMATS[want].ar);
+      drawDossierPage(false);
+    }
+    const fmt = DOSSIER_FORMATS[dossierFormat];
+    const w = sheet.clientWidth, h = sheet.clientHeight;
+    if (!w || !h) return;
+    desk.style.setProperty('--dz-fs', (w * 0.8 / dossierInk).toFixed(2) + 'px');
+    desk.style.setProperty('--dz-lh', (h * 0.82 / fmt.rows).toFixed(2) + 'px');
+  }
+
+  function turnDossier(to) {
+    if (to < 0 || to >= dossierPages.length || to === dossierIndex) return;
+    dossierIndex = to;
+    drawDossierPage(true);
+    const desk = document.querySelector('.dossier-desk');
+    if (desk) desk.scrollTop = 0;
+  }
+
+  function setupDossier() {
+    const pageEl = document.getElementById('dossier-page');
+    if (!pageEl) return;
+    document.getElementById('dossier-prev').addEventListener('click', () => turnDossier(dossierIndex - 1));
+    document.getElementById('dossier-next').addEventListener('click', () => turnDossier(dossierIndex + 1));
+    document.getElementById('dossier-contents').addEventListener('click', () => turnDossier(0));
+    // Contents list: a line takes the reader to its page
+    pageEl.addEventListener('click', (e) => {
+      const line = e.target.closest('[data-go]');
+      if (line) turnDossier(Number(line.dataset.go));
+    });
+    // Swipe to turn the page
+    let startX = null, startY = 0;
+    pageEl.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+    pageEl.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+      startX = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) turnDossier(dossierIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    // Typeface comparison
+    const nav = document.getElementById('dossier-nav');
+    DOSSIER_FACES.forEach(face => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dossier-nav-btn dossier-face-btn';
+      btn.textContent = face.id;
+      btn.title = 'Typeface: ' + face.name;
+      btn.dataset.face = face.id;
+      btn.addEventListener('click', () => setDossierFace(face));
+      if (face.optional) {
+        btn.hidden = true;
+        document.fonts.load('16px ' + face.family).then(found => { btn.hidden = !found.length; }).catch(() => {});
+      }
+      nav.appendChild(btn);
+    });
+    window.addEventListener('resize', fitDossier);
+    if (window.ResizeObserver) new ResizeObserver(fitDossier).observe(document.getElementById('dossier-sheet'));
+  }
+
+  // The face may still be on its way: measure and fit again once it is here
+  function setDossierFace(face) {
+    dossierFace = face;
+    document.querySelector('.dossier-desk').style.setProperty('--dz-font', dossierFamily());
+    document.querySelectorAll('.dossier-face-btn').forEach(b => b.classList.toggle('on', b.dataset.face === face.id));
+    const refit = () => {
+      if (dossierFace !== face || !dossierDoc || !dossierFormat) return;
+      const at = dossierIndex;
+      buildDossier(); dossierIndex = at;
+      drawDossierPage(false); fitDossier();
+    };
+    refit();
+    if (document.fonts && document.fonts.load) document.fonts.load('16px ' + face.family).then(refit).catch(() => {});
+  }
+
+  // Opened from the open safe: the dossier lies on the desk, one typed page at a time
+  async function renderDossier() {
     // Before the dossier's wave, an opened safe holds only the teaser
     const data = WaveSystem.isFeatureAvailable('safeDossier') ? await loadDossier() : null;
-    if (!data) {
-      dossier.innerHTML = `<div class="dossier-content"><div class="dossier-section">
-        <div class="dossier-section-title">${SAFE_TEASER.title}</div>
-        <div class="dossier-text">${SAFE_TEASER.text}</div></div></div>`;
-      return;
-    }
-
-    let html = '<div class="dossier-content">';
-    data.sections.forEach(section => {
-      html += `<div class="dossier-section">`;
-      html += `<div class="dossier-section-title">${section.title}</div>`;
-      if (Array.isArray(section.content)) {
-        section.content.forEach(item => {
-          html += `<div class="dossier-entry ${section.isRedacted ? 'redacted' : ''}">`;
-          html += `<div class="dossier-entry-type">${item.type}</div>`;
-          html += `<div class="dossier-entry-class">${item.classification}</div>`;
-          html += `<div class="dossier-entry-text">${item.text}</div>`;
-          if (item.footnote) html += `<div class="dossier-entry-footnote">${item.footnote}</div>`;
-          html += `</div>`;
-        });
-      } else {
-        html += `<div class="dossier-text ${section.isRedacted ? 'redacted' : ''}">${section.content}</div>`;
-      }
-      html += `</div>`;
-    });
-    html += `<div class="dossier-final">${data.finalPage}</div>`;
-    html += '</div>';
-    dossier.innerHTML = html;
+    const doc = data && Array.isArray(data.sections) ? data : {
+      teaser: true,
+      sections: [{ style: 'closing', blocks: [{ text: SAFE_TEASER.title }]
+        .concat(SAFE_TEASER.text.split('\n\n').map(par => ({ lines: par.split('\n') }))) }],
+    };
+    if (doc !== dossierDoc) { dossierDoc = doc; dossierIndex = 0; }
+    openDetail('dossier-detail');
+    dossierFormat = null;       // forces a fresh cut for this window
+    fitDossier();
+    setDossierFace(dossierFace);
   }
 
   // ===== SOURCE MONITOR =====
