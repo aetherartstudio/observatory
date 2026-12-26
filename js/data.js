@@ -264,8 +264,8 @@ const SAFE_DOSSIER_ENC = {
 
 // What the safe holds if it is opened before Wave 3 (not secret).
 const SAFE_TEASER = {
-  title: 'DOSSIER — IN PREPARATION',
-  text: 'An empty folder, and one slip of paper in his handwriting:\n\n"You are early. So am I.\nNothing in here yet that I would put my name to.\nCome back when the pattern holds."'
+  title: 'DOSSIER IN PREPARATION',
+  text: 'You are early. Nothing in here yet that I would put my name to. Come back later.'
 };
 
 // ===== SOURCE MONITOR (Wave 5) =====
