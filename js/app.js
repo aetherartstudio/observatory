@@ -1658,11 +1658,12 @@
   // One small service shared by every visitor (code kept outside this repository):
   //   GET /state -> { calm, world, worldDay, at }   POST /calm -> one finished minute
   // calm is the count that matters to sourceReading(): every minute given counts 1 (5 in the
-  // room) and loses half its weight every 24 hours. world is the world's mood of the latest
-  // day the daily calculator has stored (null until it runs).
-  // Used only once the room is open. The last answer is kept in this browser, so a hub that
-  // cannot be reached leaves the last known figures on screen (the typed ones if there never
-  // was an answer).
+  // room) and loses half its weight every 24 hours. world is the world's mood, recalculated
+  // from the news every half hour by a job outside this repository (null if it never ran).
+  // The world's mood is used as soon as the monitor is on the desk; the shared count only once
+  // the room is open (before that the screen counts the minutes the journal speaks of). The
+  // last answer is kept in this browser, so a hub that cannot be reached leaves the last known
+  // figures on screen (the typed ones if there never was an answer).
   const SOURCE_HUB = 'https://source-hub.kanaputz.workers.dev';
   const HUB_KEY = 'kanaputz_source_hub';
   let hubState = null;
@@ -1679,7 +1680,7 @@
 
   // Ask the hub for the current figures (at most every 30 s unless forced) and redraw
   function askHub(force) {
-    if (!WaveSystem.isFeatureAvailable('sourceMonitor') || !WaveSystem.isGalleryLive()) return;
+    if (!WaveSystem.isFeatureAvailable('sourceMonitor')) return;
     if (!force && Date.now() - hubAskedAt < 30000) return;
     hubAskedAt = Date.now();
     fetch(SOURCE_HUB + '/state')
@@ -1724,14 +1725,14 @@
     const live = WaveSystem.isGalleryLive();
     const data = live ? SOURCE_MONITOR.live
       : Object.assign({}, pre, WaveSystem.getVisibleContent(pre.days).pop());
-    // Live: the shared count and the world's mood come from the hub (typed figures until it
-    // has answered once, and for the mood until the daily calculator feeds it).
-    const hub = live ? hubState : null;
-    if (live) askHub(false);
+    // The world's mood comes from the hub from the first day of the monitor; the shared count
+    // only once the room is open. Typed figures until the hub has answered once.
+    const hub = hubState;
+    askHub(false);
     // Each of the visitor's own minutes also nudges the reading by a point (up to 9), so
     // that a minute given is a minute seen
     const myMinutes = data.action ? getCalmMinutes() : 0;
-    const calm = hub ? Math.round(hub.calm) : data.calm + myMinutes;
+    const calm = live && hub ? Math.round(hub.calm) : data.calm + myMinutes;
     const world = Math.round(Math.max(-100, Math.min(100, hub && hub.world !== null ? hub.world : data.world)));
     const coherence = sourceDebugReading !== null ? sourceDebugReading
       : Math.min(99, sourceReading(world, calm) + Math.min(myMinutes, 9));
