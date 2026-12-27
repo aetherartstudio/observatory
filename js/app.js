@@ -1651,11 +1651,11 @@
   // `calmMinutes` is the effective count: a minute loses half its weight every 24 hours, and a
   // minute given in the room weighs five given from afar — both are the feed's job.
   const CALM_HALF = 600;
-  // `extra` = points added on top (the visitor's own minutes, see getCalmBonus).
-  function sourceReading(world, calmMinutes, extra) {
+  // Every visitor sees the same reading: nothing is added for a visitor's own minutes.
+  function sourceReading(world, calmMinutes) {
     const floor = 10 + 70 * Math.pow((world + 100) / 200, 0.7);
     const lift = (100 - floor) * calmMinutes / (calmMinutes + CALM_HALF);
-    return Math.min(99, Math.round(floor + lift + (extra || 0)));
+    return Math.min(99, Math.round(floor + lift));
   }
 
   // ===== THE SOURCE HUB =====
@@ -1758,14 +1758,11 @@
     // only once the room is open. Typed figures until the hub has answered once.
     const hub = hubState;
     askHub(false);
-    // Each of the visitor's own minutes also nudges the reading by a point (up to 9), so
-    // that a minute given is a minute seen; the points fade (half every 24 hours), so the
-    // screen comes back to what the two gauges give
-    const myBonus = data.action ? getCalmBonus() : 0;
-    const calm = live && hub ? Math.round(hub.calm + openingMinutes()) : data.calm + Math.round(myBonus);
+    // (hub never reached since the opening: the typed count, the same for everybody)
+    const calm = live && hub ? Math.round(hub.calm + openingMinutes()) : data.calm;
     const world = Math.round(Math.max(-100, Math.min(100, hub && hub.world !== null ? hub.world : data.world)));
     const coherence = sourceDebugReading !== null ? sourceDebugReading
-      : sourceReading(world, calm, myBonus);
+      : sourceReading(world, calm);
     const worldPct = Math.abs(world) / 2;                      // half the bar is 100
     const calmPct = Math.min(100, calm / data.calmMax * 100);
 
@@ -1803,20 +1800,12 @@
     if (calmBox && Date.now() - calmDoneAt < 8000) calmBox.insertAdjacentHTML('afterbegin', '<div class="calm-done">ONE MINUTE ADDED.</div>');
   }
 
-  // The visitor's own minutes, as points on their own screen: { v, at } = v points at time `at`.
-  // They lose half their value every 24 hours, like the minutes in the shared count.
-  const CALM_KEY = 'kanaputz_calm_bonus';
-  try { localStorage.removeItem('kanaputz_calm_minutes'); } catch (e) { /* the old, never-fading count */ }
+  // A visitor's own minutes are no longer kept in the browser: they count in the shared total only
+  try { localStorage.removeItem('kanaputz_calm_minutes'); localStorage.removeItem('kanaputz_calm_bonus'); } catch (e) { /* storage blocked */ }
   let calmTimer = null;
   let calmDoneAt = 0;      // when the last guided minute ended
 
-  function getCalmBonus() {
-    try {
-      const b = JSON.parse(localStorage.getItem(CALM_KEY) || 'null');
-      if (!b || typeof b.v !== 'number' || typeof b.at !== 'number') return 0;
-      return Math.min(9, Math.max(0, b.v) * Math.pow(0.5, Math.max(0, Date.now() - b.at) / 86400000));
-    } catch (e) { return 0; }
-  }
+
 
   // One guided minute: breathe in 4 s, out 6 s, six times
   function startCalmMinute() {
@@ -1839,7 +1828,6 @@
       if (left <= 0) {
         clearInterval(calmTimer);
         calmTimer = null;
-        try { localStorage.setItem(CALM_KEY, JSON.stringify({ v: Math.min(9, getCalmBonus() + 1), at: Date.now() })); } catch (e) { /* storage blocked */ }
         calmDoneAt = Date.now();
         sendCalmMinute();
         populateSource();
