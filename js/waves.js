@@ -326,6 +326,7 @@ const WaveSystem = (function() {
         <input type="range" id="debug-source-range" min="0" max="100" value="60">
         <span id="debug-source-val">auto</span>
         <button class="debug-action-btn" id="debug-source-auto">AUTO</button>
+        <button class="debug-action-btn" id="debug-source-spark">SPARK</button>
       </div>
       <div class="debug-info">
         <div>Clock wave: <span id="debug-wave-earned"></span> | Showing: <span id="debug-wave-num"></span></div>
@@ -359,6 +360,7 @@ const WaveSystem = (function() {
     };
     srcRange.addEventListener('input', () => setSource(parseInt(srcRange.value, 10)));
     document.getElementById('debug-source-auto').addEventListener('click', () => setSource(null));
+    document.getElementById('debug-source-spark').addEventListener('click', () => document.dispatchEvent(new CustomEvent('source-spark')));
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
     document.getElementById('debug-reset').addEventListener('click', resetState);
 

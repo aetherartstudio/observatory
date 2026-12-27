@@ -10,7 +10,8 @@ const SourceCrystal = (() => {
 precision highp float;
 uniform sampler2D uStone, uGlow;
 uniform vec2 uRes;
-uniform float uT, uBT, uE, uPulse, uAspect;
+uniform float uT, uBT, uE, uPulse, uAspect, uFlash;
+uniform vec3 uSpark;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -40,6 +41,27 @@ float nodes(vec2 p, float scale, float t){
   return step(.45, h) * tw * (exp(-d * d * 90.) + .25 * exp(-d * d * 14.));
 }
 
+// a spark climbing the stone from its base to its tip; k = how far (0..1), below 0 = none.
+// The path wanders across the wide body and closes on the tip (measured on the picture).
+vec2 sparkAt(float k, float W, float H, float baseY, float seed){
+  float body = 1. - smoothstep(.62, .96, k);
+  float x = .5 + (.27 * sin(k * 8. + seed) + .07 * sin(k * 21. + seed * 2.3)) * body + .07 * smoothstep(.8, 1., k);
+  return vec2((x - .5) * W, baseY + (.07 + .895 * k) * H);
+}
+float sparkGlow(vec2 p, float k, float W, float H, float baseY, float seed){
+  if (k < 0.) return 0.;
+  // the head: a small hard point with a little halo; behind it a thin tail that dies away
+  float d = length(p - sparkAt(k, W, H, baseY, seed));
+  float g = exp(-d * d * 9000.) * 2.4 + exp(-d * d * 800.) * .5;
+  for (int i = 1; i < 12; i++) {
+    float kk = k - float(i) * .012;
+    if (kk < 0.) break;
+    d = length(p - sparkAt(kk, W, H, baseY, seed));
+    g += exp(-d * d * 20000.) * .9 / (1. + float(i) * .45);
+  }
+  return g * smoothstep(0., .05, k) * (1. - smoothstep(.94, 1., k));
+}
+
 // colour of the light by health: ember red-brown, amber, blue, violet, white
 vec3 healthColor(float e){
   vec3 c0 = vec3(.50, .13, .06), c1 = vec3(1., .70, .22), cm = vec3(.16, .46, .50), c2 = vec3(.36, .64, 1.), c3 = vec3(.66, .48, 1.), c4 = vec3(.96, .97, 1.);
@@ -61,7 +83,7 @@ void main(){
   float pulse = uPulse;                                   // 0..1 breathing
   float lit = .16 + .84 * pow(clamp((e - .30) / .65, 0., .6154), 1.5);  // how strongly it glows: a long even climb to 70%
   lit += .435 * clamp((e - .70) / .20, 0., 1.) + .55 * clamp((e - .90) / .10, 0., 1.);   // full at 90%, more above
-  float E = lit * (.62 + .38 * pulse);
+  float E = lit * (.62 + .38 * pulse) + .32 * uFlash;         // a spark reaching the tip lights the whole stone for a moment
   float t = uT;
   float bt = uBT;                                         // background clock: runs faster as the pulse quickens
 
@@ -137,6 +159,10 @@ void main(){
     col = mix(col, inner, s.a);
   }
 
+  // --- a minute of calm arriving: sparks climbing the stone
+  float sg = sparkGlow(p, uSpark.x, W, H, baseY, 1.3) + sparkGlow(p, uSpark.y, W, H, baseY, 4.1) + sparkGlow(p, uSpark.z, W, H, baseY, 7.6);
+  col += mix(white, gold, .4) * sg * (.25 + .75 * s.a) * 1.8 * (.85 + .15 * sin(uT * 47.));
+
   // --- it is a relayed picture: faint scanlines, soft corners
   col = 1. - exp(-col * 1.35);
   col *= .94 + .06 * sin(gl_FragCoord.y * 3.14159);
@@ -149,6 +175,9 @@ void main(){
   let failed = false, texReady = 0, aspect = 536 / 1436;
   let target = 0.5, cur = null, phase = 0, last = 0, breathing = false, breathStart = 0, lift = 0, bgTime = 0;
   let quality = 1, slow = 0, fast = 0;   // render scale, lowered on slow devices
+  const SPARK_MS = 2400;                 // a spark takes this long from base to tip
+  const sparkSlots = [0, 0, 0];          // start time of each spark in flight (0 = free)
+  let flash = 0, slotEl = null;
 
   // reading (0..1) -> health: 0-20% ember red, 20-40% amber, 40-60% blue, 60-80% violet, 80%+ white
   const energy = c => Math.max(0.14, Math.min(1, c));   // never darker than the 14% look
@@ -212,7 +241,7 @@ void main(){
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
       uni = {};
-      ['uStone', 'uGlow', 'uRes', 'uT', 'uBT', 'uE', 'uPulse', 'uAspect'].forEach(n => { uni[n] = gl.getUniformLocation(prog, n); });
+      ['uStone', 'uGlow', 'uRes', 'uT', 'uBT', 'uE', 'uPulse', 'uAspect', 'uSpark', 'uFlash'].forEach(n => { uni[n] = gl.getUniformLocation(prog, n); });
       gl.uniform1i(uni.uStone, 0);
       gl.uniform1i(uni.uGlow, 1);
       loadTex(0, STONE, (w, h) => { aspect = w / h; });
@@ -267,6 +296,15 @@ void main(){
       pulse = 0.5 + 0.5 * Math.sin(phase);
     }
 
+    // sparks in flight; one that reaches the tip lights the stone for a moment
+    const sp = [-1, -1, -1];
+    for (let i = 0; i < 3; i++) {
+      if (!sparkSlots[i]) continue;
+      const k = (now - sparkSlots[i]) / SPARK_MS;
+      if (k >= 1) { sparkSlots[i] = 0; flash = 1; } else if (k >= 0) sp[i] = k;
+    }
+    flash *= Math.exp(-dt / 0.7);
+
     if (texReady >= 2 && w && h) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uni.uRes, canvas.width, canvas.height);
@@ -275,6 +313,8 @@ void main(){
       gl.uniform1f(uni.uE, e);
       gl.uniform1f(uni.uPulse, pulse);
       gl.uniform1f(uni.uAspect, aspect);
+      gl.uniform3f(uni.uSpark, sp[0], sp[1], sp[2]);
+      gl.uniform1f(uni.uFlash, flash);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     raf = requestAnimationFrame(frame);
@@ -284,6 +324,7 @@ void main(){
      `instant` skips the slow easing (debug slider). */
   function mount(slot, c, instant) {
     if (!slot) return;
+    slotEl = slot;
     target = c;
     if (cur === null || instant) cur = c;
     if (!canvas && !failed) init();
@@ -297,5 +338,30 @@ void main(){
     if (on) breathStart = performance.now();
   }
 
-  return { mount, setBreathing };
+  /* A minute of calm has been added: n sparks (1 to 3) climb the stone, 0.6 s apart.
+     Does nothing while the Source is not on screen. */
+  function spark(n) {
+    n = Math.max(1, Math.min(3, n || 1));
+    if (failed || !gl) {
+      // no WebGL: a dot of light climbing the still image
+      if (!slotEl || !slotEl.isConnected || !slotEl.clientWidth) return;
+      for (let i = 0; i < n; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'source-spark';
+        dot.style.animationDelay = (i * 0.6) + 's';
+        dot.addEventListener('animationend', () => dot.remove());
+        slotEl.appendChild(dot);
+      }
+      return;
+    }
+    if (!canvas || !canvas.isConnected || !canvas.clientWidth) return;
+    let t = performance.now();
+    sparkSlots.forEach(s => { if (s) t = Math.max(t, s + 600); });
+    for (let i = 0; i < 3 && n > 0; i++) {
+      if (!sparkSlots[i]) { sparkSlots[i] = t; t += 600; n--; }
+    }
+    start();
+  }
+
+  return { mount, setBreathing, spark };
 })();

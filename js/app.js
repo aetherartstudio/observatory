@@ -1641,16 +1641,19 @@
   // ===== SOURCE MONITOR =====
   let sourceDebugReading = null;   // debug panel slider: forces the reading (0-100)
   document.addEventListener('source-debug', (e) => { sourceDebugReading = e.detail; populateSource(); });
+  document.addEventListener('source-spark', () => SourceCrystal.spark(1));   // debug panel: SPARK
 
   // How well the Source is, 0-100.
   // The world sets the floor: 10 at its worst (-100), 38 at -46, 53 when neutral, 80 at its best.
   // Shared calm closes part of the gap that is left above the floor, the first minutes counting
-  // most: 500 minutes close 30% of it, 1,400 close 63%, 3,000 close 88%.
+  // most: 250 minutes close 29% of it, 600 close half, 1,800 three quarters, 3,000 83%.
+  // (CALM_HALF = the count that closes half the gap; lower it and calm weighs more.)
   // `calmMinutes` is the effective count: a minute loses half its weight every 24 hours, and a
   // minute given in the room weighs five given from afar — both are the feed's job.
+  const CALM_HALF = 600;
   function sourceReading(world, calmMinutes) {
     const floor = 10 + 70 * Math.pow((world + 100) / 200, 0.7);
-    const lift = (100 - floor) * (1 - Math.exp(-calmMinutes / 1400));
+    const lift = (100 - floor) * calmMinutes / (calmMinutes + CALM_HALF);
     return Math.round(floor + lift);
   }
 
@@ -1671,8 +1674,22 @@
   try { hubState = JSON.parse(localStorage.getItem(HUB_KEY) || 'null'); } catch (e) { hubState = null; }
   if (!hubState || typeof hubState.calm !== 'number') hubState = null;
 
+  // Minutes given by others: when the shared count is higher than the last one seen (less what
+  // it lost by fading since), sparks climb the Source — one per minute, three at most. The first
+  // answer of a visit only sets the mark. The mark never goes down with a stale answer.
+  let sparkMark = null, sparkMarkAt = 0;
+  function sparksFor(s) {
+    const at = typeof s.at === 'number' ? s.at : Date.now() / 1000;
+    if (sparkMark === null) { sparkMark = s.calm; sparkMarkAt = at; return; }
+    const faded = sparkMark * Math.pow(0.5, Math.max(0, at - sparkMarkAt) / 86400);
+    const more = s.calm - faded;
+    sparkMark = Math.max(faded, s.calm); sparkMarkAt = Math.max(at, sparkMarkAt);
+    if (more >= 0.8 && WaveSystem.isGalleryLive()) SourceCrystal.spark(Math.round(more));
+  }
+
   function takeHubState(s) {
     if (!s || typeof s.calm !== 'number' || !isFinite(s.calm)) return false;
+    sparksFor(s);
     hubState = { calm: Math.max(0, s.calm), world: typeof s.world === 'number' && isFinite(s.world) ? s.world : null, at: s.at };
     try { localStorage.setItem(HUB_KEY, JSON.stringify(hubState)); } catch (e) { /* storage blocked */ }
     return true;
@@ -1693,6 +1710,7 @@
   function sendCalmMinute() {
     if (!WaveSystem.isGalleryLive()) return;
     if (hubState) hubState.calm += 1;            // seen at once, confirmed by the answer
+    if (sparkMark !== null) sparkMark += 1;      // the visitor's own minute has its spark already
     fetch(SOURCE_HUB + '/calm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
       .then(r => (r.ok ? r.json() : null))
       .then(s => { if (takeHubState(s) && !calmTimer) populateSource(); })
@@ -1816,6 +1834,7 @@
         calmDoneAt = Date.now();
         sendCalmMinute();
         populateSource();
+        SourceCrystal.spark(1);
       }
     }, 1000);
   }
