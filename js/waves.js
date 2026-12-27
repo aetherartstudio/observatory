@@ -84,6 +84,16 @@ const WaveSystem = (function() {
     return Date.now() >= GALLERY_DATE.getTime();
   }
 
+  // Hours since the Source room opened (negative before). Debug: the previewed day at midnight.
+  function hoursSinceOpening() {
+    if (state.debugOverride !== null) {
+      if (!isGalleryLive()) return -1;
+      const openDay = Math.round((GALLERY_DATE - LAUNCH_DATE) / 86400000) - TIME_GATES[MAX_WAVE];
+      return state.debugDay === null ? 0 : (state.debugDay - openDay) * 24;
+    }
+    return (Date.now() - GALLERY_DATE.getTime()) / 3600000;
+  }
+
   // ===== LOCALSTORAGE (wrapped — in-app browsers may wipe or block) =====
   function loadState() {
     try {
@@ -460,7 +470,7 @@ const WaveSystem = (function() {
     forgetSafe,
     isUVLampFound,
     isLiveEntryShown,
-    isGalleryLive,
+    isGalleryLive, hoursSinceOpening,
     isNewlyReleased,
     toggleDebugPanel,
     getItemAgeDays,

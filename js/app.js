@@ -1705,6 +1705,16 @@
     if (view && view.classList.contains('active') && isDetailOpen && !document.hidden && !calmTimer) askHub(true);
   }, 60000);
 
+  // Opening day: minutes added to the real shared count (SOURCE_MONITOR.live.opening). Full for
+  // the first 24 hours after the room opens, then losing half their weight every 24 hours, as
+  // the hub does with real minutes.
+  function openingMinutes() {
+    const hours = WaveSystem.hoursSinceOpening();
+    const o = SOURCE_MONITOR.live.opening;
+    if (hours < 0 || !o) return 0;
+    return o.roomMinutes * o.roomWeight * Math.pow(0.5, Math.max(0, hours - 24) / 24);
+  }
+
   function populateSource() {
     const screen = document.getElementById('source-screen');
     if (!screen) return;
@@ -1732,7 +1742,7 @@
     // Each of the visitor's own minutes also nudges the reading by a point (up to 9), so
     // that a minute given is a minute seen
     const myMinutes = data.action ? getCalmMinutes() : 0;
-    const calm = live && hub ? Math.round(hub.calm) : data.calm + myMinutes;
+    const calm = live && hub ? Math.round(hub.calm + openingMinutes()) : data.calm + myMinutes;
     const world = Math.round(Math.max(-100, Math.min(100, hub && hub.world !== null ? hub.world : data.world)));
     const coherence = sourceDebugReading !== null ? sourceDebugReading
       : Math.min(99, sourceReading(world, calm) + Math.min(myMinutes, 9));
