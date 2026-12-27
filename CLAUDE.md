@@ -133,6 +133,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 ## Phones (landscape only; portrait shows the rotate prompt)
 - An iPhone in Safari gives about 734 × 340 CSS px at 3x. Test every layout change at that size with touch emulation
 - Nothing drawn on a picture may have a fixed pixel size: size it on its picture (`cqw` of a container, or the same `min(vw, vh)` expression as the picture) with the desktop value as the cap — safe plate and digits, pins, terminal text are done this way
+- Never enlarge anything with `transform: scale()` above 1: every iPhone/iPad browser (Safari and Chrome share Apple's engine) stretches the small drawing and it comes out blurred. Lay it out at its real size instead — an opened pinboard item multiplies its sizes by `--z` (4 for post-its; pictures become 48cqw wide)
 - Notebook: touch devices and windows up to 768 px get ONE-PAGE MODE (`.single-page` on `.notebook-outer`, `.one-page` on `#notepad-detail`): the right-hand page of the picture across the full width, scrolled vertically, with the two-page layout's own proportions (so a page that fits there fits here)
 - `@media (max-height: 520px)` holds the phone-only adjustments (safe nearly full height, tapes in two columns)
 - `touch-action: manipulation` on body: quick taps never zoom the page, pinching still does

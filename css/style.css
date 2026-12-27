@@ -1010,13 +1010,16 @@ body {
   /* Researcher's hand — same font as his journal (design brief 5.4) */
   font-family: 'Festigan', var(--font-handwriting);
   font-size: 1vw;
-  /* Modern browsers with container query support */
-  width: 10cqw;
-  font-size: 0.85cqw;
+  /* Sized on the board. --z is 1 on the board and 4 once opened: an opened
+     item is laid out at its real size, never stretched with transform: scale()
+     (Safari on iPhone and iPad stretches the small drawing and it comes out
+     blurred). --pw is the paper width, set in app.js for square papers. */
+  width: calc(var(--pw, 10cqw) * var(--z, 1));
+  font-size: calc(0.85cqw * var(--z, 1));
   color: #2a2a2a;
   line-height: 1.35;
   cursor: pointer;
-  transition: transform 0.4s ease, z-index 0s;
+  transition: transform 0.3s ease, z-index 0s;
   overflow: visible;
   background: transparent;
   transform-origin: center center;
@@ -1041,12 +1044,22 @@ body {
 }
 .full-postit.zoomed {
   position: fixed;
-  width: 10cqw;
+  --z: 4;
   top: 50% !important;
   left: 50% !important;
-  transform: translate(-50%, -50%) rotate(0deg) scale(4) !important;
+  /* no !important here: it would switch the opening animation off */
+  transform: translate(-50%, -50%);
+  transition: none;
+  animation: pinOpen 0.22s ease-out;
   z-index: 1000;
   filter: drop-shadow(0 3px 10px rgba(0,0,0,0.5));
+}
+/* Opening: grows from small to its real size (shrinking a large drawing stays sharp) */
+@keyframes pinOpen {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .full-postit.zoomed, .pinboard-sketch.sketch-zoomed-active { animation: none; }
 }
 /* Disable expensive drop-shadow filter in UV mode to prevent flickering */
 .uv-mode .full-postit.zoomed {
@@ -1082,11 +1095,11 @@ body {
   position: absolute;
   /* 10px on a board 1250px wide or more; smaller with the board (a phone), so the
      pin keeps its size against the paper */
-  top: min(4px, 0.32cqw);
+  top: calc(min(4px, 0.32cqw) * var(--z, 1));
   left: 50%;
   transform: translateX(-50%);
-  width: min(10px, 0.8cqw);
-  height: min(10px, 0.8cqw);
+  width: calc(min(10px, 0.8cqw) * var(--z, 1));
+  height: calc(min(10px, 0.8cqw) * var(--z, 1));
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #e44, #a11);
   box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.3);
@@ -1095,7 +1108,7 @@ body {
 }
 /* Sketch pins: slightly lower from edge */
 .pinboard-sketch > .pin-thumb {
-  top: min(6px, 0.48cqw);
+  top: calc(min(6px, 0.48cqw) * var(--z, 1));
 }
 
 /* Red strings removed — looked like random lines without endpoint pins */
@@ -1151,13 +1164,13 @@ body {
   font-family: var(--font-handwriting);
   font-size: 0.72em;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: calc(0.3px * var(--z, 1));
   line-height: 1.2;
   color: #88aaff;
   text-shadow:
-    0 0 4px #6090ff,
-    0 0 10px #4070ff,
-    0 0 20px rgba(50,60,255,0.6);
+    0 0 calc(4px * var(--z, 1)) #6090ff,
+    0 0 calc(10px * var(--z, 1)) #4070ff,
+    0 0 calc(20px * var(--z, 1)) rgba(50,60,255,0.6);
   opacity: 0;
   transition: opacity 0.15s ease;
   pointer-events: none;
@@ -1581,7 +1594,7 @@ body {
   cursor: pointer;
   transition: transform 0.3s ease;
 }
-.pinboard-sketch:hover {
+.pinboard-sketch:not(.sketch-zoomed-active):hover {
   transform: scale(1.08) !important;
   z-index: 10;
 }
@@ -1589,24 +1602,18 @@ body {
 .pinboard-sketch.pinboard-sketch-half {
   width: 6cqw;
 }
-.pinboard-sketch.pinboard-sketch-half.sketch-zoomed-active {
-  transform: translate(-50%, -50%) rotate(0deg) scale(8) !important;
-}
+.pinboard-sketch.pinboard-sketch-half.sketch-zoomed-active { --z: 8; }
 .pinboard-sketch.pinboard-sketch-half > .pin-thumb { transform: translateX(-50%) scale(0.75); }
 /* The directions map: 35% bigger than the sketches on the board, same size when zoomed */
 .pinboard-sketch.pinboard-print-medium {
   width: 8.1cqw;
 }
-.pinboard-sketch.pinboard-print-medium.sketch-zoomed-active {
-  transform: translate(-50%, -50%) rotate(0deg) scale(5.93) !important;
-}
+.pinboard-sketch.pinboard-print-medium.sketch-zoomed-active { --z: 5.93; }
 /* Small prints (street-camera shots): 35% smaller on the board, same size when zoomed */
 .pinboard-sketch.pinboard-print-small {
   width: 7.8cqw;
 }
-.pinboard-sketch.pinboard-print-small.sketch-zoomed-active {
-  transform: translate(-50%, -50%) rotate(0deg) scale(6.15) !important;
-}
+.pinboard-sketch.pinboard-print-small.sketch-zoomed-active { --z: 6.15; }
 .pinboard-sketch-img {
   width: 100%;
   height: auto;
@@ -1615,16 +1622,22 @@ body {
 }
 .pinboard-sketch-label {
   font-family: var(--font-handwriting);
-  font-size: 0.9cqw;
+  font-size: calc(0.9cqw * var(--z, 1));
   color: rgba(60, 40, 20, 0.7);
   text-align: center;
-  margin-top: 3px;
+  margin-top: calc(3px * var(--z, 1));
 }
+/* Opened: every kind of picture is 48cqw wide, laid out at that size (see
+   .full-postit); --z only scales the pin and the label with it */
 .pinboard-sketch.sketch-zoomed-active {
   position: fixed;
+  --z: 4;
+  width: 48cqw;
   top: 50% !important;
   left: 50% !important;
-  transform: translate(-50%, -50%) rotate(0deg) scale(4) !important;
+  transform: translate(-50%, -50%);
+  transition: none;
+  animation: pinOpen 0.22s ease-out;
   z-index: 1000;
   filter: drop-shadow(0 3px 10px rgba(0,0,0,0.5));
 }
@@ -1634,7 +1647,7 @@ body {
   /* M.'s hand — distinct font per design brief 5.4 ("distinct paper, distinct hand") */
   font-family: 'Catlove', var(--font-handwriting);
   color: #4a2233;
-  letter-spacing: 0.3px;
+  letter-spacing: calc(0.3px * var(--z, 1));
   /* Slightly different pen look — darker, more deliberate */
   text-shadow: 0 0 0.5px rgba(80, 30, 50, 0.3);
 }

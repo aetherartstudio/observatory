@@ -670,7 +670,7 @@
           const ratio = this.naturalWidth / this.naturalHeight;
           if (ratio > 0.9) {
             // Square or wide image — scale up width to match visual mass of portrait post-its
-            div.style.width = (ratio > 0.95) ? '11cqw' : '10.5cqw';
+            div.style.setProperty('--pw', (ratio > 0.95) ? '11cqw' : '10.5cqw');
           }
         };
         div.appendChild(bgImg);
