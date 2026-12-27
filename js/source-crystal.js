@@ -41,25 +41,14 @@ float nodes(vec2 p, float scale, float t){
   return step(.45, h) * tw * (exp(-d * d * 90.) + .25 * exp(-d * d * 14.));
 }
 
-// a spark climbing the stone from its base to its tip; k = how far (0..1), below 0 = none.
-// The path wanders across the wide body and closes on the tip (measured on the picture).
-vec2 sparkAt(float k, float W, float H, float baseY, float seed){
-  float body = 1. - smoothstep(.62, .96, k);
-  float x = .5 + (.27 * sin(k * 8. + seed) + .07 * sin(k * 21. + seed * 2.3)) * body + .07 * smoothstep(.8, 1., k);
-  return vec2((x - .5) * W, baseY + (.07 + .895 * k) * H);
-}
-float sparkGlow(vec2 p, float k, float W, float H, float baseY, float seed){
+// a wave of brightness climbing the stone from its base to its tip: y = height on the stone
+// (0 base .. 1 tip), k = how far the wave has come (0..1), below 0 = none. A bright front
+// with a glow left behind it.
+float wave(float y, float k){
   if (k < 0.) return 0.;
-  // the head: a small hard point with a little halo; behind it a thin tail that dies away
-  float d = length(p - sparkAt(k, W, H, baseY, seed));
-  float g = exp(-d * d * 9000.) * 2.4 + exp(-d * d * 800.) * .5;
-  for (int i = 1; i < 12; i++) {
-    float kk = k - float(i) * .012;
-    if (kk < 0.) break;
-    d = length(p - sparkAt(kk, W, H, baseY, seed));
-    g += exp(-d * d * 20000.) * .9 / (1. + float(i) * .45);
-  }
-  return g * smoothstep(0., .05, k) * (1. - smoothstep(.94, 1., k));
+  float d = y - (-.06 + 1.12 * k);
+  float g = exp(-d * d * 160.) + (d < 0. ? .38 * exp(d * 6.) : 0.);
+  return g * smoothstep(0., .08, k) * (1. - smoothstep(.88, 1., k));
 }
 
 // colour of the light by health: ember red-brown, amber, blue, violet, white
@@ -129,6 +118,10 @@ void main(){
   float rings = smoothstep(.006, 0., abs(rr - .23 - .01 * pulse)) + .7 * smoothstep(.005, 0., abs(rr - .36 + .015 * pulse));
   col += ice * rings * (.03 + .9 * E) * smoothstep(.25, -.2, p.y - baseY);
 
+  // --- a minute of calm arriving: the wave also lights the air around the stone a little
+  float wvOut = wave(uv.y, uSpark.x) + wave(uv.y, uSpark.y) + wave(uv.y, uSpark.z);
+  col += mix(white, light, .5) * wvOut * (G.b * G.b + .5 * G.g) * .45;
+
   // --- the stone itself, lit from inside
   vec4 s = (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) ? texture2D(uStone, uv) : vec4(0.);
   if (s.a > .003) {
@@ -154,14 +147,15 @@ void main(){
     inner *= 1. - ill * clamp(th * 1.5 + murk * .4, 0., 1.) * .85;
     inner = mix(inner, inner * vec3(.7, .5, .45), ill * murk * .6);
 
+    // a minute of calm arriving: the wave of brightness, its front following the grain of the stone
+    float wy = uv.y + .07 * (flowA - .5) + .012 * sin(uv.x * 11.);
+    float wv = wave(wy, uSpark.x) + wave(wy, uSpark.y) + wave(wy, uSpark.z);
+    inner += mix(white, light, .3) * wv * (.16 + .95 * lum + .8 * veins) * 1.25;
+
     // bright rim where the faces meet the dark
     inner += light * smoothstep(.95, .35, G.r) * s.a * (.1 + .9 * E) * .7;
     col = mix(col, inner, s.a);
   }
-
-  // --- a minute of calm arriving: sparks climbing the stone
-  float sg = sparkGlow(p, uSpark.x, W, H, baseY, 1.3) + sparkGlow(p, uSpark.y, W, H, baseY, 4.1) + sparkGlow(p, uSpark.z, W, H, baseY, 7.6);
-  col += mix(white, gold, .4) * sg * (.25 + .75 * s.a) * 1.8 * (.85 + .15 * sin(uT * 47.));
 
   // --- it is a relayed picture: faint scanlines, soft corners
   col = 1. - exp(-col * 1.35);
@@ -175,8 +169,8 @@ void main(){
   let failed = false, texReady = 0, aspect = 536 / 1436;
   let target = 0.5, cur = null, phase = 0, last = 0, breathing = false, breathStart = 0, lift = 0, bgTime = 0;
   let quality = 1, slow = 0, fast = 0;   // render scale, lowered on slow devices
-  const SPARK_MS = 2400;                 // a spark takes this long from base to tip
-  const sparkSlots = [0, 0, 0];          // start time of each spark in flight (0 = free)
+  const SPARK_MS = 2600;                 // the wave takes this long from base to tip
+  const sparkSlots = [0, 0, 0];          // start time of each wave on its way (0 = free)
   let flash = 0, slotEl = null;
 
   // reading (0..1) -> health: 0-20% ember red, 20-40% amber, 40-60% blue, 60-80% violet, 80%+ white
@@ -296,7 +290,7 @@ void main(){
       pulse = 0.5 + 0.5 * Math.sin(phase);
     }
 
-    // sparks in flight; one that reaches the tip lights the stone for a moment
+    // waves on their way; one that reaches the tip lights the whole stone for a moment
     const sp = [-1, -1, -1];
     for (let i = 0; i < 3; i++) {
       if (!sparkSlots[i]) continue;
@@ -338,12 +332,12 @@ void main(){
     if (on) breathStart = performance.now();
   }
 
-  /* A minute of calm has been added: n sparks (1 to 3) climb the stone, 0.6 s apart.
+  /* A minute of calm has been added: n waves of brightness (1 to 3) climb the stone, 0.6 s apart.
      Does nothing while the Source is not on screen. */
   function spark(n) {
     n = Math.max(1, Math.min(3, n || 1));
     if (failed || !gl) {
-      // no WebGL: a dot of light climbing the still image
+      // no WebGL: a band of light climbing the still image
       if (!slotEl || !slotEl.isConnected || !slotEl.clientWidth) return;
       for (let i = 0; i < n; i++) {
         const dot = document.createElement('div');

@@ -2275,28 +2275,29 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   margin: 5% auto 0;
   animation: sourceCrystalPulse calc(8s - 4s * var(--c)) ease-in-out infinite;
 }
-/* no WebGL: a minute of calm arriving is a dot of light climbing the still image */
+/* no WebGL: a minute of calm arriving is a band of light climbing the still image
+   (same box as the image, cut to the shape of the stone) */
 .source-spark {
   position: absolute;
+  top: 0;
+  margin-top: 5%;            /* as the image: a share of the width */
   left: 50%;
-  top: 86%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: #fff6e0;
-  box-shadow: 0 0 8px 3px rgba(255, 225, 160, 0.9), 0 0 22px 8px rgba(255, 190, 90, 0.45);
+  height: 86%;
+  aspect-ratio: 536 / 1436;
+  transform: translateX(-50%);
+  -webkit-mask: url('../assets/source-stone.webp?v=1') center / 100% 100% no-repeat;
+  mask: url('../assets/source-stone.webp?v=1') center / 100% 100% no-repeat;
+  background: linear-gradient(to top, transparent 40%, rgba(255, 246, 224, 0.3) 46%, rgba(255, 250, 235, 0.9) 50%, transparent 52%) 0 20% / 100% 300% no-repeat;
+  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
-  animation: sourceSparkClimb 2.4s ease-in-out forwards;
+  animation: sourceWaveClimb 2.6s ease-in-out forwards;
 }
-@keyframes sourceSparkClimb {
-  0% { top: 86%; left: 50%; opacity: 0; }
-  8% { opacity: 1; }
-  35% { left: 44%; }
-  65% { left: 56%; }
-  92% { opacity: 1; }
-  100% { top: 8%; left: 52%; opacity: 0; }
+@keyframes sourceWaveClimb {
+  0% { background-position: 0 20%; opacity: 0; }
+  10% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { background-position: 0 80%; opacity: 0; }
 }
 @keyframes sourceCrystalPulse {
   0%, 100% { filter: brightness(calc(0.3 + 0.5 * var(--c))) saturate(calc(0.3 + 0.7 * var(--c))) drop-shadow(0 0 calc(4px + 14px * var(--c)) rgba(150, 205, 255, calc(0.1 + 0.5 * var(--c)))); }
