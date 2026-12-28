@@ -2414,16 +2414,22 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   text-align: left;
 }
 .source-readings { display: none; }
+/* With the one-minute button: the right corner is kept for the breathing ring, as tall as the
+   feed line and the button row together (--ring), so nothing changes height during a minute */
+.source-feed.has-calm {
+  --ring: 76px;
+  position: relative;
+  padding-right: calc(var(--ring) + 20px);
+}
 .source-calm {
-  /* one row of fixed height: the button, the breathing ring to its right */
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  gap: 14px;
   margin: 12px 0 2px;
 }
 .source-calm-btn {
   flex: none;
+  margin: 0 auto;
   font-family: var(--font-terminal);
   font-size: 14px;
   letter-spacing: 2px;
@@ -2440,48 +2446,53 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   border-color: rgba(255, 180, 90, 0.6);
 }
 .source-calm.is-running .source-calm-btn { opacity: 0.4; cursor: default; pointer-events: none; }
-/* the ring and its two short lines; the width is reserved so nothing moves when they appear */
-.calm-guide {
+/* BREATHE IN / OUT, then ONE MINUTE ADDED: beside the ring, its width reserved */
+.calm-word {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 156px;
-  height: 34px;
+  width: 96px;
+  text-align: right;
+  font-family: var(--font-terminal);
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 2px;
+  color: rgba(255, 210, 120, 0.9);
+}
+/* the ring in the right corner (placed on .source-feed), the seconds left in its centre */
+.calm-ring {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: var(--ring);
+  height: var(--ring);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
 }
 .calm-circle {
-  flex: none;
-  width: 32px;
-  height: 32px;
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   border: 2px solid rgba(255, 200, 100, 0.6);
-  box-shadow: 0 0 12px rgba(255, 170, 68, 0.35);
+  box-shadow: 0 0 16px rgba(255, 170, 68, 0.35), inset 0 0 12px rgba(255, 170, 68, 0.12);
   transform: scale(0.6);
-  opacity: 0.45;
-  transition: opacity 0.4s ease;
+  opacity: 0.4;
+  transition: opacity 0.4s ease, transform 0.6s ease;
 }
 .source-calm.is-running .calm-circle {
   opacity: 1;
   animation: calmBreath 10s ease-in-out infinite;
 }
-.source-calm.is-done .calm-circle { opacity: 0.9; transform: scale(1); }
-/* the ring may grow a little past the row (a transform takes no room): easier to follow */
+.source-calm.is-done .calm-circle { opacity: 0.9; transform: scale(0.85); }
 @keyframes calmBreath {
   0%, 100% { transform: scale(0.6); }
-  40% { transform: scale(1.35); }
-}
-.calm-text { text-align: left; line-height: 1.2; white-space: nowrap; }
-.calm-word {
-  font-family: var(--font-terminal);
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: rgba(255, 210, 120, 0.9);
+  40% { transform: scale(1); }
 }
 .calm-count {
+  position: relative;
   font-family: var(--font-terminal);
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: rgba(255, 180, 100, 0.6);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: rgba(255, 200, 120, 0.85);
 }
 @media (max-height: 520px) {
   /* a phone held sideways: the tapes in two columns, small enough for five to fit */
@@ -2493,6 +2504,7 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   .source-header { font-size: 12px; padding-bottom: 4px; margin-bottom: 6px; }
   .source-screen { padding: 8px 12px; }
   .source-feed-text { font-size: 11px; padding: 3px 8px; }
+  .source-feed.has-calm { --ring: 64px; padding-right: calc(var(--ring) + 14px); }
 }
 
 /* ===== PINBOARD: what is new (last three days) breathes a soft light =====

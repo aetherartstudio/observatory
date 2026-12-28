@@ -1791,19 +1791,18 @@
     SourceCrystal.setBreathing(false);
     SourceCrystal.mount(document.getElementById('source-crystal'), coherence / 100, sourceDebugReading !== null);
 
-    // One row that never changes height (so the Source keeps its size): the button, and to its
-    // right the breathing ring with its two short lines (BREATHE IN / seconds left, then the
-    // confirmation). The confirmation stays a few seconds, through the redraw that the hub's
-    // answer triggers.
+    // The bottom of the screen never changes height (so the Source keeps its size): the feed
+    // line and the button on the left, and in the right corner a large breathing ring as tall
+    // as both, the seconds left inside it and BREATHE IN / OUT beside it (then the
+    // confirmation, which stays a few seconds, through the redraw that the hub's answer triggers).
     const done = Date.now() - calmDoneAt < 8000;
     feedEl.innerHTML = `<div class="source-feed-text">${data.feed}</div>` + (data.action
       ? `<div class="source-calm${calmTimer ? ' is-running' : ''}${done ? ' is-done' : ''}" id="source-calm">
           <button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button>
-          <div class="calm-guide">
-            <div class="calm-circle"></div>
-            <div class="calm-text"><div class="calm-word" id="calm-word">${done ? 'ONE MINUTE' : ''}</div><div class="calm-count" id="calm-count">${done ? 'ADDED' : ''}</div></div>
-          </div>
+          <div class="calm-word" id="calm-word">${done ? 'ONE MINUTE ADDED' : ''}</div>
+          <div class="calm-ring"><div class="calm-circle"></div><div class="calm-count" id="calm-count">${done ? '+1' : ''}</div></div>
         </div>` : '');
+    feedEl.classList.toggle('has-calm', !!data.action);
     const calmBtn = document.getElementById('source-calm-btn');
     if (calmBtn) calmBtn.addEventListener('click', startCalmMinute);
     if (done) {
