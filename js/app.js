@@ -1791,19 +1791,38 @@
     SourceCrystal.setBreathing(false);
     SourceCrystal.mount(document.getElementById('source-crystal'), coherence / 100, sourceDebugReading !== null);
 
+    // One row that never changes height (so the Source keeps its size): the button, and to its
+    // right the breathing ring with its two short lines (BREATHE IN / seconds left, then the
+    // confirmation). The confirmation stays a few seconds, through the redraw that the hub's
+    // answer triggers.
+    const done = Date.now() - calmDoneAt < 8000;
     feedEl.innerHTML = `<div class="source-feed-text">${data.feed}</div>` + (data.action
-      ? `<div class="source-calm" id="source-calm"><button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button></div>` : '');
+      ? `<div class="source-calm${calmTimer ? ' is-running' : ''}${done ? ' is-done' : ''}" id="source-calm">
+          <button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button>
+          <div class="calm-guide">
+            <div class="calm-circle"></div>
+            <div class="calm-text"><div class="calm-word" id="calm-word">${done ? 'ONE MINUTE' : ''}</div><div class="calm-count" id="calm-count">${done ? 'ADDED' : ''}</div></div>
+          </div>
+        </div>` : '');
     const calmBtn = document.getElementById('source-calm-btn');
     if (calmBtn) calmBtn.addEventListener('click', startCalmMinute);
-    // The confirmation stays a few seconds, through the redraw that the hub's answer triggers
-    const calmBox = document.getElementById('source-calm');
-    if (calmBox && Date.now() - calmDoneAt < 8000) calmBox.insertAdjacentHTML('afterbegin', '<div class="calm-done">ONE MINUTE ADDED.</div>');
+    if (done) {
+      clearTimeout(calmDoneTimer);
+      calmDoneTimer = setTimeout(() => {
+        const box = document.getElementById('source-calm');
+        if (!box || calmTimer) return;
+        box.classList.remove('is-done');
+        document.getElementById('calm-word').textContent = '';
+        document.getElementById('calm-count').textContent = '';
+      }, 8000 - (Date.now() - calmDoneAt));
+    }
   }
 
   // A visitor's own minutes are no longer kept in the browser: they count in the shared total only
   try { localStorage.removeItem('kanaputz_calm_minutes'); localStorage.removeItem('kanaputz_calm_bonus'); } catch (e) { /* storage blocked */ }
   let calmTimer = null;
   let calmDoneAt = 0;      // when the last guided minute ended
+  let calmDoneTimer = null;
 
 
 
@@ -1811,12 +1830,12 @@
   function startCalmMinute() {
     const box = document.getElementById('source-calm');
     if (!box || calmTimer) return;
-    box.innerHTML = `
-      <div class="calm-guide">
-        <div class="calm-circle"></div>
-        <div class="calm-word" id="calm-word">BREATHE IN</div>
-        <div class="calm-count" id="calm-count">60</div>
-      </div>`;
+    // the row keeps its place and its height: the ring beside the button starts to breathe
+    clearTimeout(calmDoneTimer);
+    box.classList.remove('is-done');
+    box.classList.add('is-running');
+    document.getElementById('calm-word').textContent = 'BREATHE IN';
+    document.getElementById('calm-count').textContent = '60';
     SourceCrystal.setBreathing(true);
     let left = 60;
     calmTimer = setInterval(() => {
