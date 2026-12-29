@@ -165,7 +165,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **REHEARSE:** makes the JOIN DAY preview real on this browser, for tests before launch: the launch date moves into the past (localStorage `kanaputz_rehearsal`, read at load as `LAUNCH_DATE`) and `firstVisit` is set to match, so the real clock, the strip's countdown and the account service all run. The line below gives the link (`?rehearse=<ms>`) that puts another device in the same rehearsal; END REHEARSAL (or `?rehearse=off`) returns to the real launch date. The page reloads each time. The wave/day and JOIN DAY previews themselves are never saved to an account
 - **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
 - **SOURCE slider:** forces the Source reading on Monitor C (0–100, instant); AUTO releases it; SPARK sends one wave of brightness up the Source. Light colour follows the reading: 0–20 ember red, 20–40 amber, 40–60 blue, 60–80 violet, 80+ white
-- **UNOPEN:** forgets what was opened, so everything glows again (the safe and the lamp are untouched)
+- **UNOPEN:** forgets what was opened, so everything glows again (the safe and the lamp are untouched); on a signed-in browser the account forgets too (`kanaputz_forget` in localStorage until the service has answered `POST /sync` with `forget: true`), and so does the start or end of a rehearsal. Openings made during a debug preview are real openings: they are recorded and synced
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions
