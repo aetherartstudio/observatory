@@ -374,7 +374,7 @@
     let debugTapCount = 0;
     let debugTapTimer = null;
     document.getElementById('room').addEventListener('touchend', (e) => {
-      if (isDetailOpen || e.target.closest('.zone')) return;
+      if (isDetailOpen || e.target.closest('.zone') || e.target.closest('.desk-strip')) return;
       debugTapCount++;
       clearTimeout(debugTapTimer);
       debugTapTimer = setTimeout(() => { debugTapCount = 0; }, 500);

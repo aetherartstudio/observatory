@@ -291,6 +291,52 @@ body {
   50%      { transform: rotate(90deg); }
 }
 
+/* ===== THE STRIP AT THE FOOT OF THE DESK PICTURE =====
+   Outside the story: today the choice of language only. It sits on the picture
+   (inside .room-scene), below every detail view. Sizes follow the picture's height
+   with the desktop value as the cap and a floor that stays readable on a phone. */
+.desk-strip {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.7vh, 14px);
+  letter-spacing: 0.14em;
+  color: rgba(255, 220, 150, 0.5);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lang-menu { display: flex; align-items: center; }
+.lang-opt {
+  background: none;
+  border: 0;
+  /* the padding is the tap area: at least 31 px tall and 33 px wide on a phone */
+  padding: max(0.65em, 10px) max(0.75em, 11px);
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s;
+}
+.lang-opt + .lang-opt { position: relative; }
+.lang-opt + .lang-opt::before {
+  content: '·';
+  position: absolute;
+  left: -0.2em;
+  color: rgba(255, 220, 150, 0.3);
+}
+.lang-opt:hover { color: rgba(255, 220, 150, 0.85); }
+.lang-opt.active {
+  color: rgba(255, 228, 170, 0.95);
+  text-shadow: 0 0 8px rgba(255, 200, 100, 0.45);
+}
+.lang-opt:focus-visible { outline: 1px solid rgba(255, 220, 150, 0.6); outline-offset: -3px; }
+
 /* Show landscape prompt on portrait touch devices (phones + tablets) */
 @media (max-width: 768px) and (orientation: portrait) {
   .landscape-prompt { display: flex; }

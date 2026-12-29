@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanaputz</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!--
+    THE ENTRY PAGE OF KANAPUTZ.COM
+    One screen: the choice of language and the way into the Observatory.
+    It is built here, inside the Observatory's repository, so that it can be judged;
+    it moves to the site served at kanaputz.com itself when that site is created.
+    Three things to set at the foot of this file: OBSERVATORY, DISCORD and the text
+    of each language (only English is written today; Chinese falls back to it).
+    The Adopt path is added here when the shop opens.
+  -->
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      background: #0a0806;
+      color: rgba(255, 220, 150, 0.78);
+      font-family: 'DM Mono', ui-monospace, monospace;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+    /* the lamp: one warm pool of light from above, nothing else in the room */
+    .lamp {
+      position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 62% 54% at 50% 36%, rgba(255, 190, 90, 0.13), rgba(255, 170, 70, 0.045) 46%, transparent 72%),
+        radial-gradient(ellipse 120% 90% at 50% 120%, rgba(0, 0, 0, 0.6), transparent 60%);
+    }
+    main {
+      position: relative;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 6vh, 54px);
+      padding: clamp(14px, 4vh, 40px) 20px;
+      text-align: center;
+    }
+    .mark {
+      font-family: 'Special Elite', serif;
+      font-weight: 400;
+      font-size: clamp(20px, min(5.2vw, 8.5vh), 46px);
+      letter-spacing: 0.42em;
+      /* letter-spacing adds a gap after the last letter: take it back to stay centred */
+      margin-right: -0.42em;
+      color: rgba(255, 226, 168, 0.92);
+      text-shadow: 0 0 26px rgba(255, 190, 90, 0.28);
+    }
+    .langs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: clamp(13px, min(2.4vw, 3.6vh), 16px);
+      letter-spacing: 0.08em;
+    }
+    .lang-opt {
+      background: none;
+      border: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      color: rgba(255, 220, 150, 0.45);
+      padding: 0.8em 1.1em;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .lang-opt + .lang-opt::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 30%; bottom: 30%;
+      width: 1px;
+      background: rgba(255, 220, 150, 0.2);
+    }
+    .lang-opt:hover { color: rgba(255, 220, 150, 0.85); }
+    .lang-opt.active { color: rgba(255, 228, 170, 0.98); }
+    .lang-opt.active::after {
+      content: '';
+      position: absolute;
+      left: 1.1em; right: 1.1em; bottom: 0.45em;
+      height: 1px;
+      background: rgba(255, 210, 130, 0.75);
+    }
+    .enter {
+      display: inline-block;
+      font-family: 'Special Elite', serif;
+      font-size: clamp(14px, min(2.9vw, 4.4vh), 19px);
+      letter-spacing: 0.2em;
+      color: rgba(255, 226, 168, 0.95);
+      text-decoration: none;
+      padding: 1em 1.9em 0.9em;
+      border: 1px solid rgba(255, 210, 130, 0.42);
+      background: rgba(255, 190, 90, 0.035);
+      transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .enter:hover, .enter:focus-visible {
+      background: rgba(255, 190, 90, 0.1);
+      border-color: rgba(255, 220, 150, 0.8);
+      box-shadow: 0 0 34px rgba(255, 180, 80, 0.16);
+      outline: none;
+    }
+    .lang-opt:focus-visible { outline: 1px solid rgba(255, 220, 150, 0.6); outline-offset: -4px; }
+    /* the invitation to the Discord: shown only once its address is set below */
+    .others {
+      font-size: clamp(11px, min(2vw, 3vh), 13px);
+      letter-spacing: 0.1em;
+      color: rgba(255, 220, 150, 0.42);
+    }
+    .others a { color: rgba(255, 220, 150, 0.7); text-decoration: none; border-bottom: 1px solid rgba(255, 220, 150, 0.3); }
+    .others a:hover { color: rgba(255, 228, 170, 0.98); }
+    .others[hidden] { display: none; }
+    @media (max-height: 420px) {
+      main { gap: clamp(10px, 5.5vh, 22px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="lamp"></div>
+  <main>
+    <h1 class="mark">KANAPUTZ</h1>
+
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" class="lang-opt" data-lang-opt="en" lang="en">English</button>
+      <button type="button" class="lang-opt" data-lang-opt="zh-TW" lang="zh-Hant">繁體中文</button>
+      <button type="button" class="lang-opt" data-lang-opt="zh-CN" lang="zh-Hans">简体中文</button>
+    </div>
+
+    <a class="enter" id="enter" href="../" data-t="enter">ENTER THE OBSERVATORY</a>
+
+    <p class="others" id="others" hidden><span data-t="others">Others are watching too.</span> <a id="discord" href="#" rel="noopener" data-t="find">Find them.</a></p>
+  </main>
+
+  <script src="../js/lang.js?v=1"></script>
+  <script>
+    // ---- to set -------------------------------------------------------------
+    // Where the Observatory is, seen from this page. '../' while this page lives in
+    // the Observatory's repository; '/observatory/' once it is the page of kanaputz.com.
+    const OBSERVATORY = '../';
+    // The Discord invitation. Empty: the line stays hidden.
+    const DISCORD = '';
+    // The page's own texts. Only English is written: a missing language shows English.
+    const TEXT = {
+      en: { enter: 'ENTER THE OBSERVATORY', others: 'Others are watching too.', find: 'Find them.' }
+    };
+    // -------------------------------------------------------------------------
+
+    function paint() {
+      const t = TEXT[KanaputzLang.get()] || TEXT.en;
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        el.textContent = t[k] || TEXT.en[k];
+      });
+    }
+    document.addEventListener('kanaputz:lang', paint);
+    paint();
+
+    // The way in keeps whatever the visitor arrived with (the tag of the link they
+    // followed), so the Observatory can know where a first visit came from.
+    document.getElementById('enter').href = OBSERVATORY + location.search;
+
+    if (DISCORD) {
+      document.getElementById('discord').href = DISCORD;
+      document.getElementById('others').hidden = false;
+    }
+  </script>
+</body>
+</html>

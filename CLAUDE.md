@@ -14,6 +14,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 ├── css/style.css       # All styling (zones, overlays, monitors, effects)
 ├── js/
 │   ├── app.js          # Main application logic (hotspots, safe, map, cassette, UV lamp, pinboard)
+│   ├── lang.js         # Choice of language (EN / zh-TW / zh-CN): `KanaputzLang.get()/set()`, kept in localStorage `kanaputz_lang`
 │   ├── waves.js        # Wave system controller — progressive disclosure, state persistence, debug panel
 │   ├── data.js         # All content data (sightings, journal, pinboard items, map dots, UV items, dossier)
 │   ├── terminal.js     # CRT terminal typewriter effect
@@ -129,6 +130,13 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Background: `Mid_Monitor_v01.webp` (square 2048×2048; `.crt-green` is ratio-locked
   and `.crt-green .crt-bezel` padding maps the text onto the screen area)
 - Typewriter effect via `terminal.js`
+
+## Languages and the entry page
+- Three languages: English, Traditional Chinese (`zh-TW`), Simplified Chinese (`zh-CN`). ONLY ENGLISH HAS CONTENT: a Chinese choice is remembered and marked on `<html>` (`lang`, `data-lang`), every text stays English until the translation phase. The user wants the English version finished first
+- `js/lang.js` (loaded first): order of preference is `?lang=` in the address, then the stored choice (`kanaputz_lang`), then the browser's language. Any element with `data-lang-opt="<code>"` is a language button; `kanaputz:lang` fires on `document` when the choice changes
+- The menu on the desk is `.desk-strip` at the foot of the desk picture (inside `.room-scene`, below the detail views): `EN · 繁 · 简`. The strip is outside the story; the "new content in…" countdown and "save my progress" of the late-joiners design will live there too
+- `landing/index.html` is the entry page of kanaputz.com (the three languages and ENTER THE OBSERVATORY; the Discord line stays hidden until `DISCORD` is set in that file). It is built in this repository to be judged; it moves to the site served at kanaputz.com itself, where `OBSERVATORY` becomes `/observatory/`. The Adopt path is added to it when the shop opens
+- Design documents (outside the repo, in "observatory design"): `kanaputz_building_sequence_v4.docx` (order of work), `observatory_late_joiners_proposal_v11.docx`, `technical_setup_observatory_and_gallery_v10.docx`
 
 ## Phones (landscape only; portrait shows the rotate prompt)
 - An iPhone in Safari gives about 734 × 340 CSS px at 3x. Test every layout change at that size with touch emulation
