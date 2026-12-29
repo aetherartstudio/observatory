@@ -41,7 +41,7 @@ const Signin = (function () {
       why: 'New content appears on this desk over the coming days. {where} If the browser clears its data, or if you change device, you start again from the beginning.',
       here: 'Your progress is kept in this browser only.',
       inApp: 'You are in the {app} browser, which may not remember you next time.',
-      offer: 'Leave your email to keep your progress everywhere, and to be told when new content arrives.',
+      offer: 'Leave your email to keep your progress everywhere, and to be told when new content arrives. Already saved on another device? Use the same email and your progress comes here too.',
       email: 'email address',
       news: 'Also send me news from the Kanaputz world.',
       privacyLink: 'What happens to my address?',
@@ -63,6 +63,9 @@ const Signin = (function () {
       saved: 'Your progress is saved.',
       doneTitle: 'Your progress is saved',
       doneWhy: 'This browser is signed in. What you open is now kept, even if the browser clears its data.',
+      doneKnown: 'This browser has joined the progress you saved before. {n} entries you opened on other devices are now marked as opened here.',
+      doneKnownOne: 'This browser has joined the progress you saved before. 1 entry you opened on another device is now marked as opened here.',
+      doneKnownNone: 'This browser has joined the progress you saved before. Nothing new came from your other devices.',
       doneOffer: 'On another phone or computer, press SAVE MY PROGRESS there and use the same email address.',
       doneOk: 'OK',
       failed: 'That did not work. Please try again in a moment.',
@@ -264,7 +267,9 @@ const Signin = (function () {
     const x = t(), q = (sel) => card.querySelector(sel);
     q('.signin-card').classList.add('signin-done');
     q('.signin-title').textContent = x.doneTitle;
-    q('.signin-why').textContent = x.doneWhy;
+    const j = lastJoin;
+    q('.signin-why').textContent = !(j && j.known) ? x.doneWhy
+      : j.added > 1 ? x.doneKnown.replace('{n}', j.added) : j.added === 1 ? x.doneKnownOne : x.doneKnownNone;
     q('.signin-offer').textContent = x.doneOffer;
     q('.signin-save').textContent = x.doneOk;
     say('');
@@ -272,7 +277,11 @@ const Signin = (function () {
   }
 
   // This browser is now signed in: keep its device key and take the account's progress
+  let lastJoin = null;          // { known, added }: what the account brought to this browser
   function signedIn(data) {
+    const had = new Set(WaveSystem.getOpened());
+    const added = (data.opened || []).filter(u => !had.has(u)).length;
+    lastJoin = { known: data.known === true || (data.known === undefined && added > 0), added };
     mem.device = data.device;
     mem.signedIn = true;
     mem.pending = null;
