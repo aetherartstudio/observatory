@@ -146,6 +146,8 @@ const Signin = (function () {
       else submit();
     });
     q('.signin-code-go').addEventListener('click', sendCode);
+    // a message about the address or the code goes away as soon as it is corrected
+    [q('.signin-email'), q('.signin-code-in')].forEach(el => el.addEventListener('input', () => say('')));
     q('.signin-again').addEventListener('click', () => { mem.pending = null; save(); open(); });
     return card;
   }
