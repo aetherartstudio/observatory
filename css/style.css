@@ -304,7 +304,7 @@ body {
 .desk-strip {
   position: absolute;
   left: 50%;
-  bottom: 1.6%;
+  bottom: -5px;   /* the buttons' padding is their tap area: the text itself sits a few px above the picture's bottom edge */
   transform: translateX(-50%);
   z-index: 20;
   display: flex;
