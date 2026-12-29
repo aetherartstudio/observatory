@@ -25,14 +25,14 @@ D:/Dropbox/Kanaputz/observatory-v2/
 ## Key Concepts
 
 ### Wave System (waves.js) — v13, TIME-ONLY
-- 5 waves, offsets from `LAUNCH_DATE`: +0 / +14 / +22 / +29 / +34 days (Wave 2 lasts 8 days, Wave 4 lasts 5)
+- 5 waves, offsets from `LAUNCH_DATE`: +0 / +12 / +20 / +27 / +32 days (Wave 1 lasts 12 days — it was 14 until Dec 2026 —, Wave 2 lasts 8, Wave 3 7, Wave 4 5)
   (W1 "They are everywhere — and they have names" · W2 "Something is wrong" ·
   W3 "Converging on Taipei" · W4 "The Source is in Shilin" · W5 "The full picture")
 - Every content item carries `{ wave, releaseDay }` — releaseDay drips it in N days
   after its wave starts, so the desk keeps changing between waves
 - `LAUNCH_DATE` is a placeholder future date until go-live: organic visitors see
   Wave 1 launch-day content only; preview any wave with the debug panel (D key)
-- `GALLERY_DATE` (LAUNCH_DATE + 36d default = Wave 5 day 2) flips the Source Monitor from
+- `GALLERY_DATE` (LAUNCH_DATE + 34d default = Wave 5 day 2) flips the Source Monitor from
   the relayed detector reading to the live view — set to the real opening date of the
   Source room. THE STORY HAS NO GALLERY: the Source is a third-floor room, the W5 map dot
   gives the address only (3F, No. 72, Wenlin Rd, Shilin), never a venue name
@@ -50,6 +50,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
   UV "one number keeps coming back" (medium) → W5 UV note saying where to look, "the clock
   on the first corrupted report" (easy). Never on a post-it, in the journal or on a tape
 - `WaveSystem.getVisibleContent(array)` filters by wave + releaseDay
+- Every dated entry in data.js has a permanent `uid` taken from its number in the content map: `term-<#>`, `map-<ID>`, `page-<n>`, `pin-<#>`, `uv-<#>`, `tape-<nn>`. NEVER renumber a row of a content map and never reuse a number, also for a removed row: the uid is how the site will remember what a visitor has opened, in every language. A new entry takes the next free number
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
@@ -98,7 +99,7 @@ All zones are positioned as percentage-based overlays on the room background ima
   the browser picks one through `srcset` + `sizes` (`ROOM_SIZES` in app.js, same value on the `<img>` in index.html): ordinary 1x screens take the 1920 file, touch screens the 3840 one because people pinch the small desk larger
 
 ### Cassette Player
-- 5 tapes (dictaphone lineup; T-06 was removed Dec 2026, the interview moved into the dossier): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+5d),
+- 5 tapes (dictaphone lineup; T-06 was removed Dec 2026, the interview moved into the dossier): T-01 Field Log 01 (W1), T-02 Field Log 02 (W1+4d),
   T-03 The Call — M.'s voice first heard (W2), T-04 Vectors (W3), T-05 The Site (W4 day 3)
 - Assets `tape1.webp`–`tape5.webp` with label overlays `tapeN label.png`
 - Tape text is composited onto the clean `cassette.png` base (in `assets/old assets/`) in the Quentin font
