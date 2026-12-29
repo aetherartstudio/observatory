@@ -825,6 +825,7 @@ const WaveSystem = (function() {
     forgetOpened,
     getClock: clock,
     getFirstVisit: () => state.firstVisit,
+    forgetVisitor: resetState,          // sign-out: this browser starts from the beginning
     isRehearsal: () => !!rehearsal,
     getRehearsal: () => rehearsal || 0,
     getTestClock, setTestClock, adoptTestClock,

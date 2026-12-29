@@ -28,7 +28,7 @@ const Signin = (function () {
   const ACCOUNT_API = 'https://kanaputz-accounts.kanaputz.workers.dev';   // the account service (empty = nothing is sent)
   const ACCOUNT_OPEN = true;              // true = every visitor sees the card; false = testers only
   const TEST_KEY = 'kanaputz_signin_test';
-  const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device, pending: { id, email, at } }
+  const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device, email, pending: { id, email, at } }
   const OBJECTS_BEFORE_ASKING = 3;
 
   // THE SENDER is named by its registered Chinese name only, never by its English name and
@@ -52,7 +52,7 @@ const Signin = (function () {
       preview: 'Preview only: the sign-in is not connected yet. Nothing was sent.',
       sent: 'Check your mail: the link in it brings you back here, signed in.',
       sentTitle: 'Check your mail',
-      sentWhy: 'A link was sent to {email}. Open it on this device and you are signed in.',
+      sentWhy: 'A link was sent to {email}. Open it on this device and you are signed in. Not there after a minute? Look in your spam folder.',
       codeAsk: 'Reading the mail on another device? Type the six-digit code from the mail here:',
       again: 'Use another address',
       closeBtn: 'Close',
@@ -69,7 +69,14 @@ const Signin = (function () {
       doneOffer: 'On another phone or computer, press SAVE MY PROGRESS there and use the same email address.',
       doneOk: 'OK',
       failed: 'That did not work. Please try again in a moment.',
-      strip: 'SAVE MY PROGRESS'
+      strip: 'SAVE MY PROGRESS',
+      stripSigned: 'SIGNED IN: {email}',
+      stripSignedBare: 'SIGNED IN',
+      accTitle: 'You are signed in',
+      accWhy: 'This browser is signed in as {email}. What you open is kept on that account.',
+      accWhyBare: 'This browser is signed in. What you open is kept on your account.',
+      accOut: 'On a shared or public device, sign out when you leave: this browser is then cleared and the safe closes again. Your progress stays on your account and comes back when you sign in again.',
+      signOut: 'Sign out'
     }
   };
   const t = () => TEXT[(window.KanaputzLang && KanaputzLang.get()) || 'en'] || TEXT.en;
@@ -102,6 +109,7 @@ const Signin = (function () {
     return ACCOUNT_OPEN || tester();
   };
   const available = () => (live() || debugOn()) && !mem.signedIn;
+  const onStrip = () => live() || debugOn();          // the strip's button: SAVE MY PROGRESS, or who is signed in
 
   let card = null;
   function build() {
@@ -139,7 +147,7 @@ const Signin = (function () {
       if (ev === 'keydown' && e.key === 'Escape') close();
     }));
     card.addEventListener('click', (e) => { if (e.target === card) close(); });
-    q('.signin-later').addEventListener('click', close);
+    q('.signin-later').addEventListener('click', () => { if (q('.signin-card').classList.contains('signin-account')) signOut(); else close(); });
     q('.signin-privacy-link').addEventListener('click', () => { q('.signin-privacy').hidden = !q('.signin-privacy').hidden; });
     q('.signin-card').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -176,7 +184,7 @@ const Signin = (function () {
     build();
     const x = t(), q = (s) => card.querySelector(s);
     const inApp = app || inAppBrowser();
-    q('.signin-card').classList.remove('signin-done', 'signin-sent');
+    q('.signin-card').classList.remove('signin-done', 'signin-sent', 'signin-account');
     q('.signin-title').textContent = x.title;
     q('.signin-why').textContent = x.why.replace('{where}', inApp ? x.inApp.replace('{app}', inApp) : x.here);
     q('.signin-offer').textContent = x.offer;
@@ -276,12 +284,41 @@ const Signin = (function () {
     q('.signin-save').focus();
   }
 
+  // The strip's button of a signed-in browser opens this: which address, and Sign out
+  function showAccount() {
+    openForm();
+    const x = t(), q = (sel) => card.querySelector(sel);
+    q('.signin-card').classList.add('signin-done', 'signin-account');
+    q('.signin-title').textContent = x.accTitle;
+    q('.signin-why').textContent = mem.email ? x.accWhy.replace('{email}', mem.email) : x.accWhyBare;
+    q('.signin-offer').textContent = x.accOut;
+    q('.signin-save').textContent = x.doneOk;
+    q('.signin-later').textContent = x.signOut;
+    say('');
+    q('.signin-save').focus();
+  }
+  // Sign out: the last openings go to the account, then this browser leaves it and is cleared
+  // (what was opened, the first visit, the safe, the lamp), so that the next person on a shared
+  // device starts from the beginning. The progress stays on the account.
+  async function signOut() {
+    const key = mem.device;
+    close();
+    await sync();
+    mem = { objects: [], askedFirst: true, askedReturn: true, signedIn: false };   // no card by itself right after
+    sentUids = new Set();
+    save();
+    WaveSystem.forgetVisitor();
+    paintStrip();
+    if (key) { try { await api('/signout', {}, key); } catch (e) { /* the key is forgotten here anyway */ } }
+  }
+
   // This browser is now signed in: keep its device key and take the account's progress
   let lastJoin = null;          // { known, added }: what the account brought to this browser
   function signedIn(data) {
     const had = new Set(WaveSystem.getOpened());
     const added = (data.opened || []).filter(u => !had.has(u)).length;
     lastJoin = { known: data.known === true || (data.known === undefined && added > 0), added };
+    mem.email = data.email || (mem.pending && mem.pending.email) || null;
     mem.device = data.device;
     mem.signedIn = true;
     mem.pending = null;
@@ -299,6 +336,7 @@ const Signin = (function () {
   const clockMark = () => { try { return localStorage.getItem('kanaputz_rehearsal_dirty') || ''; } catch (e) { return ''; } };
   const clockChanged = () => !!clockMark();
   function takeProgress(data) {
+    if (data.email && data.email !== mem.email) { mem.email = data.email; save(); paintStrip(); }
     const theirs = Number(data.rehearsal) || 0;
     if (data.rehearsal !== undefined && !clockChanged() && theirs !== WaveSystem.getRehearsal()) {
       WaveSystem.adoptTestClock(theirs, data.firstVisit);
@@ -346,19 +384,30 @@ const Signin = (function () {
         again = clockChanged();           // the clock was changed again meanwhile: tell that too
       } else if (r.status === 401) {
         // the account is gone, or this browser was signed out: back to an unsigned visitor
-        mem.device = null; mem.signedIn = false; save(); paintStrip();
+        mem.device = null; mem.signedIn = false; mem.email = null; save(); paintStrip();
       }
     } catch (e) { /* offline: the next view closed tries again */ }
     syncing = false;
     if (again) sync();
   }
 
-  // SAVE MY PROGRESS on the strip
+  // An address on the strip: whole when short, else the start of the name and the domain
+  function shortMail(e) {
+    if (e.length <= 24) return e;
+    const at = e.lastIndexOf('@');
+    const name = e.slice(0, at), dom = e.slice(at);
+    const s = name.slice(0, Math.max(2, 23 - Math.min(dom.length, 18))) + '…' + dom;
+    return s.length <= 26 ? s : s.slice(0, 25) + '…';
+  }
+
+  // SAVE MY PROGRESS on the strip — or, signed in, SIGNED IN: <address>
   function paintStrip() {
     const b = document.getElementById('strip-save');
     if (!b) return;
-    b.textContent = t().strip;
-    const show = available();
+    const x = t();
+    b.textContent = !mem.signedIn ? x.strip : mem.email ? x.stripSigned.replace('{email}', shortMail(mem.email)) : x.stripSignedBare;
+    b.title = (mem.signedIn && mem.email) ? mem.email : '';
+    const show = onStrip();
     if (b.hidden === show) {
       b.hidden = !show;
       document.dispatchEvent(new CustomEvent('kanaputz:strip'));   // the line beside it has less room
@@ -382,7 +431,7 @@ const Signin = (function () {
     load();
     if (!live()) { mem.device = null; mem.signedIn = false; }   // nothing to be signed in to
     const b = document.getElementById('strip-save');
-    if (b) b.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+    if (b) b.addEventListener('click', (e) => { e.stopPropagation(); if (mem.signedIn) showAccount(); else open(); });
     paintStrip();
     // debug mode switches the preview on and off
     const room = document.getElementById('room');

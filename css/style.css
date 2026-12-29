@@ -419,6 +419,7 @@ body {
 .signin-sent .signin-offer, .signin-sent .signin-email, .signin-sent .signin-news,
 .signin-sent .signin-privacy-link, .signin-sent .signin-privacy, .signin-sent .signin-save { display: none; }
 .signin-again { display: none; }
+.signin-done.signin-account .signin-later { display: inline-block; }   /* signed in: Sign out beside OK */
 .signin-sent .signin-again {
   display: inline;
   padding: 0;
