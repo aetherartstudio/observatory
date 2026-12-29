@@ -6,8 +6,8 @@
 // closes their third desk object on a first visit (the pinboard counts as one), and on
 // their first return visit — and at any time through SAVE MY PROGRESS on the strip.
 //
-// SWITCHED ON FOR TESTERS ONLY: the service is online (ACCOUNT_API), but while ACCOUNT_OPEN
-// is false visitors never see the card or the button and nothing is sent for them. A
+// OPEN TO EVERY VISITOR since 29 Dec 2026 (ACCOUNT_OPEN true). To hide it again set
+// ACCOUNT_OPEN to false: visitors then never see the card or the button and nothing is sent for them. A
 // browser becomes a tester's once debug mode has been opened in it (D key, or three quick
 // taps on the empty desk), or when it arrives through the link of a sign-in mail; it stays
 // one (localStorage kanaputz_signin_test). The debug panel's SIGN-IN CARD button opens the
@@ -26,7 +26,7 @@ const Signin = (function () {
   'use strict';
 
   const ACCOUNT_API = 'https://kanaputz-accounts.kanaputz.workers.dev';   // the account service (empty = nothing is sent)
-  const ACCOUNT_OPEN = false;             // true = every visitor sees the card; false = testers only
+  const ACCOUNT_OPEN = true;              // true = every visitor sees the card; false = testers only
   const TEST_KEY = 'kanaputz_signin_test';
   const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device }
   const OBJECTS_BEFORE_ASKING = 3;
