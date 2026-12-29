@@ -382,10 +382,14 @@ const WaveSystem = (function() {
       updateDebugPanel();
     }
   }
+  // A signed-in browser's account must forget too, or its list comes back at the next sync:
+  // `kanaputz_forget` is the note js/signin.js reads (kept until the service has answered).
   function forgetOpened() {
     opened = new Set();
     saveOpened();
+    try { localStorage.setItem('kanaputz_forget', '1'); } catch (e) { /* ignore */ }
     document.dispatchEvent(new CustomEvent('kanaputz:opened'));
+    document.dispatchEvent(new CustomEvent('kanaputz:forgotten'));
   }
 
   // ===== THE STRIP: what is new, and when the next content comes =====
@@ -466,6 +470,10 @@ const WaveSystem = (function() {
       state.debugJoin = null; state.debugSince = 0; state.debugOverride = null; state.debugDay = null; state.debugPrevDay = null;
       state.lastDay = null;
       saveState();
+      // a rehearsal is a fresh test: nothing opened, here and on the account
+      opened = new Set();
+      saveOpened();
+      localStorage.setItem('kanaputz_forget', '1');
       location.reload();
     } catch (e) { /* ignore */ }
   }

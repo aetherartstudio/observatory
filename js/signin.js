@@ -315,9 +315,14 @@ const Signin = (function () {
     if (!live() || !mem.device || syncing) return;
     syncing = true;
     try {
+      // a tester started again (UNOPEN or a rehearsal in the debug panel): the account forgets too
+      let forget = false;
+      try { forget = localStorage.getItem('kanaputz_forget') === '1'; } catch (e) { /* ignore */ }
+      if (forget) sentUids = new Set();
       const fresh = WaveSystem.getOpened().filter(u => !sentUids.has(u));
-      const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit() }, safeNotes()), mem.device);
+      const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit() }, forget ? { forget: true } : {}, safeNotes()), mem.device);
       if (r.ok) {
+        if (forget) { try { localStorage.removeItem('kanaputz_forget'); } catch (e) { /* ignore */ } }
         fresh.forEach(u => sentUids.add(u));
         (r.data.opened || []).forEach(u => sentUids.add(u));
         WaveSystem.adoptProgress(r.data.firstVisit, r.data.opened);
@@ -372,6 +377,7 @@ const Signin = (function () {
     }
   });
   document.addEventListener('kanaputz:closed', (e) => objectClosed(e.detail && e.detail.view));
+  document.addEventListener('kanaputz:forgotten', () => sync());
   document.addEventListener('kanaputz:lang', paintStrip);
 
   return { open, close, available, showDone };
