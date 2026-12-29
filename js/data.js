@@ -171,9 +171,9 @@ const PINBOARD_ITEMS = [
   { uid: 'pin-35', wave: 1, releaseDay: 4, type: 'photo', image: 'camera-08.webp', size: 'small', position: { top: '70%', left: '4.5%' }, rotation: -3, label: 'Beijing — 14:26' },
   { uid: 'pin-36', wave: 1, releaseDay: 0, type: 'photo', image: 'camera-03.webp', size: 'small', position: { top: '57%', left: '63%' }, rotation: 2, label: 'Montmartre — 05:36' },
   { uid: 'pin-37', wave: 1, releaseDay: 5, type: 'photo', image: 'camera-05.webp', size: 'small', position: { top: '59%', left: '19%' }, rotation: -2, label: 'Bangkok — 06:00' },
-  // First colour pictures (Wave 1, second week) — PLACEHOLDER images until the real polaroids arrive
+  // First colour pictures (Wave 1, second week)
   { uid: 'pin-38', wave: 1, releaseDay: 9, type: 'photo', size: 'small', image: 'polaroid-munchaputz-bangkok.webp', position: { top: '60%', left: '71%' }, rotation: 3, label: 'Bangkok' },
-  { uid: 'pin-39', wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-woobaputz-venice.jpg', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach' },
+  { uid: 'pin-39', wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-woobaputz-venice.webp', position: { top: '18%', left: '59%' }, rotation: -2, label: 'Venice Beach' },
   { uid: 'pin-40', wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-tadaputz-chicago.webp', position: { top: '2%', left: '46%' }, rotation: 2, label: 'Chicago' },
   { uid: 'pin-47', wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-fizzaputz-newyork.webp', position: { top: '2%', left: '28%' }, rotation: -3, label: 'New York' },
   // Wave 2
