@@ -749,6 +749,7 @@ body {
 #notepad-detail .notebook-nav,
 #cassette-detail .cassette-scene,
 #dossier-detail .dossier-desk,
+#source-detail .source-monitor,
 #safe-detail .safe-container {
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -760,6 +761,7 @@ body {
 #notepad-detail.bg-ready .notebook-nav,
 #cassette-detail.bg-ready .cassette-scene,
 #dossier-detail.bg-ready .dossier-desk,
+#source-detail.bg-ready .source-monitor,
 #safe-detail.bg-ready .safe-container {
   opacity: 1;
 }
@@ -2457,30 +2459,61 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 }
 
 /* ===== SOURCE MONITOR ===== */
-/* Everything fits the screen: no scrolling. Gauges left and right of the Source. */
+/* Everything fits the screen: no scrolling. Gauges left and right of the Source.
+   The view is drawn on the photo of the third monitor (3rdMonitor.webp, a 2048 px square; its screen
+   is at 10.40% / 14.65% and measures 78.13% x 48.61% of the square, 3200 x 1991). .source-monitor IS
+   that screen, as large as the window allows; the photo is laid around it (::before) and runs past
+   the window's edges on small screens. Change the four figures below if the photo changes. */
 #source-detail {
-  width: 90vw;
-  height: 85vh;
-  max-width: 760px;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  overflow: hidden;
+  pointer-events: none;                           /* a click beside the screen closes the view */
+  --sw: min(94vw, 92vh * 1.6072, 860px);          /* the screen's width (1.6072 = 3200 / 1991) */
+  --sq: calc(var(--sw) / 0.78125);                /* the whole square photo */
+  /* the screen is raised so that the monitor, not its screen, sits in the middle when there is room */
+  --lift: max(0px, min(0.1105 * var(--sq), (100vh - var(--sw) / 1.6072) / 2 - 6px));
+}
+#source-detail.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .source-monitor {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(145deg, #3a3228 0%, #2a2220 50%, #1a1210 100%);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 40px rgba(0,0,0,0.8);
+  position: relative;
+  flex: none;
+  top: calc(-1 * var(--lift));
+  width: var(--sw);
+  height: calc(var(--sw) / 1.6072);
+  pointer-events: auto;
+}
+.source-monitor::before {
+  content: '';
+  position: absolute;
+  left: calc(-0.1040 * var(--sq));
+  top: calc(-0.1465 * var(--sq));
+  width: var(--sq);
+  height: var(--sq);
+  background: url('../assets/3rdMonitor.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+  /* where a large window shows the photo's edges, they fade into the dark instead of ending in a line */
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-composite: intersect;
 }
 .source-screen {
+  position: relative;
   width: 100%;
   height: 100%;
-  background: #0a0805;
-  border-radius: 8px;
   padding: 14px 18px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: inset 0 0 40px rgba(255, 150, 50, 0.03);
 }
 .source-header {
   flex: none;
@@ -2774,6 +2807,9 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   .source-screen { padding: 8px 12px; }
   .source-feed-text { font-size: 11px; padding: 3px 8px; }
   .source-feed.has-calm { --ring: 64px; padding-right: calc(var(--ring) + 14px); }
+  /* the screen of the monitor photo is narrower than the old panel: the breathing word takes less room */
+  .calm-word { width: 112px; font-size: 13px; letter-spacing: 1.5px; }
+  .source-calm.is-done .calm-word { font-size: 12px; letter-spacing: 1px; }
 }
 
 /* ===== PINBOARD: what the visitor has not opened yet breathes a soft light =====
