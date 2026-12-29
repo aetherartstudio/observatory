@@ -2460,10 +2460,13 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 
 /* ===== SOURCE MONITOR ===== */
 /* Everything fits the screen: no scrolling. Gauges left and right of the Source.
-   The view is drawn on the photo of the third monitor (3rdMonitor.webp, a 2048 px square; its screen
-   is at 10.40% / 14.65% and measures 78.13% x 48.61% of the square, 3200 x 1991). .source-monitor IS
-   that screen, as large as the window allows; the photo is laid around it (::before) and runs past
-   the window's edges on small screens. Change the four figures below if the photo changes. */
+   The view is drawn on the photo of the third monitor (3rdMonitor.webp, a 2048 px square). In that
+   square the screen is at 10.40% / 14.65% and measures 78.125% x 48.61% (3200 x 1991, ratio 1.6072);
+   the monitor's frame (bezel) runs from 3.6% to 96.2% across and from 6.9% to 70.0% down.
+   THE WHOLE FRAME IS ALWAYS IN THE WINDOW (the user asked for it): the photo is sized so that the
+   frame, with a small margin (93.4% x 64.3% of the square), fits the window, and the frame is what
+   is centred. .source-monitor IS the screen; the photo is laid around it (::before).
+   Change the figures below if the photo changes. */
 #source-detail {
   position: fixed;
   inset: 0;
@@ -2473,10 +2476,13 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   max-width: none;
   overflow: hidden;
   pointer-events: none;                           /* a click beside the screen closes the view */
-  --sw: min(94vw, 92vh * 1.6072, 860px);          /* the screen's width (1.6072 = 3200 / 1991) */
-  --sq: calc(var(--sw) / 0.78125);                /* the whole square photo */
-  /* the screen is raised so that the monitor, not its screen, sits in the middle when there is room */
-  --lift: max(0px, min(0.1105 * var(--sq), (100vh - var(--sw) / 1.6072) / 2 - 6px));
+  --wh: 100vh;
+  /* the whole square photo: the frame fits the window, the screen is 860 px wide at most */
+  --sq: min(100vw / 0.934, var(--wh) / 0.643, 860px / 0.78125);
+  --sw: calc(var(--sq) * 0.78125);                /* the screen's width */
+}
+@supports (height: 100dvh) {
+  #source-detail { --wh: 100dvh; }
 }
 #source-detail.active {
   display: flex;
@@ -2486,7 +2492,9 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 .source-monitor {
   position: relative;
   flex: none;
-  top: calc(-1 * var(--lift));
+  /* the frame is centred, not the screen: the screen's centre is 0.435% left of and 0.505% below the frame's */
+  left: calc(-0.00435 * var(--sq));
+  top: calc(0.00505 * var(--sq));
   width: var(--sw);
   height: calc(var(--sw) / 1.6072);
   pointer-events: auto;
@@ -2500,10 +2508,11 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   height: var(--sq);
   background: url('../assets/3rdMonitor.webp') center / 100% 100% no-repeat;
   pointer-events: none;
-  /* where a large window shows the photo's edges, they fade into the dark instead of ending in a line */
-  -webkit-mask: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
+  /* where the window shows the photo's own edges, they fade into the dark instead of ending in a
+     line; the fade stays outside the frame (which begins at 3.6% / 6.9%) */
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 5%, #000 94%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 5%, #000 94%, transparent 100%);
   mask-composite: intersect;
 }
 .source-screen {
@@ -2803,13 +2812,27 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   /* the safe takes nearly the whole height */
   #safe-detail { height: 96vh; height: 96dvh; }
   .safe-door { width: min(96vh, 85vw); width: min(96dvh, 85vw); }
-  .source-header { font-size: 12px; padding-bottom: 4px; margin-bottom: 6px; }
-  .source-screen { padding: 8px 12px; }
-  .source-feed-text { font-size: 11px; padding: 3px 8px; }
-  .source-feed.has-calm { --ring: 64px; padding-right: calc(var(--ring) + 14px); }
-  /* the screen of the monitor photo is narrower than the old panel: the breathing word takes less room */
-  .calm-word { width: 112px; font-size: 13px; letter-spacing: 1.5px; }
-  .source-calm.is-done .calm-word { font-size: 12px; letter-spacing: 1px; }
+  /* Monitor C: the whole frame of the monitor is in the window, so its screen is small here
+     (about 413 x 257 on an iPhone held sideways): every margin is tightened to leave the Source its room */
+  .source-screen { padding: 6px 10px; }
+  .source-header { font-size: 10px; letter-spacing: 2px; padding-bottom: 3px; margin-bottom: 4px; }
+  .source-reading-line { font-size: 12px; letter-spacing: 1.5px; margin-bottom: 4px; }
+  .source-reading-line strong { font-size: 17px; }
+  .source-status { font-size: 9px; letter-spacing: 1px; margin-left: 8px; }
+  .source-stage { gap: 6px; }
+  .source-gauge { width: 60px; }
+  .source-gauge-calm { width: 50px; }
+  .source-gauge-label { font-size: 9px; letter-spacing: 1px; margin-bottom: 4px; }
+  .source-gauge-value { font-size: 13px; margin-top: 3px; }
+  .source-feed { margin-top: 5px; }
+  .source-feed-text { font-size: 10.5px; line-height: 1.3; padding: 2px 6px; }
+  .source-feed.has-calm { --ring: 50px; padding-right: calc(var(--ring) + 10px); }
+  .source-calm { gap: 8px; margin: 5px 0 0; }
+  .source-calm-btn { font-size: 12px; letter-spacing: 1px; padding: 5px 8px; }
+  .calm-word { width: 84px; height: 26px; font-size: 11px; letter-spacing: 1px; }
+  .source-calm.is-done .calm-word { font-size: 10px; line-height: 1.15; letter-spacing: 0.5px; }
+  .calm-ring { right: 2px; }
+  .calm-count { font-size: 12px; }
 }
 
 /* ===== PINBOARD: what the visitor has not opened yet breathes a soft light =====
