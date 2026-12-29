@@ -6,9 +6,12 @@
 // closes their third desk object on a first visit (the pinboard counts as one), and on
 // their first return visit — and at any time through SAVE MY PROGRESS on the strip.
 //
-// NOT SWITCHED ON: while ACCOUNT_API is empty nothing is sent anywhere, and visitors never
-// see the card or the button. Both are shown in debug mode only (D key), to be judged;
-// the debug panel's SIGN-IN CARD button opens it (Shift: as seen in the TikTok browser).
+// SWITCHED ON FOR TESTERS ONLY: the service is online (ACCOUNT_API), but while ACCOUNT_OPEN
+// is false visitors never see the card or the button and nothing is sent for them. A
+// browser becomes a tester's once debug mode has been opened in it (D key, or three quick
+// taps on the empty desk), or when it arrives through the link of a sign-in mail; it stays
+// one (localStorage kanaputz_signin_test). The debug panel's SIGN-IN CARD button opens the
+// card (Shift: as seen in the TikTok browser). Set ACCOUNT_OPEN to true to show it to all.
 // The account service is written (a Cloudflare Worker, code kept outside this repository:
 // POST /signin, /confirm, /sync, /signout). Once it is deployed, set ACCOUNT_API to its
 // address: the card then goes live.
@@ -22,7 +25,9 @@
 const Signin = (function () {
   'use strict';
 
-  const ACCOUNT_API = '';                 // address of the account service (empty = not switched on)
+  const ACCOUNT_API = 'https://kanaputz-accounts.kanaputz.workers.dev';   // the account service (empty = nothing is sent)
+  const ACCOUNT_OPEN = false;             // true = every visitor sees the card; false = testers only
+  const TEST_KEY = 'kanaputz_signin_test';
   const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device }
   const OBJECTS_BEFORE_ASKING = 3;
 
@@ -78,7 +83,13 @@ const Signin = (function () {
 
   const debugOn = () => !!document.querySelector('#room.debug');
   // The card exists for visitors only once the account service does
-  const live = () => !!ACCOUNT_API;
+  const tester = () => { try { return localStorage.getItem(TEST_KEY) === '1'; } catch (e) { return false; } };
+  const beTester = () => { try { localStorage.setItem(TEST_KEY, '1'); } catch (e) { /* ignore */ } };
+  const live = () => {
+    if (!ACCOUNT_API) return false;
+    if (debugOn()) beTester();
+    return ACCOUNT_OPEN || tester();
+  };
   const available = () => (live() || debugOn()) && !mem.signedIn;
 
   let card = null;
@@ -225,7 +236,8 @@ const Signin = (function () {
     if (!key) return false;
     url.searchParams.delete('signin');
     history.replaceState(null, '', url.pathname + url.search + url.hash);
-    if (!live()) return false;
+    if (!ACCOUNT_API) return false;
+    if (!ACCOUNT_OPEN) beTester();        // a key can only come from a sign-in mail
     try {
       const r = await api('/confirm', { token: key });
       if (r.ok) { signedIn(r.data); open(); say(t().saved, 'ok'); setTimeout(close, 2500); return true; }
