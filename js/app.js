@@ -1644,7 +1644,10 @@
   document.addEventListener('source-spark', () => SourceCrystal.spark(1));   // debug panel: SPARK
 
   // How well the Source is, 0-100.
-  // The world sets the floor: 10 at its worst (-100), 38 at -46, 53 when neutral, 80 at its best.
+  // The world sets the floor: 80 x P^0.7, P = the mood's place on the gauge (0 at -100, 1 at +100):
+  // 0 at its worst, 10 at -90, 34 on an average day (-40), 49 when neutral, 80 at its best.
+  // (Until 29 Dec 2026 it was 10 + 70 x P^0.7; the mood's scale now bends and no longer reaches -100,
+  // so -100 is the dead Source, 0%.)
   // Shared calm closes part of the gap that is left above the floor, the first minutes counting
   // most: 250 minutes close 29% of it, 600 close half, 1,800 three quarters, 3,000 83%.
   // (CALM_HALF = the count that closes half the gap; lower it and calm weighs more.)
@@ -1653,7 +1656,7 @@
   const CALM_HALF = 600;
   // Every visitor sees the same reading: nothing is added for a visitor's own minutes.
   function sourceReading(world, calmMinutes) {
-    const floor = 10 + 70 * Math.pow((world + 100) / 200, 0.7);
+    const floor = 80 * Math.pow((world + 100) / 200, 0.7);
     const lift = (100 - floor) * calmMinutes / (calmMinutes + CALM_HALF);
     return Math.min(99, Math.round(floor + lift));
   }
