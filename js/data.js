@@ -288,6 +288,6 @@ const SOURCE_MONITOR = {
     ] },
   // opening: the story's own sitters. For the first 24 hours after the room opens, this many minutes
   // given in the room (each weighing roomWeight remote minutes, as in the hub) are added to the real
-  // count, so the photo pinned that day ("It is brighter today") holds; then they fade like real minutes
+  // count, so the Source is brighter on the day the last photo (people sitting with it) is pinned; then they fade like real minutes
   live: { world: -38, calm: 1204, calmMax: 3000, opening: { roomMinutes: 50, roomWeight: 5 }, status: 'LIVE — SITE FEED', action: 'ADD ONE MINUTE OF SHARED CALM', feed: 'Sit quietly. Breathe slowly for one minute. The Source hears you from anywhere.' }
 };
