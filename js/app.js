@@ -1644,21 +1644,25 @@
   document.addEventListener('source-spark', () => SourceCrystal.spark(1));   // debug panel: SPARK
 
   // How well the Source is, 0-100.
-  // The world sets the floor: 80 x P^0.7, P = the mood's place on the gauge (0 at -100, 1 at +100):
+  // The world sets the level: 80 x P^0.7, P = the mood's place on the gauge (0 at -100, 1 at +100):
   // 0 at its worst, 10 at -90, 34 on an average day (-40), 49 when neutral, 80 at its best.
   // (Until 29 Dec 2026 it was 10 + 70 x P^0.7; the mood's scale now bends and no longer reaches -100,
   // so -100 is the dead Source, 0%.)
-  // Shared calm closes part of the gap that is left above the floor, the first minutes counting
-  // most: 250 minutes close 29% of it, 600 close half, 1,800 three quarters, 3,000 83%.
-  // (CALM_HALF = the count that closes half the gap; lower it and calm weighs more.)
+  // Shared calm adds points on top of that level: 4 x the cube root of the count. The first minutes
+  // count most (10 minutes add 9 points, 100 add 19), and it keeps climbing: 600 add 34, 1,000 add 40,
+  // 2,000 add 50, so a neutral mood reaches 100% at about 2,000 minutes and +30 at about 1,060.
+  // Calm adds the same points whatever the mood, so a better mood always reads higher, and calm alone
+  // cannot take a dark day to the top (-70 with 2,000 minutes reads 72%). The user's choice of
+  // 29 Dec 2026; before, calm closed a share of the gap to 100% (CALM_HALF) and every mood ended
+  // near the same top.
   // `calmMinutes` is the effective count: a minute loses half its weight every 24 hours, and a
   // minute given in the room weighs five given from afar — both are the feed's job.
-  const CALM_HALF = 600;
+  const CALM_POINTS = 4;
   // Every visitor sees the same reading: nothing is added for a visitor's own minutes.
   function sourceReading(world, calmMinutes) {
-    const floor = 80 * Math.pow((world + 100) / 200, 0.7);
-    const lift = (100 - floor) * calmMinutes / (calmMinutes + CALM_HALF);
-    return Math.min(99, Math.round(floor + lift));
+    const level = 80 * Math.pow((world + 100) / 200, 0.7);
+    const lift = CALM_POINTS * Math.cbrt(Math.max(0, calmMinutes));
+    return Math.min(100, Math.round(level + lift));
   }
 
   // ===== THE SOURCE HUB =====
