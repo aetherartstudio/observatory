@@ -32,7 +32,7 @@ const Signin = (function () {
       email: 'email address',
       news: 'Also send me news from the Kanaputz world.',
       privacyLink: 'What happens to my address?',
-      privacy: 'Kanaputz is a project of 以太藝術有限公司, Taipei, Taiwan, which uses your address to keep your progress and to tell you when new content arrives. News about the Kanaputz world is sent only if you tick the box. Every mail has a link that stops them.',
+      privacy: 'Kanaputz is a project of 以太藝術有限公司, Taipei, Taiwan, which uses your address to keep your progress and to tell you when new content arrives. News about the Kanaputz world is sent only if you tick the box. Every mail has a link that stops them. Questions, or to have your data deleted: hello@kanaputz.com.',
       save: 'SAVE MY PROGRESS',
       later: 'Not now',
       bad: 'Please check the email address.',
