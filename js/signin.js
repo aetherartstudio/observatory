@@ -189,6 +189,7 @@ const Signin = (function () {
     q('.signin-title').textContent = x.title;
     q('.signin-why').textContent = x.why.replace('{where}', inApp ? x.inApp.replace('{app}', inApp) : x.here);
     q('.signin-offer').textContent = x.offer;
+    q('.signin-offer').hidden = false;
     q('.signin-email').placeholder = x.email;
     q('.signin-email').setAttribute('aria-label', x.email);
     q('.signin-news span').textContent = x.news;
@@ -281,7 +282,8 @@ const Signin = (function () {
       ? (mem.email ? x.doneWhy.replace('{email}', mem.email) : x.doneWhyBare)
       : (mem.email ? x.backAs.replace('{email}', mem.email) : x.backAsBare) + ' '
         + x.backLoaded;
-    q('.signin-offer').textContent = x.doneOffer;
+    q('.signin-offer').textContent = back ? '' : x.doneOffer;   // a returning visitor knows how it works
+    q('.signin-offer').hidden = back;
     q('.signin-save').textContent = x.doneOk;
     say('');
     q('.signin-save').focus();
