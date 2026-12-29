@@ -5,6 +5,12 @@
 // Waves unlock purely on elapsed time since LAUNCH_DATE; inside
 // each wave, individual items drip in on per-item `releaseDay`
 // offsets. No engagement thresholds, no accounts.
+//
+// THE PERSONAL CLOCK (Dec 2026): the story has fixed days (day 0 = launch) and every
+// entry belongs to its story day for good. A visitor who follows from launch gets one
+// story day per real day. A visitor whose first visit comes later starts on story day 0
+// all the same and moves through the same days faster, until they reach the day the
+// live story is on: see paceFor(). Nobody ever sees content before its real date.
 // localStorage keeps only cosmetic, loss-tolerant flags
 // (UV lamp found/used, safe opened, first-visit markers).
 //
@@ -46,8 +52,11 @@ const WaveSystem = (function() {
     safeOpened: false,    // entered the right combination
     safeKey: null,        // key derived from that combination — decrypts the dossier
     liveEntryShown: false, // the one-time "live typing" terminal moment
+    firstVisit: null,     // when this browser first opened the desk (ms) — sets the personal clock
     debugOverride: null,
-    debugDay: null        // debug only: day inside the previewed wave (null = whole wave)
+    debugDay: null,       // debug only: day inside the previewed wave (null = whole wave)
+    debugJoin: null,      // debug only: pretend the first visit was on this story day…
+    debugSince: 0         // …and that this many real days have passed since
   };
 
   // Feature availability per wave (v12)
@@ -58,9 +67,56 @@ const WaveSystem = (function() {
   };
 
   // ===== TIME =====
+  const DAY_MS = 86400000;
+  const OPENING_DAY = Math.round((GALLERY_DATE - LAUNCH_DATE) / DAY_MS);  // story day the Source room opens
+  const STORY_END = OPENING_DAY + 1;   // number of story days (35): the last content drop is on OPENING_DAY
+  const MAX_SPEED = 3.5;               // story days per real day, at most
+  const MAX_CATCHUP = 7;               // real days, unless MAX_SPEED makes it longer
+
+  // The pace of a visitor whose first visit came `delay` story days after launch:
+  // the catch-up takes half the delay, rounded up to a whole day, 7 days at most; it ends on
+  // the day the live story will have reached by then (never past the end of the story).
+  // Never faster than 3.5 story days per real day: from a delay of 18 days the speed stays
+  // there and the catch-up takes longer — 8 days for a delay of 20, 10 days at most.
+  function paceFor(delay) {
+    if (!(delay > 0)) return { catchUp: 0, speed: 1 };
+    let catchUp = Math.min(MAX_CATCHUP, Math.ceil(delay / 2));
+    let speed = Math.min(delay + catchUp, STORY_END) / catchUp;
+    if (speed > MAX_SPEED) {
+      speed = MAX_SPEED;
+      catchUp = Math.min(delay / (MAX_SPEED - 1), STORY_END / MAX_SPEED);
+    }
+    return { catchUp, speed };
+  }
+
+  // Where the live story and this visitor are, in story days (fractions included).
+  //   live  — the story day reached by a visitor who follows from launch
+  //   first — the live story day at this visitor's first visit (their delay)
+  //   story — the story day this visitor has reached: never ahead of `live`
+  function clock() {
+    let live, first;
+    if (state.debugJoin !== null) {
+      first = state.debugJoin;
+      live = first + state.debugSince;
+    } else {
+      const now = Date.now();
+      live = Math.max(0, (now - LAUNCH_DATE.getTime()) / DAY_MS);
+      first = Math.max(0, ((state.firstVisit || now) - LAUNCH_DATE.getTime()) / DAY_MS);
+    }
+    const pace = paceFor(first);
+    const since = Math.max(0, live - first);
+    const reached = pace.speed * since;
+    return {
+      live, first, since,
+      story: Math.min(live, reached),
+      caughtUp: reached >= live,
+      catchUp: pace.catchUp, speed: pace.speed
+    };
+  }
+
+  // Whole story days this visitor has reached — what every content gate runs on
   function daysSinceLaunch() {
-    const diff = Date.now() - LAUNCH_DATE.getTime();
-    return Math.max(0, Math.floor(diff / 86400000));
+    return Math.floor(clock().story + 1e-9);
   }
 
   function timeGateMet(wave) {
@@ -82,7 +138,8 @@ const WaveSystem = (function() {
       const openDay = Math.round((GALLERY_DATE - LAUNCH_DATE) / 86400000) - TIME_GATES[MAX_WAVE];
       return state.debugOverride >= MAX_WAVE && (state.debugDay === null || state.debugDay >= openDay);
     }
-    return Date.now() >= GALLERY_DATE.getTime();
+    // by the visitor's own clock: the live view arrives when they reach the opening day
+    return clock().story >= OPENING_DAY;
   }
 
   // Hours since the Source room opened (negative before). Debug: the previewed day at midnight.
@@ -92,7 +149,8 @@ const WaveSystem = (function() {
       const openDay = Math.round((GALLERY_DATE - LAUNCH_DATE) / 86400000) - TIME_GATES[MAX_WAVE];
       return state.debugDay === null ? 0 : (state.debugDay - openDay) * 24;
     }
-    return (Date.now() - GALLERY_DATE.getTime()) / 3600000;
+    // real time, the same for every visitor: the Source's figures are shared
+    return (clock().live - OPENING_DAY) * 24;
   }
 
   // ===== LOCALSTORAGE (wrapped — in-app browsers may wipe or block) =====
@@ -110,6 +168,9 @@ const WaveSystem = (function() {
       state.safeKey = (typeof saved.safeKey === 'string') ? saved.safeKey : null;
       state.safeOpened = !!saved.safeOpened && !!state.safeKey;
       state.liveEntryShown = !!saved.liveEntryShown;
+      state.firstVisit = (typeof saved.firstVisit === 'number') ? saved.firstVisit : null;
+      state.debugJoin = (typeof saved.debugJoin === 'number') ? saved.debugJoin : null;
+      state.debugSince = (state.debugJoin !== null && typeof saved.debugSince === 'number') ? saved.debugSince : 0;
       state.debugOverride = (typeof saved.debugOverride === 'number') ? saved.debugOverride : null;
       state.debugDay = (state.debugOverride !== null && typeof saved.debugDay === 'number') ? saved.debugDay : null;
     } catch (err) {
@@ -126,8 +187,11 @@ const WaveSystem = (function() {
         safeOpened: state.safeOpened,
         safeKey: state.safeKey,
         liveEntryShown: state.liveEntryShown,
+        firstVisit: state.firstVisit,
         debugOverride: state.debugOverride,
-        debugDay: state.debugDay
+        debugDay: state.debugDay,
+        debugJoin: state.debugJoin,
+        debugSince: state.debugSince
       }));
     } catch (err) { /* storage unavailable — degrade gracefully */ }
   }
@@ -139,8 +203,12 @@ const WaveSystem = (function() {
     state.safeOpened = false;
     state.safeKey = null;
     state.liveEntryShown = false;
+    state.firstVisit = Date.now();   // a browser that forgot everything: a first visit again
     state.debugOverride = null;
     state.debugDay = null;
+    state.debugJoin = null;
+    state.debugSince = 0;
+    saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
   }
@@ -155,6 +223,7 @@ const WaveSystem = (function() {
   function setWaveDebug(n) {
     state.debugOverride = Math.max(1, Math.min(MAX_WAVE, n));
     state.debugDay = null;
+    state.debugJoin = null;
     // Back before the lamp is on the desk: it cannot have been found yet
     if (state.debugOverride < featureWaves.uvLampObject) {
       state.uvLampFound = false;
@@ -175,6 +244,7 @@ const WaveSystem = (function() {
 
   function setDayDebug(day) {
     if (state.debugOverride === null) state.debugOverride = getWave();
+    state.debugJoin = null;
     state.debugDay = (day === null) ? null
       : Math.max(0, Math.min(waveLength(state.debugOverride) - 1, day));
     saveState();
@@ -234,9 +304,23 @@ const WaveSystem = (function() {
     updateDebugPanel();
   }
 
+  // Debug: preview a late joiner. `join` = the story day of the first visit (null = off),
+  // `since` = real days gone by since then. Replaces the wave/day preview while it is on.
+  function setJoinDebug(join, since) {
+    state.debugOverride = null;
+    state.debugDay = null;
+    state.debugJoin = (join === null) ? null : Math.max(0, Math.min(99, Math.round(join)));
+    state.debugSince = (join === null) ? 0 : Math.max(0, Math.min(60, Math.round(since * 4) / 4));
+    saveState();
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
+    updateDebugPanel();
+  }
+
   function clearDebugOverride() {
     state.debugOverride = null;
     state.debugDay = null;
+    state.debugJoin = null;
+    state.debugSince = 0;
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
@@ -317,6 +401,18 @@ const WaveSystem = (function() {
         <button class="debug-action-btn" id="debug-day-all">ALL</button>
       </div>
       <div class="debug-day-info" id="debug-day-info"></div>
+      <div class="debug-days debug-join">
+        <span>JOIN DAY</span>
+        <button class="debug-action-btn" id="debug-join-prev" title="First visit one story day earlier (Shift: 5)">◀</button>
+        <span id="debug-join-label"></span>
+        <button class="debug-action-btn" id="debug-join-next" title="First visit one story day later (Shift: 5)">▶</button>
+        <span>+</span>
+        <button class="debug-action-btn" id="debug-since-prev" title="6 hours earlier (Shift: 1 day)">◀</button>
+        <span id="debug-since-label"></span>
+        <button class="debug-action-btn" id="debug-since-next" title="6 hours later (Shift: 1 day)">▶</button>
+        <button class="debug-action-btn" id="debug-join-off">OFF</button>
+      </div>
+      <div class="debug-day-info" id="debug-join-info"></div>
       <div class="debug-actions">
         <button class="debug-action-btn" id="debug-safe-toggle"></button>
         <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
@@ -331,7 +427,7 @@ const WaveSystem = (function() {
       </div>
       <div class="debug-info">
         <div>Clock wave: <span id="debug-wave-earned"></span> | Showing: <span id="debug-wave-num"></span></div>
-        <div>Days since launch: <span id="debug-days"></span> | Next gate: <span id="debug-time-gate"></span></div>
+        <div>Story day: <span id="debug-days"></span> | Next gate: <span id="debug-time-gate"></span></div>
         <div>Gallery live: <span id="debug-gallery"></span></div>
         <div>UV found: <span id="debug-uv-found">✗</span> | UV used: <span id="debug-uv">✗</span> | Safe: <span id="debug-safe-open">NO</span></div>
       </div>
@@ -346,6 +442,18 @@ const WaveSystem = (function() {
     document.getElementById('debug-day-prev').addEventListener('click', () => stepDayDebug(-1));
     document.getElementById('debug-day-next').addEventListener('click', () => stepDayDebug(1));
     document.getElementById('debug-day-all').addEventListener('click', () => setDayDebug(null));
+    // Late joiner preview: the story day of the first visit, and the real days gone by since
+    const join = (dJoin, dSince) => (e) => {
+      const on = state.debugJoin !== null;
+      const big = e.shiftKey;
+      setJoinDebug((on ? state.debugJoin : 0) + dJoin * (big ? 5 : 1),
+                   (on ? state.debugSince : 0) + dSince * (big ? 1 : 0.25));
+    };
+    document.getElementById('debug-join-prev').addEventListener('click', join(-1, 0));
+    document.getElementById('debug-join-next').addEventListener('click', join(1, 0));
+    document.getElementById('debug-since-prev').addEventListener('click', join(0, -1));
+    document.getElementById('debug-since-next').addEventListener('click', join(0, 1));
+    document.getElementById('debug-join-off').addEventListener('click', () => setJoinDebug(null, 0));
     // [ and ] step a day while the panel is open (works inside a detail view too)
     document.addEventListener('keydown', (e) => {
       if (!panel.classList.contains('visible')) return;
@@ -375,7 +483,23 @@ const WaveSystem = (function() {
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     set('debug-wave-earned', computeWaveFromClock());
     set('debug-wave-num', getWave() + (state.debugOverride !== null ? ' (override)' : ''));
-    set('debug-days', daysSinceLaunch());
+    const c = clock();
+    const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+    set('debug-days', daysSinceLaunch() + ' (live story: day ' + Math.floor(c.live + 1e-9) + ')');
+    set('debug-join-label', state.debugJoin === null ? 'off' : String(state.debugJoin));
+    set('debug-since-label', state.debugJoin === null ? '—' : state.debugSince + ' d');
+    // which wave and day of that wave a story day falls in
+    const where = (day) => {
+      let w = 1;
+      for (let i = 2; i <= MAX_WAVE; i++) if (day >= TIME_GATES[i]) w = i;
+      return 'W' + w + ' day ' + (day - TIME_GATES[w]);
+    };
+    set('debug-join-info',
+      (c.first > 0
+        ? 'Catch-up ' + f1(c.catchUp) + ' d at ' + (Math.round(c.speed * 100) / 100) + ' story days/day'
+        : 'No delay: one story day per day')
+      + ' — visitor on story day ' + f1(c.story) + ' (' + where(Math.floor(c.story + 1e-9)) + ')'
+      + (c.caughtUp ? ', live' : ', live story on day ' + f1(c.live)));
     const clockWave = computeWaveFromClock();
     if (clockWave >= MAX_WAVE) {
       set('debug-time-gate', 'ALL OPEN');
@@ -442,20 +566,28 @@ const WaveSystem = (function() {
   // ===== INITIALIZATION =====
   document.addEventListener('DOMContentLoaded', () => {
     loadState();
+    if (!state.firstVisit) { state.firstVisit = Date.now(); saveState(); }
     createDebugPanel();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
 
     // Re-check the clock every minute — a wave or drip that unlocks
     // mid-session appears without a reload (subtle notification via app.js).
     let lastWave = getWave();
+    let lastDay = daysSinceLaunch();
     setInterval(() => {
-      if (state.debugOverride !== null) return;
+      if (state.debugOverride !== null || state.debugJoin !== null) return;
       const w = computeWaveFromClock();
+      const day = daysSinceLaunch();
       if (w !== lastWave) {
         const prev = lastWave;
         lastWave = w;
+        lastDay = day;
         document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: w } }));
         document.dispatchEvent(new CustomEvent('waveunlock', { detail: { wave: w, previousWave: prev } }));
+      } else if (day !== lastDay) {
+        // a new story day inside the wave (every few hours for a visitor who is catching up)
+        lastDay = day;
+        document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: w } }));
       }
       updateDebugPanel();
     }, 60000);
@@ -478,6 +610,9 @@ const WaveSystem = (function() {
     toggleDebugPanel,
     getItemAgeDays,
     setDay: setDayDebug,
-    stepDay: stepDayDebug
+    stepDay: stepDayDebug,
+    getClock: clock,
+    paceFor,
+    setJoin: setJoinDebug
   };
 })();

@@ -28,6 +28,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - 5 waves, offsets from `LAUNCH_DATE`: +0 / +12 / +20 / +27 / +32 days (Wave 1 lasts 12 days — it was 14 until Dec 2026 —, Wave 2 lasts 8, Wave 3 7, Wave 4 5)
   (W1 "They are everywhere — and they have names" · W2 "Something is wrong" ·
   W3 "Converging on Taipei" · W4 "The Source is in Shilin" · W5 "The full picture")
+- THE PERSONAL CLOCK (`clock()` / `paceFor()` in waves.js): the story has fixed days and every visitor starts on story day 0 at their first visit (`firstVisit`, kept in localStorage). A visitor who follows from launch gets one story day per real day; a late one catches up in half their delay, rounded up, 7 days at most, never faster than 3.5 story days per real day (so up to 10 days), and never gets ahead of the live story. Every content gate runs on the visitor's story day (`daysSinceLaunch()`), also the arrival of the live view on Monitor C; only the Source's figures stay shared and real. `WaveSystem.getClock()` gives `{ live, first, story, caughtUp, catchUp, speed }`
 - Every content item carries `{ wave, releaseDay }` — releaseDay drips it in N days
   after its wave starts, so the desk keeps changing between waves
 - `LAUNCH_DATE` is a placeholder future date until go-live: organic visitors see
@@ -37,7 +38,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
   Source room. THE STORY HAS NO GALLERY: the Source is a third-floor room, the W5 map dot
   gives the address only (3F, No. 72, Wenlin Rd, Shilin), never a venue name
 - localStorage (`kanaputz_observatory_state`) keeps ONLY cosmetic flags:
-  uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown. Safe to lose (in-app browsers wipe it)
+  uvLampFound / uvLampUsed / safeOpened (+ safeKey) / liveEntryShown, and `firstVisit`, which sets the personal clock (lost = the visitor starts again from day 0). Safe to lose (in-app browsers wipe it)
 - Feature waves: safe + working dial from W1, real dossier from W3 (`safeDossier`;
   opened earlier the safe holds `SAFE_TEASER`), sourceMonitor W5, Shilin zoom W3, UV lamp object appears W3 (`uvLampObject`) — W1–2 use the desk art
   without the torch (`room-bg_no-lamp.webp`), W3+ `room-bg-lamp.webp`; bump `ROOM_V` in app.js and the `?v=` in
@@ -54,7 +55,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v28.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v30.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -154,6 +155,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Shows:** Red dashed outlines on all zones, purple outline on UV lamp, wave control panel
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
 - **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button toggles the safe (first open asks for the combination — there is no bypass)
+- **JOIN DAY:** previews a late joiner: ◀ ▶ set the story day of the first visit, the second ◀ ▶ the real time gone by since (6 hours a click; Shift = 5 days / 1 day), OFF leaves it. The line below gives the catch-up time, the speed and the story day reached
 - **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
 - **SOURCE slider:** forces the Source reading on Monitor C (0–100, instant); AUTO releases it; SPARK sends one wave of brightness up the Source. Light colour follows the reading: 0–20 ember red, 20–40 amber, 40–60 blue, 60–80 violet, 80+ white
 - **New on the board:** items released in the last 3 days carry `.newly-pinned` and pulse (paper + pin, never the item itself); off under the UV lamp and in ALL mode
