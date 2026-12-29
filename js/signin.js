@@ -67,9 +67,7 @@ const Signin = (function () {
       backTitle: 'Welcome back',
       backAs: 'You are signed in again as {email}.',
       backAsBare: 'You are signed in again.',
-      doneKnown: 'Your saved progress is here: {n} entries you opened on other devices are now marked as opened.',
-      doneKnownOne: 'Your saved progress is here: 1 entry you opened on another device is now marked as opened.',
-      doneKnownNone: 'Your saved progress is here. Nothing new came from your other devices.',
+      backLoaded: 'Your saved progress is loaded.',
       doneOffer: 'On another phone or computer, press SIGN IN there and use the same email address.',
       doneOk: 'OK',
       failed: 'That did not work. Please try again in a moment.',
@@ -283,7 +281,7 @@ const Signin = (function () {
     q('.signin-why').textContent = !back
       ? (mem.email ? x.doneWhy.replace('{email}', mem.email) : x.doneWhyBare)
       : (mem.email ? x.backAs.replace('{email}', mem.email) : x.backAsBare) + ' '
-        + (j.added > 1 ? x.doneKnown.replace('{n}', j.added) : j.added === 1 ? x.doneKnownOne : x.doneKnownNone);
+        + x.backLoaded;
     q('.signin-offer').textContent = x.doneOffer;
     q('.signin-save').textContent = x.doneOk;
     say('');
