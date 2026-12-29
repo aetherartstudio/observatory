@@ -36,13 +36,13 @@ const WaveSystem = (function() {
   // to preview any wave.
   const REAL_LAUNCH = new Date('2027-12-31T00:00:00Z');
 
-  // REHEARSAL (testing before launch): a browser can be given its own launch date in the
-  // past, so that the story clock really runs on it — first visit, catch-up, countdown,
-  // and the first-visit date travelling between signed-in devices. Set from the debug
-  // panel (REHEARSE, which makes the JOIN DAY preview real) or by opening the site with
-  // ?rehearse=<ms> (the link the panel gives for a second device); ?rehearse=off ends it.
-  // Kept in localStorage `kanaputz_rehearsal`. Visitors never have it.
+  // THE TEST CLOCK (testing before launch, debug panel): a browser can be given its own launch
+  // date in the past, so that the story clock really runs on it — first visit, catch-up,
+  // countdown, account. Kept in localStorage `kanaputz_rehearsal` (ms); a signed-in browser
+  // shares it with its account (js/signin.js), so every device of that account follows.
+  // ?rehearse=<ms> in the address sets it too, ?rehearse=off ends it. Visitors never have it.
   const REHEARSAL_KEY = 'kanaputz_rehearsal';
+  const REHEARSAL_DIRTY = 'kanaputz_rehearsal_dirty';   // changed here, not yet told to the account
   (function readRehearsalLink() {
     try {
       const url = new URL(location.href);
@@ -54,18 +54,27 @@ const WaveSystem = (function() {
       history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch (e) { /* ignore */ }
   })();
-  const REHEARSAL = (function () {
+  let rehearsal = (function () {
     try {
       const v = Number(localStorage.getItem(REHEARSAL_KEY));
-      return (v > 0 && v < Date.now()) ? v : null;
+      return (v > 0 && v <= Date.now()) ? v : null;
     } catch (e) { return null; }
   })();
-  const LAUNCH_DATE = REHEARSAL ? new Date(REHEARSAL) : REAL_LAUNCH;
+  let LAUNCH_DATE = rehearsal ? new Date(rehearsal) : REAL_LAUNCH;
 
   // Gallery opening day (Week 12). Flips the Source Monitor from
   // installation footage to the live crystal feed. Adjust to the real
   // date once the Gallery team fixes it.
-  const GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 34 * 86400000);
+  let GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 34 * 86400000);
+  function setLaunch(ms) {
+    rehearsal = (ms > 0) ? Math.round(ms) : null;
+    LAUNCH_DATE = rehearsal ? new Date(rehearsal) : REAL_LAUNCH;
+    GALLERY_DATE = new Date(LAUNCH_DATE.getTime() + 34 * 86400000);
+    try {
+      if (rehearsal) localStorage.setItem(REHEARSAL_KEY, String(rehearsal));
+      else localStorage.removeItem(REHEARSAL_KEY);
+    } catch (e) { /* ignore */ }
+  }
 
   // Time gates: days since LAUNCH_DATE for each wave. Wave 1 lasts 12 days (it was 14 until
   // Dec 2026: two empty days were removed, so every later wave starts two days earlier)
@@ -82,9 +91,6 @@ const WaveSystem = (function() {
     lastDay: null,        // the story day reached at the previous visit — "new since your last visit"
     debugOverride: null,
     debugDay: null,       // debug only: day inside the previewed wave (null = whole wave)
-    debugJoin: null,      // debug only: pretend the first visit was on this story day…
-    debugSince: 0,        // …and that this many real days have passed since
-    debugPrevDay: null    // debug only: the story day at the step before (the "last visit")
   };
 
   // Feature availability per wave (v12)
@@ -122,15 +128,9 @@ const WaveSystem = (function() {
   //   first — the live story day at this visitor's first visit (their delay)
   //   story — the story day this visitor has reached: never ahead of `live`
   function clock() {
-    let live, first;
-    if (state.debugJoin !== null) {
-      first = state.debugJoin;
-      live = first + state.debugSince;
-    } else {
-      const now = Date.now();
-      live = Math.max(0, (now - LAUNCH_DATE.getTime()) / DAY_MS);
-      first = Math.max(0, ((state.firstVisit || now) - LAUNCH_DATE.getTime()) / DAY_MS);
-    }
+    const now = Date.now();
+    const live = Math.max(0, (now - LAUNCH_DATE.getTime()) / DAY_MS);
+    const first = Math.max(0, ((state.firstVisit || now) - LAUNCH_DATE.getTime()) / DAY_MS);
     const pace = paceFor(first);
     const since = Math.max(0, live - first);
     const reached = pace.speed * since;
@@ -198,8 +198,6 @@ const WaveSystem = (function() {
       state.liveEntryShown = !!saved.liveEntryShown;
       state.firstVisit = (typeof saved.firstVisit === 'number') ? saved.firstVisit : null;
       state.lastDay = (typeof saved.lastDay === 'number') ? saved.lastDay : null;
-      state.debugJoin = (typeof saved.debugJoin === 'number') ? saved.debugJoin : null;
-      state.debugSince = (state.debugJoin !== null && typeof saved.debugSince === 'number') ? saved.debugSince : 0;
       state.debugOverride = (typeof saved.debugOverride === 'number') ? saved.debugOverride : null;
       state.debugDay = (state.debugOverride !== null && typeof saved.debugDay === 'number') ? saved.debugDay : null;
     } catch (err) {
@@ -219,9 +217,7 @@ const WaveSystem = (function() {
         firstVisit: state.firstVisit,
         lastDay: state.lastDay,
         debugOverride: state.debugOverride,
-        debugDay: state.debugDay,
-        debugJoin: state.debugJoin,
-        debugSince: state.debugSince
+        debugDay: state.debugDay
       }));
     } catch (err) { /* storage unavailable — degrade gracefully */ }
   }
@@ -240,8 +236,6 @@ const WaveSystem = (function() {
     saveOpened();
     state.debugOverride = null;
     state.debugDay = null;
-    state.debugJoin = null;
-    state.debugSince = 0;
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
@@ -257,7 +251,6 @@ const WaveSystem = (function() {
   function setWaveDebug(n) {
     state.debugOverride = Math.max(1, Math.min(MAX_WAVE, n));
     state.debugDay = null;
-    state.debugJoin = null;
     // Back before the lamp is on the desk: it cannot have been found yet
     if (state.debugOverride < featureWaves.uvLampObject) {
       state.uvLampFound = false;
@@ -278,7 +271,6 @@ const WaveSystem = (function() {
 
   function setDayDebug(day) {
     if (state.debugOverride === null) state.debugOverride = getWave();
-    state.debugJoin = null;
     state.debugDay = (day === null) ? null
       : Math.max(0, Math.min(waveLength(state.debugOverride) - 1, day));
     saveState();
@@ -354,15 +346,19 @@ const WaveSystem = (function() {
   function saveOpened() {
     try { localStorage.setItem(OPENED_KEY, JSON.stringify([...opened])); } catch (e) { /* ignore */ }
   }
-  const isOpened = (uid) => opened.has(uid);
+  // While the debug panel shows one wave or day (a look at the content, not a visit), what is
+  // opened is remembered only until the look ends: never saved, never sent to the account.
+  let lookOpened = new Set();
+  const isOpened = (uid) => opened.has(uid) || lookOpened.has(uid);
   // One identifier or a list. Fires `kanaputz:opened` on document when something was added.
   function markOpened(uids) {
     let added = false;
+    const into = (state.debugOverride !== null) ? lookOpened : opened;
     [].concat(uids).forEach(u => {
-      if (typeof u === 'string' && u && !opened.has(u)) { opened.add(u); added = true; }
+      if (typeof u === 'string' && u && !isOpened(u)) { into.add(u); added = true; }
     });
     if (!added) return;
-    saveOpened();
+    if (into === opened) saveOpened();
     document.dispatchEvent(new CustomEvent('kanaputz:opened'));
   }
   // A signed-in visitor's progress, as the account service holds it: the earliest first
@@ -382,14 +378,11 @@ const WaveSystem = (function() {
       updateDebugPanel();
     }
   }
-  // A signed-in browser's account must forget too, or its list comes back at the next sync:
-  // `kanaputz_forget` is the note js/signin.js reads (kept until the service has answered).
   function forgetOpened() {
     opened = new Set();
+    lookOpened = new Set();
     saveOpened();
-    try { localStorage.setItem('kanaputz_forget', '1'); } catch (e) { /* ignore */ }
     document.dispatchEvent(new CustomEvent('kanaputz:opened'));
-    document.dispatchEvent(new CustomEvent('kanaputz:forgotten'));
   }
 
   // ===== THE STRIP: what is new, and when the next content comes =====
@@ -426,11 +419,11 @@ const WaveSystem = (function() {
   //              (null once everything has been released)
   function getStrip() {
     if (state.debugOverride !== null) return null;
-    if (state.debugJoin === null && Date.now() < LAUNCH_DATE.getTime()) return null;
+    if (Date.now() < LAUNCH_DATE.getTime()) return null;
     const c = clock();
     const today = Math.floor(c.story + 1e-9);
     const src = stripSources();
-    const since = (state.debugJoin !== null) ? state.debugPrevDay : prevDay;
+    const since = prevDay;
     const fresh = {};
     let next = null;
     Object.keys(src).forEach(k => {
@@ -453,49 +446,81 @@ const WaveSystem = (function() {
 
   // Debug: preview a late joiner. `join` = the story day of the first visit (null = off),
   // `since` = real days gone by since then. Replaces the wave/day preview while it is on.
-  // Debug: make the JOIN DAY preview real on this browser — the launch date moves into the
-  // past and the first visit is set accordingly, so the real clock gives the same story day.
-  // The page reloads. Pressed again (END REHEARSAL), the browser returns to the real launch date.
-  function toggleRehearsal() {
-    try {
-      if (REHEARSAL) {
-        localStorage.removeItem(REHEARSAL_KEY);
-        state.firstVisit = Date.now();
-      } else {
-        if (state.debugJoin === null) return;
-        const now = Date.now();
-        localStorage.setItem(REHEARSAL_KEY, String(Math.round(now - (state.debugJoin + state.debugSince) * DAY_MS)));
-        state.firstVisit = Math.round(now - state.debugSince * DAY_MS);
-      }
-      state.debugJoin = null; state.debugSince = 0; state.debugOverride = null; state.debugDay = null; state.debugPrevDay = null;
-      state.lastDay = null;
-      saveState();
-      // a rehearsal is a fresh test: nothing opened, here and on the account
-      opened = new Set();
-      saveOpened();
-      localStorage.setItem('kanaputz_forget', '1');
-      location.reload();
-    } catch (e) { /* ignore */ }
+  // ===== THE TEST CLOCK (debug panel) =====
+  // { join, since }: the story day of the first visit and the days gone by since — null when
+  // the real launch date applies.
+  function getTestClock() {
+    if (!rehearsal) return null;
+    const now = Date.now();
+    const fv = state.firstVisit || now;
+    return { join: Math.max(0, (fv - rehearsal) / DAY_MS), since: Math.max(0, (now - fv) / DAY_MS) };
   }
-
-  function setJoinDebug(join, since) {
-    // stepping forward in time on the same joining day: the step before counts as the last visit
-    const sameJoin = state.debugJoin !== null && join !== null && Math.round(join) === state.debugJoin;
-    state.debugPrevDay = (sameJoin && since > state.debugSince) ? daysSinceLaunch() : null;
+  // Sets it: the game started `join` days before this visitor's first visit, and `since` days
+  // have gone by since that visit. Both are made real by moving the launch date and the first
+  // visit into the past — like setting the computer's clock forward, without touching it.
+  // join === null: back to the real launch date, a first visit again.
+  function setTestClock(join, since) {
+    const now = Date.now();
+    const before = getTestClock();
     state.debugOverride = null;
     state.debugDay = null;
-    state.debugJoin = (join === null) ? null : Math.max(0, Math.min(99, Math.round(join)));
-    state.debugSince = (join === null) ? 0 : Math.max(0, Math.min(60, Math.round(since * 4) / 4));
+    lookOpened = new Set();
+    if (join === null) {
+      setLaunch(null);
+      state.firstVisit = now;
+      prevDay = null;
+    } else {
+      join = Math.max(0, Math.min(99, Math.round(join)));
+      since = Math.max(0, Math.min(60, Math.round(since * 4) / 4));
+      // time moved forward on the same joining day: the moment before counts as the last visit
+      const forward = before && Math.round(before.join) === join && since > before.since;
+      prevDay = forward ? daysSinceLaunch() : null;
+      state.firstVisit = Math.round(now - since * DAY_MS);
+      setLaunch(now - (join + since) * DAY_MS);
+    }
+    state.lastDay = daysSinceLaunch();
+    try {
+      localStorage.setItem(REHEARSAL_DIRTY, String(now) + '.' + Math.random().toString(36).slice(2, 8));   // one mark per change
+      sessionStorage.setItem('kanaputz_prev_day', prevDay === null ? '' : String(prevDay));
+    } catch (e) { /* ignore */ }
+    saveState();
+    document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
+    document.dispatchEvent(new CustomEvent('kanaputz:testclock'));
+    updateDebugPanel();
+  }
+  // The account's test clock arrives on this browser (js/signin.js): taken as it is
+  function adoptTestClock(launchMs, firstVisitMs) {
+    setLaunch(launchMs > 0 ? launchMs : null);
+    if (typeof firstVisitMs === 'number' && firstVisitMs > 0) state.firstVisit = firstVisitMs;
+    state.lastDay = daysSinceLaunch();
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
   }
 
+  // START OVER (debug panel): this browser forgets everything — progress, safe, lamp, sign-in,
+  // test clock — and the account it is signed in with is deleted on the server. The language stays.
+  async function startOver() {
+    const signed = (typeof Signin !== 'undefined') && Signin.isSignedIn && Signin.isSignedIn();
+    const text = 'START OVER\n\nThis browser forgets everything: what was opened, the safe, the lamp, the sign-in and the test clock.\n\n'
+      + (signed ? 'The account this browser is signed in with is deleted on the server: its address and its progress.'
+                : 'This browser is not signed in, so nothing is deleted on the server. To delete an account, sign in with its address first, then press START OVER.');
+    if (!window.confirm(text)) return;
+    if (signed) {
+      const done = await Signin.erase();
+      if (!done && !window.confirm('The account could not be deleted on the server (no connection, or the service has not been updated). Clear this browser anyway?')) return;
+    }
+    try {
+      Object.keys(localStorage).filter(k => k.indexOf('kanaputz_') === 0 && k !== 'kanaputz_lang').forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem('kanaputz_prev_day');
+    } catch (e) { /* ignore */ }
+    location.reload();
+  }
+
   function clearDebugOverride() {
     state.debugOverride = null;
     state.debugDay = null;
-    state.debugJoin = null;
-    state.debugSince = 0;
+    lookOpened = new Set();
     saveState();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave(), debug: true } }));
     updateDebugPanel();
@@ -556,39 +581,40 @@ const WaveSystem = (function() {
     panel.id = 'wave-debug-panel';
     panel.className = 'wave-debug-panel';
     panel.innerHTML = `
-      <div class="debug-title">WAVE CONTROL (v12 — time-only)</div>
+      <div class="debug-title">TEST PANEL</div>
+      <div class="debug-section">1 · TEST AS A VISITOR <span>real: kept, and shared with your account</span></div>
+      <div class="debug-days">
+        <span>JOINED ON DAY</span>
+        <button class="debug-action-btn" id="debug-join-prev" title="First visit one story day earlier (Shift: 5)">◀</button>
+        <span id="debug-join-label"></span>
+        <button class="debug-action-btn" id="debug-join-next" title="First visit one story day later (Shift: 5)">▶</button>
+      </div>
+      <div class="debug-days">
+        <span>TIME SINCE</span>
+        <button class="debug-action-btn" id="debug-since-prev" title="Clock 6 hours back (Shift: 1 day)">◀</button>
+        <span id="debug-since-label"></span>
+        <button class="debug-action-btn" id="debug-since-next" title="Clock 6 hours forward (Shift: 1 day)">▶</button>
+        <button class="debug-action-btn" id="debug-join-off" title="End the test: the real launch date applies again">REAL DATE</button>
+      </div>
+      <div class="debug-day-info" id="debug-join-info"></div>
+      <div class="debug-section">2 · LOOK AT ONE DAY <span>content check: nothing is kept</span></div>
       <div class="debug-waves">
+        <span>WAVE</span>
         ${[1,2,3,4,5].map(w => `<button class="debug-wave-btn" data-wave="${w}">${w}</button>`).join('')}
       </div>
       <div class="debug-days">
         <button class="debug-action-btn" id="debug-day-prev" title="Previous day ( [ )">◀</button>
         <span id="debug-day-label"></span>
         <button class="debug-action-btn" id="debug-day-next" title="Next day ( ] )">▶</button>
-        <button class="debug-action-btn" id="debug-day-all">ALL</button>
+        <button class="debug-action-btn" id="debug-day-all" title="The whole wave">ALL</button>
+        <button class="debug-action-btn" id="debug-organic" title="Stop looking: back to the visit of part 1">END LOOK</button>
       </div>
       <div class="debug-day-info" id="debug-day-info"></div>
-      <div class="debug-days debug-join">
-        <span>JOIN DAY</span>
-        <button class="debug-action-btn" id="debug-join-prev" title="First visit one story day earlier (Shift: 5)">◀</button>
-        <span id="debug-join-label"></span>
-        <button class="debug-action-btn" id="debug-join-next" title="First visit one story day later (Shift: 5)">▶</button>
-        <span>+</span>
-        <button class="debug-action-btn" id="debug-since-prev" title="6 hours earlier (Shift: 1 day)">◀</button>
-        <span id="debug-since-label"></span>
-        <button class="debug-action-btn" id="debug-since-next" title="6 hours later (Shift: 1 day)">▶</button>
-        <button class="debug-action-btn" id="debug-join-off">OFF</button>
-      </div>
-      <div class="debug-day-info" id="debug-join-info"></div>
-      <div class="debug-days">
-        <button class="debug-action-btn" id="debug-rehearse" title="Make the JOIN DAY above real on this browser: the story clock runs from a launch date in the past"></button>
-      </div>
-      <div class="debug-day-info debug-rehearse-info" id="debug-rehearse-info"></div>
+      <div class="debug-section">3 · TOOLS</div>
       <div class="debug-actions">
         <button class="debug-action-btn" id="debug-safe-toggle"></button>
         <button class="debug-action-btn" id="debug-signin" title="Open the sign-in card (Shift: as in the TikTok browser)">SIGN-IN CARD</button>
-        <button class="debug-action-btn" id="debug-unopen" title="Forget what was opened: everything glows again">UNOPEN</button>
-        <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
-        <button class="debug-action-btn debug-reset" id="debug-reset">✕ RESET</button>
+        <button class="debug-action-btn debug-reset" id="debug-reset" title="This browser forgets everything, and its account is deleted on the server">START OVER</button>
       </div>
       <div class="debug-source">
         <span>SOURCE</span>
@@ -614,19 +640,18 @@ const WaveSystem = (function() {
     document.getElementById('debug-day-prev').addEventListener('click', () => stepDayDebug(-1));
     document.getElementById('debug-day-next').addEventListener('click', () => stepDayDebug(1));
     document.getElementById('debug-day-all').addEventListener('click', () => setDayDebug(null));
-    // Late joiner preview: the story day of the first visit, and the real days gone by since
+    // The test clock: the story day of the first visit, and the time gone by since
     const join = (dJoin, dSince) => (e) => {
-      const on = state.debugJoin !== null;
+      const t = getTestClock();
       const big = e.shiftKey;
-      setJoinDebug((on ? state.debugJoin : 0) + dJoin * (big ? 5 : 1),
-                   (on ? state.debugSince : 0) + dSince * (big ? 1 : 0.25));
+      setTestClock((t ? Math.round(t.join) : 0) + (t ? dJoin * (big ? 5 : 1) : 0),
+                   (t ? Math.round(t.since * 4) / 4 : 0) + (t ? dSince * (big ? 1 : 0.25) : 0));
     };
     document.getElementById('debug-join-prev').addEventListener('click', join(-1, 0));
     document.getElementById('debug-join-next').addEventListener('click', join(1, 0));
     document.getElementById('debug-since-prev').addEventListener('click', join(0, -1));
     document.getElementById('debug-since-next').addEventListener('click', join(0, 1));
-    document.getElementById('debug-join-off').addEventListener('click', () => setJoinDebug(null, 0));
-    document.getElementById('debug-rehearse').addEventListener('click', toggleRehearsal);
+    document.getElementById('debug-join-off').addEventListener('click', () => setTestClock(null, 0));
     // [ and ] step a day while the panel is open (works inside a detail view too)
     document.addEventListener('keydown', (e) => {
       if (!panel.classList.contains('visible')) return;
@@ -643,12 +668,11 @@ const WaveSystem = (function() {
     srcRange.addEventListener('input', () => setSource(parseInt(srcRange.value, 10)));
     document.getElementById('debug-source-auto').addEventListener('click', () => setSource(null));
     document.getElementById('debug-source-spark').addEventListener('click', () => document.dispatchEvent(new CustomEvent('source-spark')));
-    document.getElementById('debug-unopen').addEventListener('click', forgetOpened);
     document.getElementById('debug-signin').addEventListener('click', (e) => {
       if (typeof Signin !== 'undefined') Signin.open(e.shiftKey ? 'TikTok' : null);
     });
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
-    document.getElementById('debug-reset').addEventListener('click', resetState);
+    document.getElementById('debug-reset').addEventListener('click', startOver);
 
     updateDebugPanel();
   }
@@ -663,26 +687,25 @@ const WaveSystem = (function() {
     const c = clock();
     const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
     set('debug-days', daysSinceLaunch() + ' (live story: day ' + Math.floor(c.live + 1e-9) + ')');
-    set('debug-join-label', state.debugJoin === null ? 'off' : String(state.debugJoin));
-    set('debug-since-label', state.debugJoin === null ? '—' : state.debugSince + ' d');
     // which wave and day of that wave a story day falls in
     const where = (day) => {
       let w = 1;
       for (let i = 2; i <= MAX_WAVE; i++) if (day >= TIME_GATES[i]) w = i;
-      return 'W' + w + ' day ' + (day - TIME_GATES[w]);
+      return 'wave ' + w + ' day ' + (day - TIME_GATES[w]);
     };
-    set('debug-join-info',
-      (c.first > 0
-        ? 'Catch-up ' + f1(c.catchUp) + ' d at ' + (Math.round(c.speed * 100) / 100) + ' story days/day'
-        : 'No delay: one story day per day')
-      + ' — visitor on story day ' + f1(c.story) + ' (' + where(Math.floor(c.story + 1e-9)) + ')'
-      + (c.caughtUp ? ', live' : ', live story on day ' + f1(c.live)));
-    const day = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
-    set('debug-rehearse', REHEARSAL ? 'END REHEARSAL' : 'REHEARSE');
-    set('debug-rehearse-info', REHEARSAL
-      ? 'REHEARSAL: launch ' + day(REHEARSAL) + ' UTC, first visit ' + day(state.firstVisit || Date.now())
-        + ' UTC. On another device open: ' + location.origin + location.pathname + '?rehearse=' + REHEARSAL
-      : (state.debugJoin === null ? 'Set JOIN DAY, then REHEARSE makes it real on this browser.' : 'REHEARSE makes this joining date real on this browser.'));
+    const span = (d) => { const h = Math.round(d * 24); return Math.floor(h / 24) + ' d' + (h % 24 ? ' ' + (h % 24) + ' h' : ''); };
+    const t = getTestClock();
+    set('debug-join-label', t ? String(Math.round(t.join)) : 'off');
+    set('debug-since-label', t ? span(t.since) : '—');
+    const strip = t ? getStrip() : null;
+    const nextIn = (strip && strip.nextInMs !== null) ? span(strip.nextInMs / DAY_MS) : null;
+    set('debug-join-info', !t
+      ? 'Off: the real launch date applies and the story has not started. Press an arrow to start a test.'
+      : 'You are on story day ' + f1(c.story) + ' (' + where(Math.floor(c.story + 1e-9)) + '). '
+        + (c.caughtUp ? 'You have caught up with the story.' : 'The story itself is on day ' + f1(c.live)
+          + ': you catch up in ' + f1(c.catchUp) + ' d, at ' + (Math.round(c.speed * 100) / 100) + ' story days a day.')
+        + (nextIn ? ' Next content in ' + nextIn + '.' : ' Everything is released.')
+        + (state.debugOverride !== null ? ' (Hidden while part 2 shows one day.)' : ''));
     const clockWave = computeWaveFromClock();
     if (clockWave >= MAX_WAVE) {
       set('debug-time-gate', 'ALL OPEN');
@@ -708,8 +731,8 @@ const WaveSystem = (function() {
     }));
     dropDays.sort((a, b) => a - b);
     if (state.debugOverride === null || state.debugDay === null) {
-      set('debug-day-label', state.debugOverride === null ? 'DAY: clock' : 'DAY: all');
-      set('debug-day-info', 'Content arrives on days ' + dropDays.join(', '));
+      set('debug-day-label', state.debugOverride === null ? 'off' : 'DAY: all');
+      set('debug-day-info', state.debugOverride === null ? 'Off: the desk shows the visit of part 1. Choose a wave to look at its content.' : 'Wave ' + w + ', all days. Content arrives on days ' + dropDays.join(', '));
     } else {
       const d = state.debugDay;
       set('debug-day-label', 'DAY ' + d + ' / ' + last);
@@ -729,7 +752,7 @@ const WaveSystem = (function() {
     }
 
     panel.querySelectorAll('.debug-wave-btn').forEach(btn => {
-      btn.classList.toggle('active', parseInt(btn.dataset.wave) === getWave());
+      btn.classList.toggle('active', state.debugOverride !== null && parseInt(btn.dataset.wave) === getWave());   // lit only while looking
     });
 
     const featEl = document.getElementById('debug-features');
@@ -760,7 +783,7 @@ const WaveSystem = (function() {
     let lastWave = getWave();
     let lastDay = daysSinceLaunch();
     setInterval(() => {
-      if (state.debugOverride !== null || state.debugJoin !== null) return;
+      if (state.debugOverride !== null) return;
       const w = computeWaveFromClock();
       const day = daysSinceLaunch();
       if (w !== lastWave) {
@@ -802,10 +825,11 @@ const WaveSystem = (function() {
     forgetOpened,
     getClock: clock,
     getFirstVisit: () => state.firstVisit,
-    isRehearsal: () => !!REHEARSAL,
+    isRehearsal: () => !!rehearsal,
+    getRehearsal: () => rehearsal || 0,
+    getTestClock, setTestClock, adoptTestClock,
     isFirstVisit: () => prevDay === null,
     getStrip,
-    paceFor,
-    setJoin: setJoinDebug
+    paceFor
   };
 })();

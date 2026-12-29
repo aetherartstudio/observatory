@@ -58,7 +58,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v46.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v48.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -160,12 +160,11 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Adds `.debug` class** to `#room` and `#detail-overlay`
 - **Shows:** Red dashed outlines on all zones, purple outline on UV lamp, wave control panel
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
-- **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button toggles the safe (first open asks for the combination — there is no bypass)
-- **JOIN DAY:** previews a late joiner: ◀ ▶ set the story day of the first visit, the second ◀ ▶ the real time gone by since (6 hours a click; Shift = 5 days / 1 day), OFF leaves it. The line below gives the catch-up time, the speed and the story day reached
-- **REHEARSE:** makes the JOIN DAY preview real on this browser, for tests before launch: the launch date moves into the past (localStorage `kanaputz_rehearsal`, read at load as `LAUNCH_DATE`) and `firstVisit` is set to match, so the real clock, the strip's countdown and the account service all run. The line below gives the link (`?rehearse=<ms>`) that puts another device in the same rehearsal; END REHEARSAL (or `?rehearse=off`) returns to the real launch date. The page reloads each time. The wave/day and JOIN DAY previews themselves are never saved to an account
-- **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
+- **The panel has three parts** (rebuilt 29 Dec 2026 at the user's request: the old one, with JOIN DAY, REHEARSE, CLOCK, RESET and UNOPEN, was too hard to follow). OPEN SAFE / CLOSE SAFE in part 3 toggles the safe (first open asks for the combination — there is no bypass)
+- **1 · TEST AS A VISITOR (real):** JOINED ON DAY ◀ ▶ = the story day of the first visit (Shift: 5); TIME SINCE ◀ ▶ = the clock moved 6 hours forward or back (Shift: 1 day); REAL DATE ends the test. This is THE TEST CLOCK (`setTestClock` / `getTestClock` in waves.js): the launch date (localStorage `kanaputz_rehearsal`, ms; `LAUNCH_DATE` is a `let`) and `firstVisit` are moved into the past, so the real clock, the strip's countdown, the glow and the account service all run — nothing is simulated. A signed-in browser tells its account (`setClock` in `POST /sync`, marked by `kanaputz_rehearsal_dirty` until told) and every other browser of the account takes the account's clock at sign-in and at each sync (`adoptTestClock`). `?rehearse=<ms>` / `?rehearse=off` in the address set and end it without an account. The line below the buttons says the story day reached, the catch-up and when the next content comes
+- **2 · LOOK AT ONE DAY (content check):** wave 1–5 buttons, then ◀ / ▶ (or the [ and ] keys) for one day of that wave; ALL shows the whole wave; END LOOK returns to the visit of part 1. Works with a detail view open (the view repaints), except the terminal, which needs reopening. What is opened while looking goes to a temporary list (`lookOpened`) that is dropped when the look ends: never saved, never sent to the account. The panel lists what lands on that day and the next drop day
 - **SOURCE slider:** forces the Source reading on Monitor C (0–100, instant); AUTO releases it; SPARK sends one wave of brightness up the Source. Light colour follows the reading: 0–20 ember red, 20–40 amber, 40–60 blue, 60–80 violet, 80+ white
-- **UNOPEN:** forgets what was opened, so everything glows again (the safe and the lamp are untouched); on a signed-in browser the account forgets too (`kanaputz_forget` in localStorage until the service has answered `POST /sync` with `forget: true`), and so does the start or end of a rehearsal. Openings made during a debug preview are real openings: they are recorded and synced
+- **START OVER** (part 3): after a confirmation, this browser forgets everything (every `kanaputz_*` key except the language) and the account it is signed in with is deleted on the server (`POST /erase`). A browser that is not signed in deletes nothing on the server
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions

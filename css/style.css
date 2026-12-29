@@ -122,7 +122,15 @@ body {
   text-align: center;
   color: #ffb080;
 }
-.debug-rehearse-info { user-select: text; -webkit-user-select: text; word-break: break-all; }
+.debug-section {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 102, 51, 0.35);
+  color: #ff9a70;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.debug-section span { color: #888; font-weight: normal; letter-spacing: 0; margin-left: 6px; }
 .debug-day-info {
   margin-top: 4px;
   color: #999;

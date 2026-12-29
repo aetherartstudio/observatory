@@ -254,7 +254,7 @@ const Signin = (function () {
     if (!w) { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); return; }
     if (code.length !== 6) { say(x.codeBad, 'bad'); return; }
     try {
-      const r = await api('/confirm', { request: w.id, code });
+      const r = await api('/confirm', { request: w.id, code, rehearsal: WaveSystem.getRehearsal() });
       if (r.ok) { signedIn(r.data); showDone(); }
       else if (r.data.error === 'wrong code') say(x.codeBad, 'bad');
       else { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); }
@@ -287,8 +287,25 @@ const Signin = (function () {
     mem.pending = null;
     save();
     sentUids = new Set(data.opened || []);
-    WaveSystem.adoptProgress(data.firstVisit, data.opened);
+    takeProgress(data);
     paintStrip();
+    if (clockChanged()) sync();          // a test clock set here before signing in goes to the account
+  }
+
+  // THE TEST CLOCK (debug panel, js/waves.js) is shared through the account. A browser that
+  // changed it tells the account (`setClock`); any other browser of the account takes the
+  // account's, with its first visit as it is. Without a test clock on either side this is the
+  // ordinary rule: the earliest first visit wins.
+  const clockMark = () => { try { return localStorage.getItem('kanaputz_rehearsal_dirty') || ''; } catch (e) { return ''; } };
+  const clockChanged = () => !!clockMark();
+  function takeProgress(data) {
+    const theirs = Number(data.rehearsal) || 0;
+    if (data.rehearsal !== undefined && !clockChanged() && theirs !== WaveSystem.getRehearsal()) {
+      WaveSystem.adoptTestClock(theirs, data.firstVisit);
+      WaveSystem.adoptProgress(null, data.opened);
+    } else {
+      WaveSystem.adoptProgress(data.firstVisit, data.opened);
+    }
   }
 
   // The link of the sign-in mail: ?signin=<key>. The key is used once and leaves the address bar.
@@ -301,7 +318,7 @@ const Signin = (function () {
     if (!ACCOUNT_API) return false;
     if (!ACCOUNT_OPEN) beTester();        // a key can only come from a sign-in mail
     try {
-      const r = await api('/confirm', { token: key });
+      const r = await api('/confirm', { token: key, rehearsal: WaveSystem.getRehearsal() });
       if (r.ok) { signedIn(r.data); showDone(); return true; }
       mem.pending = null; save(); openForm(); say(t().expired, 'bad');
     } catch (e) { /* the desk works without it */ }
@@ -314,24 +331,26 @@ const Signin = (function () {
   async function sync() {
     if (!live() || !mem.device || syncing) return;
     syncing = true;
+    let again = false;
     try {
-      // a tester started again (UNOPEN or a rehearsal in the debug panel): the account forgets too
-      let forget = false;
-      try { forget = localStorage.getItem('kanaputz_forget') === '1'; } catch (e) { /* ignore */ }
-      if (forget) sentUids = new Set();
       const fresh = WaveSystem.getOpened().filter(u => !sentUids.has(u));
-      const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit() }, forget ? { forget: true } : {}, safeNotes()), mem.device);
+      const mark = clockMark();           // the change being told; a later one keeps its own mark
+      const setClock = !!mark;
+      const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit(),
+        rehearsal: WaveSystem.getRehearsal() }, setClock ? { setClock: true } : {}, safeNotes()), mem.device);
       if (r.ok) {
-        if (forget) { try { localStorage.removeItem('kanaputz_forget'); } catch (e) { /* ignore */ } }
+        if (setClock && clockMark() === mark) { try { localStorage.removeItem('kanaputz_rehearsal_dirty'); } catch (e) { /* ignore */ } }
         fresh.forEach(u => sentUids.add(u));
         (r.data.opened || []).forEach(u => sentUids.add(u));
-        WaveSystem.adoptProgress(r.data.firstVisit, r.data.opened);
+        takeProgress(r.data);
+        again = clockChanged();           // the clock was changed again meanwhile: tell that too
       } else if (r.status === 401) {
         // the account is gone, or this browser was signed out: back to an unsigned visitor
         mem.device = null; mem.signedIn = false; save(); paintStrip();
       }
     } catch (e) { /* offline: the next view closed tries again */ }
     syncing = false;
+    if (again) sync();
   }
 
   // SAVE MY PROGRESS on the strip
@@ -377,8 +396,14 @@ const Signin = (function () {
     }
   });
   document.addEventListener('kanaputz:closed', (e) => objectClosed(e.detail && e.detail.view));
-  document.addEventListener('kanaputz:forgotten', () => sync());
+  document.addEventListener('kanaputz:testclock', () => sync());
+
+  // START OVER in the debug panel: the account this browser is signed in with is deleted
+  async function erase() {
+    if (!mem.device) return true;
+    try { const r = await api('/erase', {}, mem.device); return r.ok || r.status === 401; } catch (e) { return false; }
+  }
   document.addEventListener('kanaputz:lang', paintStrip);
 
-  return { open, close, available, showDone };
+  return { open, close, available, showDone, erase, isSignedIn: () => !!mem.device };
 })();
