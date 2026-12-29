@@ -28,7 +28,7 @@ const WaveSystem = (function() {
   // BEFORE GO-LIVE. While this date is in the future, organic visitors
   // see Wave 1 launch-day content only — use the debug panel (D key)
   // to preview any wave.
-  const LAUNCH_DATE = new Date('2026-12-31T00:00:00Z');
+  const LAUNCH_DATE = new Date('2027-12-31T00:00:00Z');
 
   // Gallery opening day (Week 12). Flips the Source Monitor from
   // installation footage to the live crystal feed. Adjust to the real
