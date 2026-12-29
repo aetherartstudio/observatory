@@ -6,16 +6,24 @@
 // closes their third desk object on a first visit (the pinboard counts as one), and on
 // their first return visit — and at any time through SAVE MY PROGRESS on the strip.
 //
-// NO SERVER YET: while ACCOUNT_API is empty nothing is sent anywhere, and visitors never
+// NOT SWITCHED ON: while ACCOUNT_API is empty nothing is sent anywhere, and visitors never
 // see the card or the button. Both are shown in debug mode only (D key), to be judged;
 // the debug panel's SIGN-IN CARD button opens it (Shift: as seen in the TikTok browser).
-// When the account service exists, set ACCOUNT_API to its address: the card then goes live.
+// The account service is written (a Cloudflare Worker, code kept outside this repository:
+// POST /signin, /confirm, /sync, /signout). Once it is deployed, set ACCOUNT_API to its
+// address: the card then goes live.
+//
+// How it works: the card sends the address, the first-visit date and what was opened; the
+// service mails a link (and a six-digit code for a mail read on another device). The link
+// opens this page with ?signin=<key>; the page presents the key and receives a device key,
+// kept in this browser. From then on the browser sends new openings when a view is closed
+// and takes back the account's progress: earliest first visit, merged list of openings.
 
 const Signin = (function () {
   'use strict';
 
-  const ACCOUNT_API = '';                 // address of the account service (empty = not built yet)
-  const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn }
+  const ACCOUNT_API = '';                 // address of the account service (empty = not switched on)
+  const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device }
   const OBJECTS_BEFORE_ASKING = 3;
 
   // THE SENDER is named by its registered Chinese name only, never by its English name and
@@ -38,6 +46,12 @@ const Signin = (function () {
       bad: 'Please check the email address.',
       preview: 'Preview only: the sign-in is not connected yet. Nothing was sent.',
       sent: 'Check your mail: the link in it brings you back here, signed in.',
+      codeAsk: 'Reading the mail on another device? Type its six-digit code here:',
+      codeGo: 'OK',
+      codeBad: 'That code does not match.',
+      expired: 'That link or code no longer works. Ask for a new one.',
+      tooMany: 'Too many requests. Please try again in an hour.',
+      saved: 'Your progress is saved.',
       failed: 'That did not work. Please try again in a moment.',
       strip: 'SAVE MY PROGRESS'
     }
@@ -83,6 +97,11 @@ const Signin = (function () {
         <button type="button" class="signin-privacy-link"></button>
         <p class="signin-privacy" hidden></p>
         <p class="signin-msg" role="status" hidden></p>
+        <div class="signin-code" hidden>
+          <span class="signin-code-ask"></span>
+          <input class="signin-code-in" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+          <button type="button" class="signin-code-go"></button>
+        </div>
         <div class="signin-actions">
           <button type="submit" class="signin-save"></button>
           <button type="button" class="signin-later"></button>
@@ -99,7 +118,11 @@ const Signin = (function () {
     card.addEventListener('click', (e) => { if (e.target === card) close(); });
     q('.signin-later').addEventListener('click', close);
     q('.signin-privacy-link').addEventListener('click', () => { q('.signin-privacy').hidden = !q('.signin-privacy').hidden; });
-    q('.signin-card').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+    q('.signin-card').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.activeElement === q('.signin-code-in')) sendCode(); else submit();
+    });
+    q('.signin-code-go').addEventListener('click', sendCode);
     return card;
   }
 
@@ -126,11 +149,27 @@ const Signin = (function () {
     q('.signin-privacy').hidden = true;
     q('.signin-save').textContent = x.save;
     q('.signin-later').textContent = x.later;
+    q('.signin-code-ask').textContent = x.codeAsk;
+    q('.signin-code-go').textContent = x.codeGo;
+    q('.signin-code').hidden = true;
+    q('.signin-code-in').value = '';
     say('');
     card.hidden = false;
   }
   function close() { if (card) card.hidden = true; }
 
+  // ----- talking to the account service -----
+  async function api(path, body, device) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (device) headers.Authorization = 'Bearer ' + device;
+    const r = await fetch(ACCOUNT_API + path, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+    let data = {};
+    try { data = await r.json(); } catch (e) { /* ignore */ }
+    return { status: r.status, ok: r.ok, data };
+  }
+  const safeNotes = () => ({ safe: WaveSystem.isSafeOpened(), dossier: WaveSystem.isOpened('safe-dossier') });
+
+  let requestId = null;
   async function submit() {
     const x = t();
     const email = card.querySelector('.signin-email').value.trim();
@@ -139,24 +178,81 @@ const Signin = (function () {
     const btn = card.querySelector('.signin-save');
     btn.disabled = true;
     try {
-      const clock = WaveSystem.getClock();
-      const r = await fetch(ACCOUNT_API + '/signin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email,
-          news: card.querySelector('[name=news]').checked,
-          firstVisit: WaveSystem.getFirstVisit(),
-          lang: (window.KanaputzLang && KanaputzLang.get()) || 'en',
-          storyDay: Math.floor(clock.story)
-        })
-      });
-      if (!r.ok) throw new Error(String(r.status));
-      say(x.sent, 'ok');
+      const r = await api('/signin', Object.assign({
+        email,
+        news: card.querySelector('[name=news]').checked,
+        firstVisit: WaveSystem.getFirstVisit(),
+        opened: WaveSystem.getOpened(),
+        lang: (window.KanaputzLang && KanaputzLang.get()) || 'en',
+        origin: inAppBrowser() || (document.referrer ? 'site' : 'direct')
+      }, safeNotes()));
+      if (r.ok) {
+        requestId = r.data.request;
+        say(x.sent, 'ok');
+        card.querySelector('.signin-code').hidden = false;
+      } else say(r.status === 429 ? x.tooMany : x.failed, 'bad');
     } catch (e) {
       say(x.failed, 'bad');
     }
     btn.disabled = false;
+  }
+
+  async function sendCode() {
+    const x = t();
+    const code = card.querySelector('.signin-code-in').value.replace(/\D/g, '');
+    if (code.length !== 6 || !requestId) { say(x.codeBad, 'bad'); return; }
+    try {
+      const r = await api('/confirm', { request: requestId, code });
+      if (r.ok) { signedIn(r.data); say(x.saved, 'ok'); setTimeout(close, 1500); }
+      else say(r.data.error === 'wrong code' ? x.codeBad : x.expired, 'bad');
+    } catch (e) { say(x.failed, 'bad'); }
+  }
+
+  // This browser is now signed in: keep its device key and take the account's progress
+  function signedIn(data) {
+    mem.device = data.device;
+    mem.signedIn = true;
+    save();
+    sentUids = new Set(data.opened || []);
+    WaveSystem.adoptProgress(data.firstVisit, data.opened);
+    paintStrip();
+  }
+
+  // The link of the sign-in mail: ?signin=<key>. The key is used once and leaves the address bar.
+  async function arriveByLink() {
+    const url = new URL(location.href);
+    const key = url.searchParams.get('signin');
+    if (!key) return false;
+    url.searchParams.delete('signin');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (!live()) return false;
+    try {
+      const r = await api('/confirm', { token: key });
+      if (r.ok) { signedIn(r.data); open(); say(t().saved, 'ok'); setTimeout(close, 2500); return true; }
+      open(); say(t().expired, 'bad');
+    } catch (e) { /* the desk works without it */ }
+    return false;
+  }
+
+  // A signed-in browser: a visit, and what was opened since the last exchange
+  let sentUids = new Set();
+  let syncing = false;
+  async function sync() {
+    if (!live() || !mem.device || syncing) return;
+    syncing = true;
+    try {
+      const fresh = WaveSystem.getOpened().filter(u => !sentUids.has(u));
+      const r = await api('/sync', Object.assign({ opened: fresh }, safeNotes()), mem.device);
+      if (r.ok) {
+        fresh.forEach(u => sentUids.add(u));
+        (r.data.opened || []).forEach(u => sentUids.add(u));
+        WaveSystem.adoptProgress(r.data.firstVisit, r.data.opened);
+      } else if (r.status === 401) {
+        // the account is gone, or this browser was signed out: back to an unsigned visitor
+        mem.device = null; mem.signedIn = false; save(); paintStrip();
+      }
+    } catch (e) { /* offline: the next view closed tries again */ }
+    syncing = false;
   }
 
   // SAVE MY PROGRESS on the strip
@@ -176,6 +272,7 @@ const Signin = (function () {
     if (!view) return;
     const name = view === 'dossier-detail' ? 'safe-detail' : view;
     if (!mem.objects.includes(name)) { mem.objects.push(name); save(); }
+    if (mem.device) { sync(); return; }
     if (!live() || mem.signedIn || mem.askedFirst || !WaveSystem.isFirstVisit()) return;
     if (mem.objects.length >= OBJECTS_BEFORE_ASKING) {
       mem.askedFirst = true; save();
@@ -183,14 +280,17 @@ const Signin = (function () {
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     load();
+    if (!live()) { mem.device = null; mem.signedIn = false; }   // nothing to be signed in to
     const b = document.getElementById('strip-save');
     if (b) b.addEventListener('click', (e) => { e.stopPropagation(); open(); });
     paintStrip();
     // debug mode switches the preview on and off
     const room = document.getElementById('room');
     if (room) new MutationObserver(paintStrip).observe(room, { attributes: true, attributeFilter: ['class'] });
+    if (await arriveByLink()) return;
+    if (mem.device) { sync(); return; }
     // The first return visit, not signed in: once, a moment after the desk is there
     if (live() && !mem.signedIn && !mem.askedReturn && !WaveSystem.isFirstVisit()) {
       mem.askedReturn = true; mem.askedFirst = true; save();

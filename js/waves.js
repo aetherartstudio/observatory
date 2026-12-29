@@ -339,6 +339,23 @@ const WaveSystem = (function() {
     saveOpened();
     document.dispatchEvent(new CustomEvent('kanaputz:opened'));
   }
+  // A signed-in visitor's progress, as the account service holds it: the earliest first
+  // visit wins and the two lists of opened entries are merged (js/signin.js)
+  function adoptProgress(firstVisitMs, list) {
+    let moved = false;
+    if (typeof firstVisitMs === 'number' && firstVisitMs > 0 && (!state.firstVisit || firstVisitMs < state.firstVisit)) {
+      state.firstVisit = firstVisitMs;
+      saveState();
+      moved = true;
+    }
+    markOpened(Array.isArray(list) ? list : []);
+    if (moved) {
+      state.lastDay = daysSinceLaunch();
+      saveState();
+      document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
+      updateDebugPanel();
+    }
+  }
   function forgetOpened() {
     opened = new Set();
     saveOpened();
@@ -713,6 +730,8 @@ const WaveSystem = (function() {
     setDay: setDayDebug,
     stepDay: stepDayDebug,
     isOpened,
+    getOpened: () => [...opened],
+    adoptProgress,
     markOpened,
     forgetOpened,
     getClock: clock,
