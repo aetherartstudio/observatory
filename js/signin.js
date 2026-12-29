@@ -59,6 +59,8 @@ const Signin = (function () {
       codeGo: 'OK',
       codeBad: 'That code does not match.',
       expired: 'That link or code no longer works. Ask for a new one.',
+      codeUsed: 'That code was already used. If you opened the link in the mail, you are signed in in that window. Otherwise ask for a new one.',
+      codeTries: 'Too many wrong codes. Ask for a new one.',
       tooMany: 'Too many requests. Please try again in an hour.',
       saved: 'Your progress is saved.',
       doneTitle: 'You are signed up',
@@ -74,9 +76,9 @@ const Signin = (function () {
       strip: 'SIGN IN',
       stripSigned: 'SIGNED IN',
       accTitle: 'You are signed in',
-      accWhy: 'This browser is signed in as {email}. What you open is kept on that account.',
-      accWhyBare: 'This browser is signed in. What you open is kept on your account.',
-      accOut: 'On a shared or public device, sign out when you leave: this browser is then cleared and the safe closes again. Your progress stays on your account and comes back when you sign in again.',
+      accWhy: 'This browser is signed in as {email}. Your progress is kept on that account.',
+      accWhyBare: 'This browser is signed in. Your progress is kept on your account.',
+      accOut: 'On a shared or public device, sign out when you leave: this browser is then cleared. Your progress stays stored on your account and comes back when you sign in again with the same email.',
       signOut: 'Sign out'
     }
   };
@@ -267,7 +269,10 @@ const Signin = (function () {
       const r = await api('/confirm', { request: w.id, code, rehearsal: WaveSystem.getRehearsal() });
       if (r.ok) { signedIn(r.data); showDone(); }
       else if (r.data.error === 'wrong code') say(x.codeBad, 'bad');
-      else { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); }
+      else {
+        const why = r.data.error === 'code used' ? x.codeUsed : r.data.error === 'too many tries' ? x.codeTries : x.expired;
+        mem.pending = null; save(); openForm(); say(why, 'bad');
+      }
     } catch (e) { say(x.failed, 'bad'); }
   }
 
@@ -438,6 +443,14 @@ const Signin = (function () {
       mem.askedReturn = true; mem.askedFirst = true; save();
       setTimeout(() => open(), 2500);
     }
+  });
+  // Signed in or out in another window of this browser (the mail's link opens one): this
+  // window starts again, so that it never shows a card or a list that is no longer true
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    let now = false;
+    try { now = !!(JSON.parse(e.newValue || '{}').signedIn); } catch (err) { /* ignore */ }
+    if (now !== !!mem.signedIn) location.reload();
   });
   document.addEventListener('kanaputz:closed', (e) => objectClosed(e.detail && e.detail.view));
   document.addEventListener('kanaputz:testclock', () => sync());
