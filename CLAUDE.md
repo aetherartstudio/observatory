@@ -52,11 +52,12 @@ D:/Dropbox/Kanaputz/observatory-v2/
   UV "one number keeps coming back" (medium) → W5 UV note saying where to look, "the clock
   on the first corrupted report" (easy). Never on a post-it, in the journal or on a tape
 - `WaveSystem.getVisibleContent(array)` filters by wave + releaseDay
+- THE GLOW (`updateGlow()` in app.js): everything the visitor has not opened glows until they open it. The record is a list of uids in localStorage `kanaputz_opened` (`WaveSystem.isOpened / markOpened / forgetOpened`; `kanaputz:opened` fires on `document`), plus `source`, `safe-teaser`, `safe-dossier`. On the desk a zone sparkles only with `.has-unopened` (Space or a tap on the empty desk still shows all); pinboard items, map dots and tapes carry `.unopened` (pinboard: paper + pin pulse, never the item itself; off under the UV lamp). Opened = pinboard item enlarged, map dot clicked, tape started (play), notebook page shown (the notebook opens at the first unread page; `#journal-next` glows while unread pages lie further on), terminal opened, Source monitor opened once, the opened safe's content opened. Never glowing: the closed safe, the hidden UV lamp, the UV texts
 - Every dated entry in data.js has a permanent `uid` taken from its number in the content map: `term-<#>`, `map-<ID>`, `page-<n>`, `pin-<#>`, `uv-<#>`, `tape-<nn>`. NEVER renumber a row of a content map and never reuse a number, also for a removed row: the uid is how the site will remember what a visitor has opened, in every language. A new entry takes the next free number
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v31.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v32.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -138,7 +139,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 ## Languages and the entry page
 - Three languages: English, Traditional Chinese (`zh-TW`), Simplified Chinese (`zh-CN`). ONLY ENGLISH HAS CONTENT: a Chinese choice is remembered and marked on `<html>` (`lang`, `data-lang`), every text stays English until the translation phase. The user wants the English version finished first
 - `js/lang.js` (loaded first): order of preference is `?lang=` in the address, then the stored choice (`kanaputz_lang`), then the browser's language. Any element with `data-lang-opt="<code>"` is a language button; `kanaputz:lang` fires on `document` when the choice changes
-- The menu on the desk is `.desk-strip` at the foot of the desk picture (inside `.room-scene`, below the detail views): `EN · 繁 · 简`. The strip is outside the story. Left of the menu, `#strip-line` (js/strip.js) says when the next content comes, as a countdown by the visitor's own clock (minutes below an hour, hours up to 48, days beyond), and what arrived since the last visit (`lastDay` in localStorage; a list of objects, or "N ENTRIES" when the list would be longer than 34 characters). No line before launch, in the wave/day preview of the debug panel, or once everything is released. The line lets clicks through (`pointer-events: none`). "Save my progress" of the late-joiners design will live there too
+- The menu on the desk is `.desk-strip` at the foot of the desk picture (inside `.room-scene`, below the detail views): `EN · 繁 · 简`. The strip is outside the story. Left of the menu, `#strip-line` (js/strip.js) says when the next content comes, as a countdown by the visitor's own clock (minutes below an hour, hours up to 48, days beyond), and what arrived since the last visit and is not opened yet (`lastDay` in localStorage; a list of objects, or "N ENTRIES" when the list would be longer than 34 characters). No line before launch, in the wave/day preview of the debug panel, or once everything is released. The line lets clicks through (`pointer-events: none`). "Save my progress" of the late-joiners design will live there too
 - `landing/index.html` is the entry page of kanaputz.com (the three languages and ENTER THE OBSERVATORY; the Discord line stays hidden until `DISCORD` is set in that file). It is built in this repository to be judged; it moves to the site served at kanaputz.com itself, where `OBSERVATORY` becomes `/observatory/`. The Adopt path is added to it when the shop opens
 - Design documents (outside the repo, in "observatory design"): `kanaputz_building_sequence_v4.docx` (order of work), `observatory_late_joiners_proposal_v11.docx`, `technical_setup_observatory_and_gallery_v10.docx`
 
@@ -159,7 +160,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **JOIN DAY:** previews a late joiner: ◀ ▶ set the story day of the first visit, the second ◀ ▶ the real time gone by since (6 hours a click; Shift = 5 days / 1 day), OFF leaves it. The line below gives the catch-up time, the speed and the story day reached
 - **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
 - **SOURCE slider:** forces the Source reading on Monitor C (0–100, instant); AUTO releases it; SPARK sends one wave of brightness up the Source. Light colour follows the reading: 0–20 ember red, 20–40 amber, 40–60 blue, 60–80 violet, 80+ white
-- **New on the board:** items released in the last 3 days carry `.newly-pinned` and pulse (paper + pin, never the item itself); off under the UV lamp and in ALL mode
+- **UNOPEN:** forgets what was opened, so everything glows again (the safe and the lamp are untouched)
 - **Spacebar:** Hold to reveal all hotspot sparkles
 
 ## Asset Conventions

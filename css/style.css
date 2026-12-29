@@ -170,9 +170,12 @@ body {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23ffd88a' stroke-width='2.5'/%3E%3Cline x1='19' y1='19' x2='28' y2='28' stroke='%23ffd88a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
-/* ---- IDLE: Breathing sparkle dot at the center of each zone ---- */
+/* ---- IDLE: a breathing sparkle on each object that holds something the visitor has
+   not opened yet (class `has-unopened`, set in app.js). An object with nothing new is
+   quiet; holding Space (or a tap on the empty desk) still shows every object. ---- */
 .zone::before {
   content: '';
+  display: none;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -192,6 +195,9 @@ body {
   pointer-events: none;
   z-index: 3;
 }
+
+.zone.has-unopened::before,
+.reveal .zone::before { display: block; }
 
 /* Stagger the sparkle so they breathe at different times */
 #zone-terminal::before  { animation-delay: 0s; }
@@ -829,6 +835,31 @@ body {
   box-shadow: 0 0 12px #44ff44, 0 0 30px rgba(68, 255, 68, 0.6);
 }
 
+/* A sighting the visitor has not opened yet: a ring that widens around the dot */
+.map-dot.unopened::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(225, 255, 215, 0.95);
+  box-shadow: 0 0 6px rgba(190, 255, 170, 0.8);
+  animation: mapDotRing 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes mapDotRing {
+  0%   { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+/* The Taipei button while the Taipei map holds unopened sightings */
+.map-zoom-btn.has-unopened {
+  border-radius: 3px;
+  animation: mapBtnGlow 2s ease-in-out infinite;
+}
+@keyframes mapBtnGlow {
+  0%, 100% { box-shadow: 0 0 2px 0 rgba(190, 255, 170, 0.25); }
+  50%      { box-shadow: 0 0 10px 3px rgba(200, 255, 180, 0.85); }
+}
+
 /* Sightings from earlier waves fade: bright = recent */
 .map-dot.map-dot-fading {
   filter: brightness(0.8) saturate(0.85);
@@ -1426,6 +1457,12 @@ body {
   background: rgba(0,0,0,0.5);
   border-color: rgba(255, 255, 255, 0.3);
 }
+/* Unread pages lie further on */
+.notebook-nav-btn.has-unopened:not(:disabled) { animation: navUnopened 2.2s ease-in-out infinite; }
+@keyframes navUnopened {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 130, 0); }
+  50%      { box-shadow: 0 0 10px 2px rgba(255, 215, 130, 0.8); }
+}
 .notebook-nav-btn:disabled {
   opacity: 0.3;
   cursor: default;
@@ -1569,18 +1606,18 @@ body {
 }
 
 /* ===== TERMINAL ANOMALY ENTRY ===== */
-/* v12: freshly dripped pinboard items sit askew with a warm pin glow
-   for ~3 days after release — the returning visitor's "what's new" cue */
+/* Pinboard items the visitor has not enlarged yet carry a warm glow (class `unopened`),
+   until they are opened */
 /* The glow goes on the paper, not the whole item: a filter on the item itself
    made the handwriting on some post-its fail to paint. */
-.newly-pinned > .postit-bg {
+.unopened > .postit-bg {
   filter: drop-shadow(0 0 6px rgba(255, 200, 120, 0.35));
 }
-.newly-pinned > img {
+.unopened > img {
   filter: drop-shadow(2px 3px 6px rgba(0,0,0,0.4)) drop-shadow(0 0 6px rgba(255, 200, 120, 0.35));
 }
-.newly-pinned > .pin-thumb,
-.newly-pinned .pin-thumb {
+.unopened > .pin-thumb,
+.unopened .pin-thumb {
   box-shadow: 0 0 8px 2px rgba(255, 190, 90, 0.75);
 }
 
@@ -1752,6 +1789,12 @@ body {
 .cassette-tape-thumb:hover {
   transform: scale(1.08);
   filter: drop-shadow(0 4px 12px rgba(255,200,100,0.3));
+}
+/* A tape that has not been started yet */
+.cassette-tape-thumb.unopened { animation: tapeUnopened 2.6s ease-in-out infinite; }
+@keyframes tapeUnopened {
+  0%, 100% { filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+  50%      { filter: drop-shadow(0 0 10px rgba(255, 215, 130, 0.95)) brightness(1.08); }
 }
 .cassette-tape-thumb.active {
   outline: 2px solid rgba(255,200,100,0.6);
@@ -2577,7 +2620,7 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   .source-feed.has-calm { --ring: 64px; padding-right: calc(var(--ring) + 14px); }
 }
 
-/* ===== PINBOARD: what is new (last three days) breathes a soft light =====
+/* ===== PINBOARD: what the visitor has not opened yet breathes a soft light =====
    Animated on the paper and the pin, never on the item itself (a filter on the
    item made the handwriting on some post-its fail to paint). */
 @keyframes pinNewPaper {
@@ -2588,18 +2631,21 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   0%, 100% { box-shadow: 0 0 5px 1px rgba(255, 190, 90, 0.5); }
   50% { box-shadow: 0 0 16px 6px rgba(255, 215, 120, 1); }
 }
-.newly-pinned > .postit-bg,
-.newly-pinned > img { animation: pinNewPaper 2.6s ease-in-out infinite; }
-.newly-pinned > .pin-thumb,
-.newly-pinned .pin-thumb { animation: pinNewPin 2.6s ease-in-out infinite; }
+.unopened > .postit-bg,
+.unopened > img { animation: pinNewPaper 2.6s ease-in-out infinite; }
+.unopened > .pin-thumb,
+.unopened .pin-thumb { animation: pinNewPin 2.6s ease-in-out infinite; }
 /* nothing blinks under the UV lamp, or once an item is opened */
-.pinboard-full.uv-mode .newly-pinned > *,
-.pinboard-full.uv-mode .newly-pinned .pin-thumb,
-.newly-pinned.zoomed > *,
-.newly-pinned[class*="zoomed-active"] > *,
-.newly-pinned[class*="zoomed-active"] .pin-thumb { animation: none; }
+.pinboard-full.uv-mode .unopened > *,
+.pinboard-full.uv-mode .unopened .pin-thumb,
+.unopened.zoomed > *,
+.unopened[class*="zoomed-active"] > *,
+.unopened[class*="zoomed-active"] .pin-thumb { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .newly-pinned > *, .newly-pinned .pin-thumb { animation: none; }
+  .unopened > *, .unopened .pin-thumb,
+  .cassette-tape-thumb.unopened, .notebook-nav-btn.has-unopened, .map-zoom-btn.has-unopened { animation: none; }
+  .map-dot.unopened::after { animation: none; transform: scale(1.3); opacity: 0.9; }
+  .cassette-tape-thumb.unopened { filter: drop-shadow(0 0 8px rgba(255, 215, 130, 0.9)); }
 }
 
 /* debug panel: Source intensity slider */

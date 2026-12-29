@@ -23,6 +23,9 @@
     setupUVLamp();
     setupStagedLoading();
 
+    // Something was opened: the desk objects' glow follows
+    document.addEventListener('kanaputz:opened', updateGlow);
+
     // Re-render everything when wave changes
     document.addEventListener('wavechange', (e) => {
       // Debug-panel changes repaint straight away, even inside a detail view,
@@ -233,8 +236,31 @@
     populateSafe();
     populateSource();
     updateRoomBackground();
+    updateGlow();
     // Redrawn while a view is open: its new pictures must not wait for the queue
     if (isDetailOpen) releaseImages(document.getElementById('detail-overlay'));
+  }
+
+  // ===== THE GLOW: everything this visitor has not opened =====
+  // On the desk an object sparkles while it holds anything unopened; inside the pinboard,
+  // the map and the tape stack each unopened item glows (class `unopened`), until it is
+  // opened. Never the closed safe, the hidden UV lamp or what only the lamp shows.
+  const unopenedIn = (arr) => WaveSystem.getVisibleContent(arr).some(it => it.uid && !WaveSystem.isOpened(it.uid));
+  // What the opened safe holds now: the holding page, then the dossier
+  const safeContentKey = () => WaveSystem.isFeatureAvailable('safeDossier') ? 'safe-dossier' : 'safe-teaser';
+
+  function updateGlow() {
+    const set = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('has-unopened', !!on); };
+    const taipei = unopenedIn(SHILIN_DOTS);
+    set('zone-terminal', unopenedIn(MAP_SIGHTINGS) || taipei);          // left monitor: the map
+    set('zone-profiles', unopenedIn(SIGHTINGS));                         // centre monitor: the terminal
+    set('zone-pinboard', unopenedIn(PINBOARD_ITEMS));
+    set('zone-notepad', unopenedIn(JOURNAL_PAGES));
+    set('zone-cassette', unopenedIn(CASSETTE_TAPES));
+    set('zone-source', !WaveSystem.isOpened('source'));
+    set('zone-safe', WaveSystem.isSafeOpened() && !WaveSystem.isOpened(safeContentKey()));
+    set('map-zoom-btn', taipei);                                         // the Taipei button on the map
+    updateJournalNext();
   }
 
   // ===== ZONE VISIBILITY =====
@@ -279,13 +305,23 @@
     // it is loaded and decoded) and the pictures that sit on it
     ensureViewBackgrounds(targetId);
     releaseImages(target);
-    if (targetId === 'source-detail') askHub(true);   // fresh figures each time the monitor is opened
+    if (targetId === 'source-detail') {
+      askHub(true);   // fresh figures each time the monitor is opened
+      WaveSystem.markOpened('source');
+    }
+    // The notebook opens at the first page not read yet
+    if (targetId === 'notepad-detail') {
+      const pages = WaveSystem.getVisibleContent(JOURNAL_PAGES);
+      const firstUnread = pages.findIndex(p => !WaveSystem.isOpened(p.uid));
+      if (firstUnread >= 0) journalSpreadIndex = Math.floor(firstUnread / pagesPerSpread);
+    }
     // In front of the safe: have the dossier's picture ready before the door is clicked
     if (targetId === 'safe-detail') ensureViewBackgrounds('dossier-detail', true);
 
     target.classList.add('active');
     overlay.classList.remove('hidden');
     isDetailOpen = true;
+    if (targetId === 'notepad-detail') renderSpread();   // shows the page and counts it as read
 
     // Start terminal if opening terminal view
     if (targetId === 'terminal-detail') {
@@ -293,6 +329,7 @@
       if (terminal) terminal.stop();
       // Filter sightings by wave
       const visibleSightings = WaveSystem.getVisibleContent(SIGHTINGS);
+      WaveSystem.markOpened(visibleSightings.map(s => s.uid));   // the terminal counts as read once opened
       terminal = new SightingTerminal(feedEl, visibleSightings);
       terminal.start();
     }
@@ -313,6 +350,7 @@
     }, 400);
 
     updateRoomBackground();
+    updateGlow();   // the safe may just have been opened
 
     // Flush any wave-triggered repopulate that was deferred
     if (pendingRepopulate) {
@@ -449,9 +487,12 @@
       el.style.top = dot.top;
       el.setAttribute('data-id', dot.id);
       el.setAttribute('data-city', dot.city);
+      if (!WaveSystem.isOpened(dot.uid)) el.classList.add('unopened');
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
+        el.classList.remove('unopened');
+        WaveSystem.markOpened(dot.uid);
 
         // Build info panel
         let html = `
@@ -565,9 +606,12 @@
       el.className = 'map-dot' + (dot.isSource ? ' source-dot' + (dot.id === 'source-revealed' ? ' source-dot-resolved' : '') : mapDotAgeClass(dot));
       el.style.left = dot.left;
       el.style.top = dot.top;
+      if (!WaveSystem.isOpened(dot.uid)) el.classList.add('unopened');
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
+        el.classList.remove('unopened');
+        WaveSystem.markOpened(dot.uid);
         let html = `
           <div class="map-info-date">[${dot.date} ${dot.time} UTC]</div>
           <div class="map-info-location">${dot.location}</div>
@@ -630,6 +674,9 @@
       el.style.top = '';
       el.style.left = '';
       el.classList.add(zoomClass);
+      // enlarged = opened: the glow stops for good
+      el.classList.remove('unopened');
+      if (el.dataset.uid) WaveSystem.markOpened(el.dataset.uid);
       if (overlay) overlay.classList.add('active');
       if (uvActive) {
         document.querySelector('.pinboard-full')?.classList.add('uv-has-zoom');
@@ -715,7 +762,8 @@
           e.stopPropagation();
           zoomPinboardItem(div, 'zoomed');
         });
-        if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
+        div.dataset.uid = item.uid;
+        if (!WaveSystem.isOpened(item.uid)) div.classList.add('unopened');
         surface.appendChild(div);
 
       } else if (item.type === 'sketch') {
@@ -734,7 +782,8 @@
           e.stopPropagation();
           zoomPinboardItem(div, 'sketch-zoomed-active');
         });
-        if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
+        div.dataset.uid = item.uid;
+        if (!WaveSystem.isOpened(item.uid)) div.classList.add('unopened');
         surface.appendChild(div);
 
       } else if (item.type === 'photo') {
@@ -755,7 +804,8 @@
           e.stopPropagation();
           zoomPinboardItem(div, 'sketch-zoomed-active');
         });
-        if (WaveSystem.isNewlyReleased(item)) div.classList.add('newly-pinned');
+        div.dataset.uid = item.uid;
+        if (!WaveSystem.isOpened(item.uid)) div.classList.add('unopened');
         surface.appendChild(div);
 
       }
@@ -915,9 +965,24 @@
     document.getElementById('journal-prev').disabled = (journalSpreadIndex === 0);
     document.getElementById('journal-next').disabled = (journalSpreadIndex >= totalSpreads - 1);
 
+    // A page counts as read once it has been shown (only while the notebook is open)
+    if (document.getElementById('notepad-detail').classList.contains('active') && isDetailOpen) {
+      WaveSystem.markOpened(pages.slice(startIndex, startIndex + pagesPerSpread).map(p => p.uid));
+    }
+    updateJournalNext();
+
     // One-page mode scrolls: a new page starts at its top
     const outer = document.querySelector('.notebook-outer');
     if (outer) outer.scrollTop = 0;
+  }
+
+  // The "next" arrow glows while unread pages lie further on
+  function updateJournalNext() {
+    const next = document.getElementById('journal-next');
+    if (!next) return;
+    const pages = WaveSystem.getVisibleContent(JOURNAL_PAGES);
+    const after = (journalSpreadIndex + 1) * pagesPerSpread;
+    next.classList.toggle('has-unopened', pages.slice(after).some(p => !WaveSystem.isOpened(p.uid)));
   }
 
   function flipPage(direction, onMidpoint) {
@@ -952,6 +1017,8 @@
       img.alt = tape.label;
       img.title = tape.label;
       if (tape.id === currentCassetteId) img.classList.add('active');
+      img.dataset.uid = tape.uid;
+      if (!WaveSystem.isOpened(tape.uid)) img.classList.add('unopened');
       img.addEventListener('click', () => loadTape(tape));
       stack.appendChild(img);
     });
@@ -964,6 +1031,14 @@
       playBtn.addEventListener('click', () => {
         if (!currentCassetteId) return;
         playBtn.classList.add('active');
+        // a tape counts as opened once it has been started
+        const tape = CASSETTE_TAPES.find(t => t.id === currentCassetteId);
+        if (tape) {
+          WaveSystem.markOpened(tape.uid);
+          document.querySelectorAll('.cassette-tape-thumb').forEach(img => {
+            if (img.dataset.uid === tape.uid) img.classList.remove('unopened');
+          });
+        }
       });
       stopBtn.addEventListener('click', () => {
         playBtn.classList.remove('active');
@@ -1624,6 +1699,7 @@
         .concat(SAFE_TEASER.text.split('\n\n').map(par => ({ lines: par.split('\n') }))) }],
     };
     if (doc !== dossierDoc) { dossierDoc = doc; dossierIndex = 0; }
+    WaveSystem.markOpened(safeContentKey());
     openDetail('dossier-detail');
     dossierFormat = null;       // forces a fresh cut for this window
     fitDossier();

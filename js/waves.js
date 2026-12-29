@@ -210,6 +210,8 @@ const WaveSystem = (function() {
     state.firstVisit = Date.now();   // a browser that forgot everything: a first visit again
     state.lastDay = null;
     prevDay = null;
+    opened = new Set();
+    saveOpened();
     state.debugOverride = null;
     state.debugDay = null;
     state.debugJoin = null;
@@ -310,6 +312,39 @@ const WaveSystem = (function() {
     updateDebugPanel();
   }
 
+  // ===== WHAT THIS VISITOR HAS OPENED =====
+  // A list of permanent identifiers (the `uid` of an entry, plus 'source', 'safe-teaser'
+  // and 'safe-dossier'), kept in the browser under its own key. It drives the glow on
+  // everything unopened; later it travels with a signed-in visitor's progress.
+  // Losing it is harmless: the whole desk glows again.
+  const OPENED_KEY = 'kanaputz_opened';
+  let opened = new Set();
+  function loadOpened() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(OPENED_KEY) || '[]');
+      opened = new Set(Array.isArray(raw) ? raw.filter(x => typeof x === 'string') : []);
+    } catch (e) { opened = new Set(); }
+  }
+  function saveOpened() {
+    try { localStorage.setItem(OPENED_KEY, JSON.stringify([...opened])); } catch (e) { /* ignore */ }
+  }
+  const isOpened = (uid) => opened.has(uid);
+  // One identifier or a list. Fires `kanaputz:opened` on document when something was added.
+  function markOpened(uids) {
+    let added = false;
+    [].concat(uids).forEach(u => {
+      if (typeof u === 'string' && u && !opened.has(u)) { opened.add(u); added = true; }
+    });
+    if (!added) return;
+    saveOpened();
+    document.dispatchEvent(new CustomEvent('kanaputz:opened'));
+  }
+  function forgetOpened() {
+    opened = new Set();
+    saveOpened();
+    document.dispatchEvent(new CustomEvent('kanaputz:opened'));
+  }
+
   // ===== THE STRIP: what is new, and when the next content comes =====
   // The objects whose new content the strip announces (the UV layer is meant to be found)
   function stripSources() {
@@ -339,7 +374,7 @@ const WaveSystem = (function() {
 
   // { fresh: { terminal, map, journal, pinboard, tapes }, nextInMs } — or null when the strip
   // has nothing to say: before launch, and in the wave/day preview of the debug panel.
-  //   fresh    — entries released between the previous visit and now, per object
+  //   fresh    — entries released between the previous visit and now and not opened yet, per object
   //   nextInMs — real time until this visitor reaches the next story day with new content
   //              (null once everything has been released)
   function getStrip() {
@@ -356,7 +391,7 @@ const WaveSystem = (function() {
       src[k].forEach(it => {
         const d = storyDayOf(it);
         if (d > today) { if (next === null || d < next) next = d; }
-        else if (since !== null && since !== undefined && d > since) fresh[k]++;
+        else if (since !== null && since !== undefined && d > since && !opened.has(it.uid)) fresh[k]++;
       });
     });
     let nextInMs = null;
@@ -417,15 +452,6 @@ const WaveSystem = (function() {
     return array.filter(item => itemVisible(item, wave));
   }
 
-  // An item counts as "newly pinned" for ~3 days after its release —
-  // returning visitors spot what changed (the pin sits askew).
-  function isNewlyReleased(item) {
-    if (debugShowsWholeWave()) return false;
-    const releaseDays = (TIME_GATES[item.wave] || 0) + (item.releaseDay || 0);
-    const age = contentDays() - releaseDays;
-    return age >= 0 && age < 3;
-  }
-
   // ===== ENGAGEMENT API (v12: cosmetic flags only) =====
   // Wave progression no longer consumes engagement. The tracked flags
   // that remain are the two skill gates + the one-time live entry.
@@ -483,6 +509,7 @@ const WaveSystem = (function() {
       <div class="debug-day-info" id="debug-join-info"></div>
       <div class="debug-actions">
         <button class="debug-action-btn" id="debug-safe-toggle"></button>
+        <button class="debug-action-btn" id="debug-unopen" title="Forget what was opened: everything glows again">UNOPEN</button>
         <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
         <button class="debug-action-btn debug-reset" id="debug-reset">✕ RESET</button>
       </div>
@@ -538,6 +565,7 @@ const WaveSystem = (function() {
     srcRange.addEventListener('input', () => setSource(parseInt(srcRange.value, 10)));
     document.getElementById('debug-source-auto').addEventListener('click', () => setSource(null));
     document.getElementById('debug-source-spark').addEventListener('click', () => document.dispatchEvent(new CustomEvent('source-spark')));
+    document.getElementById('debug-unopen').addEventListener('click', forgetOpened);
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
     document.getElementById('debug-reset').addEventListener('click', resetState);
 
@@ -634,6 +662,7 @@ const WaveSystem = (function() {
   // ===== INITIALIZATION =====
   document.addEventListener('DOMContentLoaded', () => {
     loadState();
+    loadOpened();
     if (!state.firstVisit) { state.firstVisit = Date.now(); saveState(); }
     notePreviousVisit();
     createDebugPanel();
@@ -675,11 +704,13 @@ const WaveSystem = (function() {
     isUVLampFound,
     isLiveEntryShown,
     isGalleryLive, hoursSinceOpening,
-    isNewlyReleased,
     toggleDebugPanel,
     getItemAgeDays,
     setDay: setDayDebug,
     stepDay: stepDayDebug,
+    isOpened,
+    markOpened,
+    forgetOpened,
     getClock: clock,
     getStrip,
     paceFor,

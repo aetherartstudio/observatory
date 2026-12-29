@@ -65,5 +65,6 @@
     setInterval(paint, 30000);
   });
   document.addEventListener('wavechange', paint);
+  document.addEventListener('kanaputz:opened', paint);
   document.addEventListener('kanaputz:lang', paint);
 })();
