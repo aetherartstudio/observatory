@@ -28,7 +28,7 @@ const Signin = (function () {
   const ACCOUNT_API = 'https://kanaputz-accounts.kanaputz.workers.dev';   // the account service (empty = nothing is sent)
   const ACCOUNT_OPEN = true;              // true = every visitor sees the card; false = testers only
   const TEST_KEY = 'kanaputz_signin_test';
-  const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device }
+  const KEY = 'kanaputz_signin';          // { objects: [...], askedFirst, askedReturn, signedIn, device, pending: { id, email, at } }
   const OBJECTS_BEFORE_ASKING = 3;
 
   // THE SENDER is named by its registered Chinese name only, never by its English name and
@@ -51,7 +51,11 @@ const Signin = (function () {
       bad: 'Please check the email address.',
       preview: 'Preview only: the sign-in is not connected yet. Nothing was sent.',
       sent: 'Check your mail: the link in it brings you back here, signed in.',
-      codeAsk: 'Reading the mail on another device? Type its six-digit code here:',
+      sentTitle: 'Check your mail',
+      sentWhy: 'A link was sent to {email}. Open it on this device and you are signed in.',
+      codeAsk: 'Reading the mail on another device? Type the six-digit code from the mail here:',
+      again: 'Use another address',
+      closeBtn: 'Close',
       codeGo: 'OK',
       codeBad: 'That code does not match.',
       expired: 'That link or code no longer works. Ask for a new one.',
@@ -120,6 +124,7 @@ const Signin = (function () {
         <div class="signin-actions">
           <button type="submit" class="signin-save"></button>
           <button type="button" class="signin-later"></button>
+          <button type="button" class="signin-again"></button>
         </div>
       </form>`;
     document.body.appendChild(card);
@@ -135,10 +140,13 @@ const Signin = (function () {
     q('.signin-privacy-link').addEventListener('click', () => { q('.signin-privacy').hidden = !q('.signin-privacy').hidden; });
     q('.signin-card').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (q('.signin-card').classList.contains('signin-done')) close();
-      else if (document.activeElement === q('.signin-code-in')) sendCode(); else submit();
+      const c = q('.signin-card').classList;
+      if (c.contains('signin-done')) close();
+      else if (c.contains('signin-sent')) sendCode();
+      else submit();
     });
     q('.signin-code-go').addEventListener('click', sendCode);
+    q('.signin-again').addEventListener('click', () => { mem.pending = null; save(); open(); });
     return card;
   }
 
@@ -149,12 +157,21 @@ const Signin = (function () {
     m.hidden = !text;
   }
 
-  // `app` forces the in-app wording (debug)
+  // A sign-in mail is on its way: the request waits for its link or its code, 30 minutes
+  const PENDING_MS = 30 * 60 * 1000;
+  const pending = () => (mem.pending && Date.now() - mem.pending.at < PENDING_MS) ? mem.pending : null;
+
+  // `app` forces the in-app wording (debug). While a mail is on its way the card shows where
+  // to type its code, also after it was closed or the page reloaded
   function open(app) {
+    if (!app && pending() && !mem.signedIn) { showSent(); return; }
+    openForm(app);
+  }
+  function openForm(app) {
     build();
     const x = t(), q = (s) => card.querySelector(s);
     const inApp = app || inAppBrowser();
-    q('.signin-card').classList.remove('signin-done');
+    q('.signin-card').classList.remove('signin-done', 'signin-sent');
     q('.signin-title').textContent = x.title;
     q('.signin-why').textContent = x.why.replace('{where}', inApp ? x.inApp.replace('{app}', inApp) : x.here);
     q('.signin-offer').textContent = x.offer;
@@ -168,12 +185,24 @@ const Signin = (function () {
     q('.signin-later').textContent = x.later;
     q('.signin-code-ask').textContent = x.codeAsk;
     q('.signin-code-go').textContent = x.codeGo;
+    q('.signin-again').textContent = x.again;
     q('.signin-code').hidden = true;
     q('.signin-code-in').value = '';
     say('');
     card.hidden = false;
   }
   function close() { if (card) card.hidden = true; }
+
+  // After the address is sent: where the mail went, and the box for its code
+  function showSent() {
+    openForm();
+    const x = t(), q = (sel) => card.querySelector(sel), w = pending();
+    q('.signin-card').classList.add('signin-sent');
+    q('.signin-title').textContent = x.sentTitle;
+    q('.signin-why').textContent = x.sentWhy.replace('{email}', w ? w.email : '');
+    q('.signin-later').textContent = x.closeBtn;
+    q('.signin-code').hidden = false;
+  }
 
   // ----- talking to the account service -----
   async function api(path, body, device) {
@@ -186,7 +215,6 @@ const Signin = (function () {
   }
   const safeNotes = () => ({ safe: WaveSystem.isSafeOpened(), dossier: WaveSystem.isOpened('safe-dossier') });
 
-  let requestId = null;
   async function submit() {
     const x = t();
     const email = card.querySelector('.signin-email').value.trim();
@@ -204,9 +232,9 @@ const Signin = (function () {
         origin: inAppBrowser() || (document.referrer ? 'site' : 'direct')
       }, safeNotes()));
       if (r.ok) {
-        requestId = r.data.request;
-        say(x.sent, 'ok');
-        card.querySelector('.signin-code').hidden = false;
+        mem.pending = { id: r.data.request, email, at: Date.now() };
+        save();
+        showSent();
       } else say(r.status === 429 ? x.tooMany : x.failed, 'bad');
     } catch (e) {
       say(x.failed, 'bad');
@@ -217,17 +245,20 @@ const Signin = (function () {
   async function sendCode() {
     const x = t();
     const code = card.querySelector('.signin-code-in').value.replace(/\D/g, '');
-    if (code.length !== 6 || !requestId) { say(x.codeBad, 'bad'); return; }
+    const w = pending();
+    if (!w) { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); return; }
+    if (code.length !== 6) { say(x.codeBad, 'bad'); return; }
     try {
-      const r = await api('/confirm', { request: requestId, code });
+      const r = await api('/confirm', { request: w.id, code });
       if (r.ok) { signedIn(r.data); showDone(); }
-      else say(r.data.error === 'wrong code' ? x.codeBad : x.expired, 'bad');
+      else if (r.data.error === 'wrong code') say(x.codeBad, 'bad');
+      else { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); }
     } catch (e) { say(x.failed, 'bad'); }
   }
 
   // The confirmation after signing in: the card without its form, closed by its one button
   function showDone() {
-    open();
+    openForm();
     const x = t(), q = (sel) => card.querySelector(sel);
     q('.signin-card').classList.add('signin-done');
     q('.signin-title').textContent = x.doneTitle;
@@ -242,6 +273,7 @@ const Signin = (function () {
   function signedIn(data) {
     mem.device = data.device;
     mem.signedIn = true;
+    mem.pending = null;
     save();
     sentUids = new Set(data.opened || []);
     WaveSystem.adoptProgress(data.firstVisit, data.opened);
@@ -260,7 +292,7 @@ const Signin = (function () {
     try {
       const r = await api('/confirm', { token: key });
       if (r.ok) { signedIn(r.data); showDone(); return true; }
-      open(); say(t().expired, 'bad');
+      mem.pending = null; save(); openForm(); say(t().expired, 'bad');
     } catch (e) { /* the desk works without it */ }
     return false;
   }

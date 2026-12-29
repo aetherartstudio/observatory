@@ -407,6 +407,19 @@ body {
 .signin-msg[data-kind="ok"] { color: #a9d18e; }
 .signin-done .signin-email, .signin-done .signin-news, .signin-done .signin-privacy-link,
 .signin-done .signin-privacy, .signin-done .signin-code, .signin-done .signin-later { display: none; }
+.signin-sent .signin-offer, .signin-sent .signin-email, .signin-sent .signin-news,
+.signin-sent .signin-privacy-link, .signin-sent .signin-privacy, .signin-sent .signin-save { display: none; }
+.signin-again { display: none; }
+.signin-sent .signin-again {
+  display: inline;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: rgba(255, 232, 190, 0.62);
+  text-decoration: underline;
+  cursor: pointer;
+}
 .signin-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 12px; }
 .signin-code[hidden] { display: none; }
 .signin-code-ask { flex: 1 1 100%; }
