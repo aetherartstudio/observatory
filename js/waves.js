@@ -53,10 +53,12 @@ const WaveSystem = (function() {
     safeKey: null,        // key derived from that combination — decrypts the dossier
     liveEntryShown: false, // the one-time "live typing" terminal moment
     firstVisit: null,     // when this browser first opened the desk (ms) — sets the personal clock
+    lastDay: null,        // the story day reached at the previous visit — "new since your last visit"
     debugOverride: null,
     debugDay: null,       // debug only: day inside the previewed wave (null = whole wave)
     debugJoin: null,      // debug only: pretend the first visit was on this story day…
-    debugSince: 0         // …and that this many real days have passed since
+    debugSince: 0,        // …and that this many real days have passed since
+    debugPrevDay: null    // debug only: the story day at the step before (the "last visit")
   };
 
   // Feature availability per wave (v12)
@@ -169,6 +171,7 @@ const WaveSystem = (function() {
       state.safeOpened = !!saved.safeOpened && !!state.safeKey;
       state.liveEntryShown = !!saved.liveEntryShown;
       state.firstVisit = (typeof saved.firstVisit === 'number') ? saved.firstVisit : null;
+      state.lastDay = (typeof saved.lastDay === 'number') ? saved.lastDay : null;
       state.debugJoin = (typeof saved.debugJoin === 'number') ? saved.debugJoin : null;
       state.debugSince = (state.debugJoin !== null && typeof saved.debugSince === 'number') ? saved.debugSince : 0;
       state.debugOverride = (typeof saved.debugOverride === 'number') ? saved.debugOverride : null;
@@ -188,6 +191,7 @@ const WaveSystem = (function() {
         safeKey: state.safeKey,
         liveEntryShown: state.liveEntryShown,
         firstVisit: state.firstVisit,
+        lastDay: state.lastDay,
         debugOverride: state.debugOverride,
         debugDay: state.debugDay,
         debugJoin: state.debugJoin,
@@ -204,6 +208,8 @@ const WaveSystem = (function() {
     state.safeKey = null;
     state.liveEntryShown = false;
     state.firstVisit = Date.now();   // a browser that forgot everything: a first visit again
+    state.lastDay = null;
+    prevDay = null;
     state.debugOverride = null;
     state.debugDay = null;
     state.debugJoin = null;
@@ -304,9 +310,71 @@ const WaveSystem = (function() {
     updateDebugPanel();
   }
 
+  // ===== THE STRIP: what is new, and when the next content comes =====
+  // The objects whose new content the strip announces (the UV layer is meant to be found)
+  function stripSources() {
+    return {
+      terminal: typeof SIGHTINGS !== 'undefined' ? SIGHTINGS : [],
+      map: [].concat(typeof MAP_SIGHTINGS !== 'undefined' ? MAP_SIGHTINGS : [], typeof SHILIN_DOTS !== 'undefined' ? SHILIN_DOTS : []),
+      journal: typeof JOURNAL_PAGES !== 'undefined' ? JOURNAL_PAGES : [],
+      pinboard: typeof PINBOARD_ITEMS !== 'undefined' ? PINBOARD_ITEMS : [],
+      tapes: typeof CASSETTE_TAPES !== 'undefined' ? CASSETTE_TAPES : []
+    };
+  }
+  const storyDayOf = (item) => (TIME_GATES[item.wave] || 0) + (item.releaseDay || 0);
+
+  // The story day this visitor had reached at their previous visit (null on a first visit).
+  // Kept for the whole tab session, so a reload does not lose "new since your last visit".
+  let prevDay = null;
+  function notePreviousVisit() {
+    let kept = null;
+    try { kept = sessionStorage.getItem('kanaputz_prev_day'); } catch (e) { /* ignore */ }
+    prevDay = (kept !== null && kept !== '') ? Number(kept) : state.lastDay;
+    if (kept === null) {
+      try { sessionStorage.setItem('kanaputz_prev_day', prevDay === null ? '' : String(prevDay)); } catch (e) { /* ignore */ }
+    }
+    state.lastDay = daysSinceLaunch();
+    saveState();
+  }
+
+  // { fresh: { terminal, map, journal, pinboard, tapes }, nextInMs } — or null when the strip
+  // has nothing to say: before launch, and in the wave/day preview of the debug panel.
+  //   fresh    — entries released between the previous visit and now, per object
+  //   nextInMs — real time until this visitor reaches the next story day with new content
+  //              (null once everything has been released)
+  function getStrip() {
+    if (state.debugOverride !== null) return null;
+    if (state.debugJoin === null && Date.now() < LAUNCH_DATE.getTime()) return null;
+    const c = clock();
+    const today = Math.floor(c.story + 1e-9);
+    const src = stripSources();
+    const since = (state.debugJoin !== null) ? state.debugPrevDay : prevDay;
+    const fresh = {};
+    let next = null;
+    Object.keys(src).forEach(k => {
+      fresh[k] = 0;
+      src[k].forEach(it => {
+        const d = storyDayOf(it);
+        if (d > today) { if (next === null || d < next) next = d; }
+        else if (since !== null && since !== undefined && d > since) fresh[k]++;
+      });
+    });
+    let nextInMs = null;
+    if (next !== null) {
+      // the visitor reaches day `next` when both their own pace and the live story have
+      const byPace = (next - c.speed * c.since) / c.speed;
+      const byLive = next - c.live;
+      nextInMs = Math.max(0, byPace, byLive) * DAY_MS;
+    }
+    return { fresh, nextInMs };
+  }
+
   // Debug: preview a late joiner. `join` = the story day of the first visit (null = off),
   // `since` = real days gone by since then. Replaces the wave/day preview while it is on.
   function setJoinDebug(join, since) {
+    // stepping forward in time on the same joining day: the step before counts as the last visit
+    const sameJoin = state.debugJoin !== null && join !== null && Math.round(join) === state.debugJoin;
+    state.debugPrevDay = (sameJoin && since > state.debugSince) ? daysSinceLaunch() : null;
     state.debugOverride = null;
     state.debugDay = null;
     state.debugJoin = (join === null) ? null : Math.max(0, Math.min(99, Math.round(join)));
@@ -567,6 +635,7 @@ const WaveSystem = (function() {
   document.addEventListener('DOMContentLoaded', () => {
     loadState();
     if (!state.firstVisit) { state.firstVisit = Date.now(); saveState(); }
+    notePreviousVisit();
     createDebugPanel();
     document.dispatchEvent(new CustomEvent('wavechange', { detail: { wave: getWave() } }));
 
@@ -612,6 +681,7 @@ const WaveSystem = (function() {
     setDay: setDayDebug,
     stepDay: stepDayDebug,
     getClock: clock,
+    getStrip,
     paceFor,
     setJoin: setJoinDebug
   };

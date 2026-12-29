@@ -309,7 +309,19 @@ body {
   color: rgba(255, 220, 150, 0.5);
   user-select: none;
   -webkit-user-select: none;
+  white-space: nowrap;
+  pointer-events: none;   /* the line is not a button: clicks go through to the desk */
 }
+
+.desk-strip .lang-menu { pointer-events: auto; }
+
+/* The countdown to new content (js/strip.js) */
+.strip-line {
+  margin-right: 1.8em;
+  color: rgba(255, 220, 150, 0.72);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+}
+.strip-line[hidden] { display: none; }
 .lang-menu { display: flex; align-items: center; }
 .lang-opt {
   background: none;

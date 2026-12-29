@@ -18,6 +18,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 │   ├── waves.js        # Wave system controller — progressive disclosure, state persistence, debug panel
 │   ├── data.js         # All content data (sightings, journal, pinboard items, map dots, UV items, dossier)
 │   ├── terminal.js     # CRT terminal typewriter effect
+│   ├── strip.js        # The line on the desk strip: NEW CONTENT IN 3 H / NEW: PINBOARD 2 · MORE IN 9 H (figures from `WaveSystem.getStrip()`)
 │   └── source-crystal.js # The Source on Monitor C: WebGL shader lighting `source-stone.webp` (cut-out) with `source-glow.jpg` (blurred mask); `SourceCrystal.mount(slot, reading 0..1)`
 └── assets/             # Images, video, audio (JPG for large photos, PNG for transparency)
 ```
@@ -55,7 +56,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v30.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v31.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -137,7 +138,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 ## Languages and the entry page
 - Three languages: English, Traditional Chinese (`zh-TW`), Simplified Chinese (`zh-CN`). ONLY ENGLISH HAS CONTENT: a Chinese choice is remembered and marked on `<html>` (`lang`, `data-lang`), every text stays English until the translation phase. The user wants the English version finished first
 - `js/lang.js` (loaded first): order of preference is `?lang=` in the address, then the stored choice (`kanaputz_lang`), then the browser's language. Any element with `data-lang-opt="<code>"` is a language button; `kanaputz:lang` fires on `document` when the choice changes
-- The menu on the desk is `.desk-strip` at the foot of the desk picture (inside `.room-scene`, below the detail views): `EN · 繁 · 简`. The strip is outside the story; the "new content in…" countdown and "save my progress" of the late-joiners design will live there too
+- The menu on the desk is `.desk-strip` at the foot of the desk picture (inside `.room-scene`, below the detail views): `EN · 繁 · 简`. The strip is outside the story. Left of the menu, `#strip-line` (js/strip.js) says when the next content comes, as a countdown by the visitor's own clock (minutes below an hour, hours up to 48, days beyond), and what arrived since the last visit (`lastDay` in localStorage; a list of objects, or "N ENTRIES" when the list would be longer than 34 characters). No line before launch, in the wave/day preview of the debug panel, or once everything is released. The line lets clicks through (`pointer-events: none`). "Save my progress" of the late-joiners design will live there too
 - `landing/index.html` is the entry page of kanaputz.com (the three languages and ENTER THE OBSERVATORY; the Discord line stays hidden until `DISCORD` is set in that file). It is built in this repository to be judged; it moves to the site served at kanaputz.com itself, where `OBSERVATORY` becomes `/observatory/`. The Adopt path is added to it when the shop opens
 - Design documents (outside the repo, in "observatory design"): `kanaputz_building_sequence_v4.docx` (order of work), `observatory_late_joiners_proposal_v11.docx`, `technical_setup_observatory_and_gallery_v10.docx`
 
