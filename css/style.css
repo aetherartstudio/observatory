@@ -122,6 +122,7 @@ body {
   text-align: center;
   color: #ffb080;
 }
+.debug-rehearse-info { user-select: text; -webkit-user-select: text; word-break: break-all; }
 .debug-day-info {
   margin-top: 4px;
   color: #999;

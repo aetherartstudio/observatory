@@ -316,7 +316,7 @@ const Signin = (function () {
     syncing = true;
     try {
       const fresh = WaveSystem.getOpened().filter(u => !sentUids.has(u));
-      const r = await api('/sync', Object.assign({ opened: fresh }, safeNotes()), mem.device);
+      const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit() }, safeNotes()), mem.device);
       if (r.ok) {
         fresh.forEach(u => sentUids.add(u));
         (r.data.opened || []).forEach(u => sentUids.add(u));

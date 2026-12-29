@@ -58,7 +58,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v43.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v44.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -161,6 +161,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Cursor position indicator:** Fixed green bar at top center showing `X% / Y%` relative to nearest positioned container — useful for positioning zones after asset changes
 - **Wave shortcuts:** Debug panel has wave 1–5 buttons that only change the wave; a separate OPEN SAFE / CLOSE SAFE button toggles the safe (first open asks for the combination — there is no bypass)
 - **JOIN DAY:** previews a late joiner: ◀ ▶ set the story day of the first visit, the second ◀ ▶ the real time gone by since (6 hours a click; Shift = 5 days / 1 day), OFF leaves it. The line below gives the catch-up time, the speed and the story day reached
+- **REHEARSE:** makes the JOIN DAY preview real on this browser, for tests before launch: the launch date moves into the past (localStorage `kanaputz_rehearsal`, read at load as `LAUNCH_DATE`) and `firstVisit` is set to match, so the real clock, the strip's countdown and the account service all run. The line below gives the link (`?rehearse=<ms>`) that puts another device in the same rehearsal; END REHEARSAL (or `?rehearse=off`) returns to the real launch date. The page reloads each time. The wave/day and JOIN DAY previews themselves are never saved to an account
 - **Day stepper:** ◀ / ▶ in the panel (or the [ and ] keys) preview one day of the selected wave at a time; ALL shows the whole wave. Works with a detail view open (the view repaints), except the terminal, which needs reopening. The panel lists what lands on that day and the next drop day
 - **SOURCE slider:** forces the Source reading on Monitor C (0–100, instant); AUTO releases it; SPARK sends one wave of brightness up the Source. Light colour follows the reading: 0–20 ember red, 20–40 amber, 40–60 blue, 60–80 violet, 80+ white
 - **UNOPEN:** forgets what was opened, so everything glows again (the safe and the lamp are untouched)

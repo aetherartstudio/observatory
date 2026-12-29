@@ -34,7 +34,33 @@ const WaveSystem = (function() {
   // BEFORE GO-LIVE. While this date is in the future, organic visitors
   // see Wave 1 launch-day content only — use the debug panel (D key)
   // to preview any wave.
-  const LAUNCH_DATE = new Date('2027-12-31T00:00:00Z');
+  const REAL_LAUNCH = new Date('2027-12-31T00:00:00Z');
+
+  // REHEARSAL (testing before launch): a browser can be given its own launch date in the
+  // past, so that the story clock really runs on it — first visit, catch-up, countdown,
+  // and the first-visit date travelling between signed-in devices. Set from the debug
+  // panel (REHEARSE, which makes the JOIN DAY preview real) or by opening the site with
+  // ?rehearse=<ms> (the link the panel gives for a second device); ?rehearse=off ends it.
+  // Kept in localStorage `kanaputz_rehearsal`. Visitors never have it.
+  const REHEARSAL_KEY = 'kanaputz_rehearsal';
+  (function readRehearsalLink() {
+    try {
+      const url = new URL(location.href);
+      const v = url.searchParams.get('rehearse');
+      if (v === null) return;
+      if (/^\d{12,14}$/.test(v)) localStorage.setItem(REHEARSAL_KEY, v);
+      else localStorage.removeItem(REHEARSAL_KEY);
+      url.searchParams.delete('rehearse');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (e) { /* ignore */ }
+  })();
+  const REHEARSAL = (function () {
+    try {
+      const v = Number(localStorage.getItem(REHEARSAL_KEY));
+      return (v > 0 && v < Date.now()) ? v : null;
+    } catch (e) { return null; }
+  })();
+  const LAUNCH_DATE = REHEARSAL ? new Date(REHEARSAL) : REAL_LAUNCH;
 
   // Gallery opening day (Week 12). Flips the Source Monitor from
   // installation footage to the live crystal feed. Adjust to the real
@@ -423,6 +449,27 @@ const WaveSystem = (function() {
 
   // Debug: preview a late joiner. `join` = the story day of the first visit (null = off),
   // `since` = real days gone by since then. Replaces the wave/day preview while it is on.
+  // Debug: make the JOIN DAY preview real on this browser — the launch date moves into the
+  // past and the first visit is set accordingly, so the real clock gives the same story day.
+  // The page reloads. Pressed again (END REHEARSAL), the browser returns to the real launch date.
+  function toggleRehearsal() {
+    try {
+      if (REHEARSAL) {
+        localStorage.removeItem(REHEARSAL_KEY);
+        state.firstVisit = Date.now();
+      } else {
+        if (state.debugJoin === null) return;
+        const now = Date.now();
+        localStorage.setItem(REHEARSAL_KEY, String(Math.round(now - (state.debugJoin + state.debugSince) * DAY_MS)));
+        state.firstVisit = Math.round(now - state.debugSince * DAY_MS);
+      }
+      state.debugJoin = null; state.debugSince = 0; state.debugOverride = null; state.debugDay = null; state.debugPrevDay = null;
+      state.lastDay = null;
+      saveState();
+      location.reload();
+    } catch (e) { /* ignore */ }
+  }
+
   function setJoinDebug(join, since) {
     // stepping forward in time on the same joining day: the step before counts as the last visit
     const sameJoin = state.debugJoin !== null && join !== null && Math.round(join) === state.debugJoin;
@@ -524,6 +571,10 @@ const WaveSystem = (function() {
         <button class="debug-action-btn" id="debug-join-off">OFF</button>
       </div>
       <div class="debug-day-info" id="debug-join-info"></div>
+      <div class="debug-days">
+        <button class="debug-action-btn" id="debug-rehearse" title="Make the JOIN DAY above real on this browser: the story clock runs from a launch date in the past"></button>
+      </div>
+      <div class="debug-day-info debug-rehearse-info" id="debug-rehearse-info"></div>
       <div class="debug-actions">
         <button class="debug-action-btn" id="debug-safe-toggle"></button>
         <button class="debug-action-btn" id="debug-signin" title="Open the sign-in card (Shift: as in the TikTok browser)">SIGN-IN CARD</button>
@@ -567,6 +618,7 @@ const WaveSystem = (function() {
     document.getElementById('debug-since-prev').addEventListener('click', join(0, -1));
     document.getElementById('debug-since-next').addEventListener('click', join(0, 1));
     document.getElementById('debug-join-off').addEventListener('click', () => setJoinDebug(null, 0));
+    document.getElementById('debug-rehearse').addEventListener('click', toggleRehearsal);
     // [ and ] step a day while the panel is open (works inside a detail view too)
     document.addEventListener('keydown', (e) => {
       if (!panel.classList.contains('visible')) return;
@@ -617,6 +669,12 @@ const WaveSystem = (function() {
         : 'No delay: one story day per day')
       + ' — visitor on story day ' + f1(c.story) + ' (' + where(Math.floor(c.story + 1e-9)) + ')'
       + (c.caughtUp ? ', live' : ', live story on day ' + f1(c.live)));
+    const day = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+    set('debug-rehearse', REHEARSAL ? 'END REHEARSAL' : 'REHEARSE');
+    set('debug-rehearse-info', REHEARSAL
+      ? 'REHEARSAL: launch ' + day(REHEARSAL) + ' UTC, first visit ' + day(state.firstVisit || Date.now())
+        + ' UTC. On another device open: ' + location.origin + location.pathname + '?rehearse=' + REHEARSAL
+      : (state.debugJoin === null ? 'Set JOIN DAY, then REHEARSE makes it real on this browser.' : 'REHEARSE makes this joining date real on this browser.'));
     const clockWave = computeWaveFromClock();
     if (clockWave >= MAX_WAVE) {
       set('debug-time-gate', 'ALL OPEN');
@@ -736,6 +794,7 @@ const WaveSystem = (function() {
     forgetOpened,
     getClock: clock,
     getFirstVisit: () => state.firstVisit,
+    isRehearsal: () => !!REHEARSAL,
     isFirstVisit: () => prevDay === null,
     getStrip,
     paceFor,
