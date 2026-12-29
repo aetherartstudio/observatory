@@ -22,7 +22,12 @@
       names: { terminal: 'TERMINAL', map: 'MAP', journal: 'NOTEBOOK', pinboard: 'PINBOARD', tapes: 'TAPES' }
     }
   };
-  const MAX_LIST = 34;   // a longer list of objects becomes "N ENTRIES" (the desk is narrow on a phone)
+  // A longer list of objects becomes "N ENTRIES" (the desk is narrow on a phone); shorter
+  // still while SAVE MY PROGRESS stands beside the line
+  const maxList = () => {
+    const b = document.getElementById('strip-save');
+    return (b && !b.hidden) ? 20 : 34;
+  };
 
   function texts() {
     const lang = (window.KanaputzLang && KanaputzLang.get()) || 'en';
@@ -46,7 +51,7 @@
     const kinds = Object.keys(s.fresh).filter(k => s.fresh[k] > 0);
     if (!kinds.length) return next ? t.soon.replace('{t}', next) : '';
     let list = kinds.map(k => t.names[k] + ' ' + s.fresh[k]).join(', ');
-    if (list.length > MAX_LIST) {
+    if (list.length > maxList()) {
       list = t.entries.replace('{n}', kinds.reduce((n, k) => n + s.fresh[k], 0));
     }
     return t.fresh.replace('{list}', list) + (next ? t.more.replace('{t}', next) : '');
@@ -66,5 +71,6 @@
   });
   document.addEventListener('wavechange', paint);
   document.addEventListener('kanaputz:opened', paint);
+  document.addEventListener('kanaputz:strip', paint);
   document.addEventListener('kanaputz:lang', paint);
 })();

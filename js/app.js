@@ -7,6 +7,7 @@
 
   let terminal = null;
   let isDetailOpen = false;
+  let currentDetailId = null;   // the detail view that is open
   let journalSpreadIndex = 0;
   let pagesPerSpread = 2;
   let currentCassetteId = null;
@@ -321,6 +322,7 @@
     target.classList.add('active');
     overlay.classList.remove('hidden');
     isDetailOpen = true;
+    currentDetailId = targetId;
     if (targetId === 'notepad-detail') renderSpread();   // shows the page and counts it as read
 
     // Start terminal if opening terminal view
@@ -339,6 +341,9 @@
     const overlay = document.getElementById('detail-overlay');
     overlay.classList.add('hidden');
     isDetailOpen = false;
+    // tells the sign-in card which desk object was just closed (js/signin.js)
+    document.dispatchEvent(new CustomEvent('kanaputz:closed', { detail: { view: currentDetailId } }));
+    currentDetailId = null;
 
     if (terminal) {
       terminal.stop();

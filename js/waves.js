@@ -509,6 +509,7 @@ const WaveSystem = (function() {
       <div class="debug-day-info" id="debug-join-info"></div>
       <div class="debug-actions">
         <button class="debug-action-btn" id="debug-safe-toggle"></button>
+        <button class="debug-action-btn" id="debug-signin" title="Open the sign-in card (Shift: as in the TikTok browser)">SIGN-IN CARD</button>
         <button class="debug-action-btn" id="debug-unopen" title="Forget what was opened: everything glows again">UNOPEN</button>
         <button class="debug-action-btn" id="debug-organic">⟳ CLOCK</button>
         <button class="debug-action-btn debug-reset" id="debug-reset">✕ RESET</button>
@@ -566,6 +567,9 @@ const WaveSystem = (function() {
     document.getElementById('debug-source-auto').addEventListener('click', () => setSource(null));
     document.getElementById('debug-source-spark').addEventListener('click', () => document.dispatchEvent(new CustomEvent('source-spark')));
     document.getElementById('debug-unopen').addEventListener('click', forgetOpened);
+    document.getElementById('debug-signin').addEventListener('click', (e) => {
+      if (typeof Signin !== 'undefined') Signin.open(e.shiftKey ? 'TikTok' : null);
+    });
     document.getElementById('debug-organic').addEventListener('click', clearDebugOverride);
     document.getElementById('debug-reset').addEventListener('click', resetState);
 
@@ -712,6 +716,8 @@ const WaveSystem = (function() {
     markOpened,
     forgetOpened,
     getClock: clock,
+    getFirstVisit: () => state.firstVisit,
+    isFirstVisit: () => prevDay === null,
     getStrip,
     paceFor,
     setJoin: setJoinDebug

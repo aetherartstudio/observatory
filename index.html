@@ -6,7 +6,7 @@
   <title>The Observatory — Kanaputz Research Station</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Sedgwick+Ave&family=Special+Elite&family=VT323&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=175">
+  <link rel="stylesheet" href="css/style.css?v=176">
 </head>
 <body>
 
@@ -40,9 +40,11 @@
       <div class="hotspot zone" data-target="source-detail" id="zone-source"></div>
 
       <!-- The strip at the foot of the desk picture: outside the story. It holds the
-           countdown to new content (js/strip.js) and the choice of language (js/lang.js). -->
+           countdown to new content (js/strip.js), SAVE MY PROGRESS (js/signin.js) and the
+           choice of language (js/lang.js). -->
       <div class="desk-strip" id="desk-strip">
         <span class="strip-line" id="strip-line" hidden></span>
+        <button type="button" class="strip-save" id="strip-save" hidden></button>
         <div class="lang-menu" role="group" aria-label="Language">
           <button type="button" class="lang-opt" data-lang-opt="en" lang="en" title="English">EN</button>
           <button type="button" class="lang-opt" data-lang-opt="zh-TW" lang="zh-Hant" title="繁體中文">繁</button>
@@ -217,11 +219,12 @@
   </div>
 
   <script src="js/lang.js?v=1"></script>
-  <script src="js/waves.js?v=63"></script>
+  <script src="js/waves.js?v=64"></script>
   <script src="js/data.js?v=180"></script>
   <script src="js/terminal.js?v=47"></script>
   <script src="js/source-crystal.js?v=9"></script>
-  <script src="js/app.js?v=142"></script>
-  <script src="js/strip.js?v=2"></script>
+  <script src="js/app.js?v=143"></script>
+  <script src="js/strip.js?v=3"></script>
+  <script src="js/signin.js?v=1"></script>
 </body>
 </html>
