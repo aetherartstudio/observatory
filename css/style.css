@@ -2492,21 +2492,27 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   border-color: rgba(255, 180, 90, 0.6);
 }
 .source-calm.is-running .source-calm-btn { opacity: 0.4; cursor: default; pointer-events: none; }
-/* BREATHE IN / OUT, then ONE MINUTE ADDED: beside the ring, its width reserved */
+/* BREATHE IN / OUT, then ONE MINUTE ADDED: beside the sphere, its width reserved */
 .calm-word {
   flex: none;
-  width: 96px;
+  width: 132px;
+  height: 34px;              /* the button's height: the row never grows, whatever is written here */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   text-align: right;
   font-family: var(--font-terminal);
-  font-size: 12px;
-  line-height: 1.25;
-  letter-spacing: 2px;
-  color: rgba(255, 210, 120, 0.9);
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: 2.5px;
+  color: rgba(255, 215, 130, 0.95);
 }
-/* the ring in the right corner (placed on .source-feed), the seconds left in its centre */
+/* the confirmation takes two lines: smaller, so that both fit in the row */
+.source-calm.is-done .calm-word { font-size: 13px; line-height: 1.2; letter-spacing: 2px; }
+/* the breathing sphere in the right corner (placed on .source-feed), the seconds left in its centre */
 .calm-ring {
   position: absolute;
-  right: 4px;
+  right: 6px;
   top: 50%;
   width: var(--ring);
   height: var(--ring);
@@ -2514,31 +2520,37 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   display: grid;
   place-items: center;
 }
+/* a bluish sphere of light: lit from the upper left, glowing around; it shrinks and expands
+   with the breath (in for 4 s, out for 6 s) and glows more as it fills */
 .calm-circle {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid rgba(255, 200, 100, 0.6);
-  box-shadow: 0 0 16px rgba(255, 170, 68, 0.35), inset 0 0 12px rgba(255, 170, 68, 0.12);
-  transform: scale(0.6);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(235, 247, 255, 0.95) 0%, rgba(160, 212, 255, 0.75) 14%, rgba(160, 212, 255, 0) 42%),
+    radial-gradient(circle at 50% 50%, rgba(70, 150, 255, 0.9) 0%, rgba(40, 105, 235, 0.85) 45%, rgba(22, 55, 170, 0.75) 72%, rgba(120, 190, 255, 0.55) 96%, rgba(120, 190, 255, 0) 100%);
+  box-shadow: 0 0 14px 3px rgba(95, 165, 255, 0.6), 0 0 34px 8px rgba(70, 130, 255, 0.28), inset 0 0 12px rgba(190, 225, 255, 0.4), inset -6px -8px 16px rgba(8, 20, 80, 0.55);
+  transform: scale(0.5);
   opacity: 0.4;
-  transition: opacity 0.4s ease, transform 0.6s ease;
+  filter: saturate(0.7);
+  transition: opacity 0.5s ease, transform 0.6s ease, filter 0.5s ease;
 }
 .source-calm.is-running .calm-circle {
   opacity: 1;
   animation: calmBreath 10s ease-in-out infinite;
 }
-.source-calm.is-done .calm-circle { opacity: 0.9; transform: scale(0.85); }
+.source-calm.is-done .calm-circle { opacity: 1; transform: scale(0.85); filter: saturate(1) brightness(1.15); }
 @keyframes calmBreath {
-  0%, 100% { transform: scale(0.6); }
-  40% { transform: scale(1); }
+  0%, 100% { transform: scale(0.5); filter: saturate(0.85) brightness(0.8); }
+  40% { transform: scale(1); filter: saturate(1.1) brightness(1.3); }
 }
 .calm-count {
   position: relative;
   font-family: var(--font-terminal);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 1px;
-  color: rgba(255, 200, 120, 0.85);
+  color: #f4faff;
+  text-shadow: 0 0 4px rgba(0, 20, 70, 0.95), 0 0 2px rgba(0, 20, 70, 0.95);
 }
 @media (max-height: 520px) {
   /* a phone held sideways: the tapes in two columns, small enough for five to fit */
