@@ -153,6 +153,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Never enlarge anything with `transform: scale()` above 1: every iPhone/iPad browser (Safari and Chrome share Apple's engine) stretches the small drawing and it comes out blurred. Lay it out at its real size instead — an opened pinboard item multiplies its sizes by `--z` (4 for post-its; pictures become 48cqw wide)
 - Notebook: touch devices and windows up to 768 px get ONE-PAGE MODE (`.single-page` on `.notebook-outer`, `.one-page` on `#notepad-detail`): the right-hand page of the picture across the full width, scrolled vertically, with the two-page layout's own proportions (so a page that fits there fits here)
 - `@media (max-height: 520px)` holds the phone-only adjustments (safe nearly full height, tapes in two columns)
+- SCREEN HEIGHT IS `dvh`, NEVER `vh` ALONE: on a phone `100vh` includes the part hidden behind the browser's tab bar or address bar (Safari, Chrome), which cut off the foot of the desk with the strip (found 31 Dec 2026). Every declaration that uses `vh` is followed by the same line in `dvh` (the `vh` line stays as the fallback for old browsers); a custom property goes in `@supports (height: 100dvh)` instead
 - `touch-action: manipulation` on body: quick taps never zoom the page, pinching still does
 
 ## Debug Mode
