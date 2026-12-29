@@ -57,6 +57,10 @@ const Signin = (function () {
       expired: 'That link or code no longer works. Ask for a new one.',
       tooMany: 'Too many requests. Please try again in an hour.',
       saved: 'Your progress is saved.',
+      doneTitle: 'Your progress is saved',
+      doneWhy: 'This browser is signed in. What you open is now kept, even if the browser clears its data.',
+      doneOffer: 'On another phone or computer, press SAVE MY PROGRESS there and use the same email address.',
+      doneOk: 'OK',
       failed: 'That did not work. Please try again in a moment.',
       strip: 'SAVE MY PROGRESS'
     }
@@ -131,7 +135,8 @@ const Signin = (function () {
     q('.signin-privacy-link').addEventListener('click', () => { q('.signin-privacy').hidden = !q('.signin-privacy').hidden; });
     q('.signin-card').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (document.activeElement === q('.signin-code-in')) sendCode(); else submit();
+      if (q('.signin-card').classList.contains('signin-done')) close();
+      else if (document.activeElement === q('.signin-code-in')) sendCode(); else submit();
     });
     q('.signin-code-go').addEventListener('click', sendCode);
     return card;
@@ -149,6 +154,7 @@ const Signin = (function () {
     build();
     const x = t(), q = (s) => card.querySelector(s);
     const inApp = app || inAppBrowser();
+    q('.signin-card').classList.remove('signin-done');
     q('.signin-title').textContent = x.title;
     q('.signin-why').textContent = x.why.replace('{where}', inApp ? x.inApp.replace('{app}', inApp) : x.here);
     q('.signin-offer').textContent = x.offer;
@@ -214,9 +220,22 @@ const Signin = (function () {
     if (code.length !== 6 || !requestId) { say(x.codeBad, 'bad'); return; }
     try {
       const r = await api('/confirm', { request: requestId, code });
-      if (r.ok) { signedIn(r.data); say(x.saved, 'ok'); setTimeout(close, 1500); }
+      if (r.ok) { signedIn(r.data); showDone(); }
       else say(r.data.error === 'wrong code' ? x.codeBad : x.expired, 'bad');
     } catch (e) { say(x.failed, 'bad'); }
+  }
+
+  // The confirmation after signing in: the card without its form, closed by its one button
+  function showDone() {
+    open();
+    const x = t(), q = (sel) => card.querySelector(sel);
+    q('.signin-card').classList.add('signin-done');
+    q('.signin-title').textContent = x.doneTitle;
+    q('.signin-why').textContent = x.doneWhy;
+    q('.signin-offer').textContent = x.doneOffer;
+    q('.signin-save').textContent = x.doneOk;
+    say('');
+    q('.signin-save').focus();
   }
 
   // This browser is now signed in: keep its device key and take the account's progress
@@ -240,7 +259,7 @@ const Signin = (function () {
     if (!ACCOUNT_OPEN) beTester();        // a key can only come from a sign-in mail
     try {
       const r = await api('/confirm', { token: key });
-      if (r.ok) { signedIn(r.data); open(); say(t().saved, 'ok'); setTimeout(close, 2500); return true; }
+      if (r.ok) { signedIn(r.data); showDone(); return true; }
       open(); say(t().expired, 'bad');
     } catch (e) { /* the desk works without it */ }
     return false;
@@ -312,5 +331,5 @@ const Signin = (function () {
   document.addEventListener('kanaputz:closed', (e) => objectClosed(e.detail && e.detail.view));
   document.addEventListener('kanaputz:lang', paintStrip);
 
-  return { open, close, available };
+  return { open, close, available, showDone };
 })();
