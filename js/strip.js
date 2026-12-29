@@ -23,7 +23,7 @@
     }
   };
   // A longer list of objects becomes "N ENTRIES" (the desk is narrow on a phone); shorter
-  // still while SIGN IN (or SIGNED IN: <address>) stands beside the line
+  // still while SIGN IN (or SIGNED IN) stands beside the line
   const maxList = () => {
     const b = document.getElementById('strip-save');
     return (b && !b.hidden) ? 20 : 34;

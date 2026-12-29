@@ -72,8 +72,7 @@ const Signin = (function () {
       doneOk: 'OK',
       failed: 'That did not work. Please try again in a moment.',
       strip: 'SIGN IN',
-      stripSigned: 'SIGNED IN: {email}',
-      stripSignedBare: 'SIGNED IN',
+      stripSigned: 'SIGNED IN',
       accTitle: 'You are signed in',
       accWhy: 'This browser is signed in as {email}. What you open is kept on that account.',
       accWhyBare: 'This browser is signed in. What you open is kept on your account.',
@@ -111,7 +110,7 @@ const Signin = (function () {
     return ACCOUNT_OPEN || tester();
   };
   const available = () => (live() || debugOn()) && !mem.signedIn;
-  const onStrip = () => live() || debugOn();          // the strip's button: SIGN IN, or who is signed in
+  const onStrip = () => live() || debugOn();          // the strip's button: SIGN IN, or SIGNED IN
 
   let card = null;
   function build() {
@@ -395,22 +394,12 @@ const Signin = (function () {
     if (again) sync();
   }
 
-  // An address on the strip: whole when short, else the start of the name and the domain
-  function shortMail(e) {
-    if (e.length <= 24) return e;
-    const at = e.lastIndexOf('@');
-    const name = e.slice(0, at), dom = e.slice(at);
-    const s = name.slice(0, Math.max(2, 23 - Math.min(dom.length, 18))) + '…' + dom;
-    return s.length <= 26 ? s : s.slice(0, 25) + '…';
-  }
-
-  // SIGN IN on the strip — or, signed in, SIGNED IN: <address>
+  // SIGN IN on the strip — or, signed in, SIGNED IN (the card it opens names the address)
   function paintStrip() {
     const b = document.getElementById('strip-save');
     if (!b) return;
     const x = t();
-    b.textContent = !mem.signedIn ? x.strip : mem.email ? x.stripSigned.replace('{email}', shortMail(mem.email)) : x.stripSignedBare;
-    b.title = (mem.signedIn && mem.email) ? mem.email : '';
+    b.textContent = mem.signedIn ? x.stripSigned : x.strip;   // the address is in the card only, never on the desk
     const show = onStrip();
     if (b.hidden === show) {
       b.hidden = !show;
