@@ -335,6 +335,25 @@ body {
 
 .desk-strip .lang-menu { pointer-events: auto; }
 
+/* PHONES HELD SIDEWAYS: THE DESK IS DRAWN LARGER AND TRIMMED (user's request, 31 Dec 2026).
+   On so low a screen the whole picture came out small. It is drawn up to 1/0.86 larger, never
+   wider than the screen: at most 9% of the picture is cut at the top (the top of the pinboard
+   and the lamp) and 5% at the bottom (below the tape player, which ends at 92%). No object is
+   cut. --h is the picture's height, --over what does not fit; the strip is raised by the part
+   cut at the bottom, so it stays on the visible edge. */
+@supports (height: 1dvh) {
+  @media (max-height: 520px) and (orientation: landscape) {
+    .room-scene {
+      --h: min(100dvh / 0.86, 100vw * 2160 / 3840);
+      --over: max(0px, var(--h) - 100dvh);
+      height: var(--h);
+      width: calc(var(--h) * 3840 / 2160);
+      top: calc(var(--over) * -0.143);     /* centred would cut 7% and 7%: moved up to 9% and 5% */
+    }
+    .desk-strip { bottom: calc(var(--over) * 0.357 - 5px); }
+  }
+}
+
 /* SAVE MY PROGRESS (js/signin.js) */
 .strip-save {
   pointer-events: auto;
