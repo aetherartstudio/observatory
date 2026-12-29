@@ -1,10 +1,10 @@
 // ============================================================
-// KANAPUTZ OBSERVATORY — "Save my progress": the sign-in card
+// KANAPUTZ OBSERVATORY — SIGN IN: the sign-in card (called "Save my progress" until 30 Dec 2026)
 // ============================================================
 // Signing in is optional: an email address, no password. The card explains why (progress
 // is kept in this browser only) and is shown by itself twice at most — when a visitor
 // closes their third desk object on a first visit (the pinboard counts as one), and on
-// their first return visit — and at any time through SAVE MY PROGRESS on the strip.
+// their first return visit — and at any time through SIGN IN on the strip.
 //
 // OPEN TO EVERY VISITOR since 29 Dec 2026 (ACCOUNT_OPEN true). To hide it again set
 // ACCOUNT_OPEN to false: visitors then never see the card or the button and nothing is sent for them. A
@@ -37,16 +37,16 @@ const Signin = (function () {
   // Texts by language (only English exists; the others fall back to it)
   const TEXT = {
     en: {
-      title: 'Save your progress',
+      title: 'Sign in',
       why: 'New content appears on this desk over the coming days. {where} If the browser clears its data, or if you change device, you start again from the beginning.',
       here: 'Your progress is kept in this browser only.',
       inApp: 'You are in the {app} browser, which may not remember you next time.',
-      offer: 'Leave your email to keep your progress everywhere, and to be told when new content arrives. Already saved on another device? Use the same email and your progress comes here too.',
+      offer: 'Sign in with your email to keep your progress on every device, and to be told when new content arrives. No password: a link is sent to you. Signed in before? Use the same email and your progress comes back.',
       email: 'email address',
       news: 'Also send me news from the Kanaputz world.',
       privacyLink: 'What happens to my address?',
       privacy: 'Kanaputz is a project of 以太藝術有限公司, Taipei, Taiwan, which uses your address to keep your progress and to tell you when new content arrives. News about the Kanaputz world is sent only if you tick the box. Every mail has a link that stops them. Questions, or to have your data deleted: hello@kanaputz.com.',
-      save: 'SAVE MY PROGRESS',
+      save: 'SIGN IN',
       later: 'Not now',
       bad: 'Please check the email address.',
       preview: 'Preview only: the sign-in is not connected yet. Nothing was sent.',
@@ -61,15 +61,19 @@ const Signin = (function () {
       expired: 'That link or code no longer works. Ask for a new one.',
       tooMany: 'Too many requests. Please try again in an hour.',
       saved: 'Your progress is saved.',
-      doneTitle: 'Your progress is saved',
-      doneWhy: 'This browser is signed in. What you open is now kept, even if the browser clears its data.',
-      doneKnown: 'This browser has joined the progress you saved before. {n} entries you opened on other devices are now marked as opened here.',
-      doneKnownOne: 'This browser has joined the progress you saved before. 1 entry you opened on another device is now marked as opened here.',
-      doneKnownNone: 'This browser has joined the progress you saved before. Nothing new came from your other devices.',
-      doneOffer: 'On another phone or computer, press SAVE MY PROGRESS there and use the same email address.',
+      doneTitle: 'You are signed up',
+      doneWhy: 'Your progress is now saved under {email}. What you open is kept, even if the browser clears its data.',
+      doneWhyBare: 'Your progress is now saved. What you open is kept, even if the browser clears its data.',
+      backTitle: 'Welcome back',
+      backAs: 'You are signed in again as {email}.',
+      backAsBare: 'You are signed in again.',
+      doneKnown: 'Your saved progress is here: {n} entries you opened on other devices are now marked as opened.',
+      doneKnownOne: 'Your saved progress is here: 1 entry you opened on another device is now marked as opened.',
+      doneKnownNone: 'Your saved progress is here. Nothing new came from your other devices.',
+      doneOffer: 'On another phone or computer, press SIGN IN there and use the same email address.',
       doneOk: 'OK',
       failed: 'That did not work. Please try again in a moment.',
-      strip: 'SAVE MY PROGRESS',
+      strip: 'SIGN IN',
       stripSigned: 'SIGNED IN: {email}',
       stripSignedBare: 'SIGNED IN',
       accTitle: 'You are signed in',
@@ -109,7 +113,7 @@ const Signin = (function () {
     return ACCOUNT_OPEN || tester();
   };
   const available = () => (live() || debugOn()) && !mem.signedIn;
-  const onStrip = () => live() || debugOn();          // the strip's button: SAVE MY PROGRESS, or who is signed in
+  const onStrip = () => live() || debugOn();          // the strip's button: SIGN IN, or who is signed in
 
   let card = null;
   function build() {
@@ -274,10 +278,12 @@ const Signin = (function () {
     openForm();
     const x = t(), q = (sel) => card.querySelector(sel);
     q('.signin-card').classList.add('signin-done');
-    q('.signin-title').textContent = x.doneTitle;
-    const j = lastJoin;
-    q('.signin-why').textContent = !(j && j.known) ? x.doneWhy
-      : j.added > 1 ? x.doneKnown.replace('{n}', j.added) : j.added === 1 ? x.doneKnownOne : x.doneKnownNone;
+    const j = lastJoin, back = !!(j && j.known);
+    q('.signin-title').textContent = back ? x.backTitle : x.doneTitle;
+    q('.signin-why').textContent = !back
+      ? (mem.email ? x.doneWhy.replace('{email}', mem.email) : x.doneWhyBare)
+      : (mem.email ? x.backAs.replace('{email}', mem.email) : x.backAsBare) + ' '
+        + (j.added > 1 ? x.doneKnown.replace('{n}', j.added) : j.added === 1 ? x.doneKnownOne : x.doneKnownNone);
     q('.signin-offer').textContent = x.doneOffer;
     q('.signin-save').textContent = x.doneOk;
     say('');
@@ -400,7 +406,7 @@ const Signin = (function () {
     return s.length <= 26 ? s : s.slice(0, 25) + '…';
   }
 
-  // SAVE MY PROGRESS on the strip — or, signed in, SIGNED IN: <address>
+  // SIGN IN on the strip — or, signed in, SIGNED IN: <address>
   function paintStrip() {
     const b = document.getElementById('strip-save');
     if (!b) return;
