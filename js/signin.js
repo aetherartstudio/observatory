@@ -55,6 +55,8 @@ const Signin = (function () {
       sentWhy: 'A link was sent to {email}. Open it on this device and you are signed in. Not there after a minute? Look in your spam folder.',
       codeAsk: 'Reading the mail on another device? Type the six-digit code from the mail here:',
       again: 'Use another address',
+      resend: 'Send the mail again',
+      resent: 'A new mail is on its way. Use the newest one.',
       closeBtn: 'Close',
       codeGo: 'OK',
       codeBad: 'That code does not match.',
@@ -138,7 +140,8 @@ const Signin = (function () {
         <div class="signin-actions">
           <button type="submit" class="signin-save"></button>
           <button type="button" class="signin-later"></button>
-          <button type="button" class="signin-again"></button>
+          <button type="button" class="signin-resend signin-again"></button>
+          <button type="button" class="signin-again signin-other"></button>
         </div>
       </form>`;
     document.body.appendChild(card);
@@ -162,7 +165,8 @@ const Signin = (function () {
     q('.signin-code-go').addEventListener('click', sendCode);
     // a message about the address or the code goes away as soon as it is corrected
     [q('.signin-email'), q('.signin-code-in')].forEach(el => el.addEventListener('input', () => say('')));
-    q('.signin-again').addEventListener('click', () => { mem.pending = null; save(); open(); });
+    q('.signin-other').addEventListener('click', () => { mem.pending = null; save(); open(); });
+    q('.signin-resend').addEventListener('click', () => { const w = pending(); if (w) submit(w); else { mem.pending = null; save(); open(); } });
     return card;
   }
 
@@ -202,7 +206,8 @@ const Signin = (function () {
     q('.signin-later').textContent = x.later;
     q('.signin-code-ask').textContent = x.codeAsk;
     q('.signin-code-go').textContent = x.codeGo;
-    q('.signin-again').textContent = x.again;
+    q('.signin-other').textContent = x.again;
+    q('.signin-resend').textContent = x.resend;
     q('.signin-code').hidden = true;
     q('.signin-code-in').value = '';
     say('');
@@ -232,9 +237,10 @@ const Signin = (function () {
   }
   const safeNotes = () => ({ safe: WaveSystem.isSafeOpened(), dossier: WaveSystem.isOpened('safe-dossier') });
 
-  async function submit() {
+  // `again` = the waiting request, when the visitor asks for the mail once more
+  async function submit(again) {
     const x = t();
-    const email = card.querySelector('.signin-email').value.trim();
+    const email = again ? again.email : card.querySelector('.signin-email').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say(x.bad, 'bad'); return; }
     if (!live()) { say(x.preview, 'bad'); return; }      // nothing leaves the browser
     const btn = card.querySelector('.signin-save');
@@ -242,16 +248,17 @@ const Signin = (function () {
     try {
       const r = await api('/signin', Object.assign({
         email,
-        news: card.querySelector('[name=news]').checked,
+        news: again ? !!again.news : card.querySelector('[name=news]').checked,
         firstVisit: WaveSystem.getFirstVisit(),
         opened: WaveSystem.getOpened(),
         lang: (window.KanaputzLang && KanaputzLang.get()) || 'en',
         origin: inAppBrowser() || (document.referrer ? 'site' : 'direct')
       }, safeNotes()));
       if (r.ok) {
-        mem.pending = { id: r.data.request, email, at: Date.now() };
+        mem.pending = { id: r.data.request, email, at: Date.now(), news: again ? !!again.news : card.querySelector('[name=news]').checked };
         save();
         showSent();
+        if (again) say(x.resent);
       } else say(r.status === 429 ? x.tooMany : x.failed, 'bad');
     } catch (e) {
       say(x.failed, 'bad');
