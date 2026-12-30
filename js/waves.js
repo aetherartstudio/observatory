@@ -597,6 +597,12 @@ const WaveSystem = (function() {
         <button class="debug-action-btn" id="debug-join-off" title="End the test: the real launch date applies again">REAL DATE</button>
       </div>
       <div class="debug-day-info" id="debug-join-info"></div>
+      <div class="debug-days">
+        <span>REMINDER MAIL</span>
+        <button class="debug-action-btn" id="debug-remind-check" title="What the account service sees for your account now. Not a visit">CHECK</button>
+        <button class="debug-action-btn" id="debug-remind-send" title="Send the mail that is due, now, to your own address (test clock only)">SEND NOW</button>
+      </div>
+      <div class="debug-day-info" id="debug-remind-info">Move TIME SINCE forward, then CHECK: it says what the service sees for your account.</div>
       <div class="debug-section">2 · LOOK AT ONE DAY <span>content check: nothing is kept</span></div>
       <div class="debug-waves">
         <span>WAVE</span>
@@ -652,6 +658,28 @@ const WaveSystem = (function() {
     document.getElementById('debug-since-prev').addEventListener('click', join(0, -1));
     document.getElementById('debug-since-next').addEventListener('click', join(0, 1));
     document.getElementById('debug-join-off').addEventListener('click', () => setTestClock(null, 0));
+    // REMINDER MAIL: ask the account service what it sees for this account, or have the due mail sent now
+    const remind = (send) => async () => {
+      const box = document.getElementById('debug-remind-info');
+      if (typeof Signin === 'undefined' || !Signin.isSignedIn()) { box.textContent = 'Sign in first: reminders go to accounts only.'; return; }
+      box.textContent = 'Asking the service…';
+      const r = await Signin.reminder(send);
+      if (!r || r.error) { box.textContent = r && r.error === 404 ? 'The service does not know this yet: paste its newest code into Cloudflare.' : 'The service did not answer.'; return; }
+      const parts = ['Reminders are ' + (r.on ? 'ON' : 'OFF (setting REMINDERS)')];
+      if (!r.mail) parts.push('mail service not set up');
+      if (!r.schedule) parts.push('the release schedule could not be read');
+      else {
+        parts.push('last visit ' + r.away + ' days ago, on story day ' + r.seen);
+        parts.push('now story day ' + r.today + ': ' + r.fresh + ' new observations');
+        parts.push(r.sent + ' reminder' + (r.sent === 1 ? '' : 's') + ' sent');
+        if (!r.testClock) parts.push('no test clock on the account');
+        parts.push(r.due ? 'DUE NOW: ' + (r.due === 'final' ? 'the last mail' : 'a reminder') : 'nothing due — ' + r.why);
+      }
+      if (send) parts.push(r.sentNow ? 'MAIL SENT: look in your inbox and spam' : 'NOT SENT' + (r.refused ? ' — ' + r.refused : ''));
+      box.textContent = parts.join(' · ');
+    };
+    document.getElementById('debug-remind-check').addEventListener('click', remind(false));
+    document.getElementById('debug-remind-send').addEventListener('click', remind(true));
     // [ and ] step a day while the panel is open (works inside a detail view too)
     document.addEventListener('keydown', (e) => {
       if (!panel.classList.contains('visible')) return;

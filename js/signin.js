@@ -533,5 +533,12 @@ const Signin = (function () {
   }
   document.addEventListener('kanaputz:lang', paintStrip);
 
-  return { open, close, available, showDone, erase, isSignedIn: () => !!mem.device };
+  // The test panel's REMINDER MAIL line: what the account service sees for this account (not a
+  // visit), and with `send` the mail that is due goes out now (an account on a test clock only)
+  async function reminder(send) {
+    if (!live() || !mem.device) return null;
+    try { const r = await api('/reminder', send ? { send: true } : {}, mem.device); return r.ok ? r.data : { error: r.status }; }
+    catch (e) { return { error: 'offline' }; }
+  }
+  return { open, close, available, showDone, erase, reminder, isSignedIn: () => !!mem.device };
 })();
