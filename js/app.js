@@ -1129,7 +1129,7 @@
     if (isDetailOpen && safeView && safeView.classList.contains('active')) {
       // Standing in front of the safe: it opens the way it does with the dial
       const display = document.getElementById('safe-display');
-      if (display) { display.textContent = 'ACCESS GRANTED'; display.classList.add('granted'); }
+      if (display) { display.textContent = tr('ui.safe.granted', 'ACCESS GRANTED'); display.classList.add('granted'); }
       setTimeout(playSafeOpening, 600);
     } else if (isDetailOpen) pendingRepopulate = true; else populateAll();
   });
@@ -1194,14 +1194,14 @@
 
     // Already opened — show opened safe background, click to view dossier
     if (WaveSystem.isSafeOpened()) {
-      display.textContent = 'OPEN';
+      display.textContent = tr('ui.safe.open', 'OPEN');
       const door = document.getElementById('safe-door');
       door.classList.add('safe-door-opened');
       safeDoorClickable = true;
       return;
     }
 
-    display.textContent = 'PULL HANDLE\nTO CONFIRM';
+    display.textContent = tr('ui.safe.pull', 'PULL HANDLE\nTO CONFIRM');
     container.classList.add('safe-dial-active');
     setupSafeDial();
   }
@@ -1332,12 +1332,12 @@
       const handle = document.getElementById('safe-handle');
       handle.classList.add('flash');
       setTimeout(() => handle.classList.remove('flash'), 300);
-      display.textContent = 'PULL HANDLE\nTO CONFIRM';
+      display.textContent = tr('ui.safe.pull', 'PULL HANDLE\nTO CONFIRM');
       return;
     }
 
     // All 3 entered — check code (takes a moment: the key derivation is slow on purpose)
-    display.textContent = 'CHECKING…';
+    display.textContent = tr('ui.safe.checking', 'CHECKING…');
     // Start fetching the opening film now, so it is ready when the check ends
     fetchSafeFilm();
     tryUnlockSafe(safeCodeEntries.slice()).then(key => finishSafeAttempt(key, display));
@@ -1367,7 +1367,7 @@
     // pull of the handle), but never more than 12 seconds
     Promise.race([fetchSafeFilm(), new Promise(r => setTimeout(() => r(null), 12000))]).then(src => {
       if (!src) { populateSafe(); populateCassette(); return; }   // no film: the safe just shows open
-      if (display) display.textContent = 'ACCESS GRANTED';
+      if (display) display.textContent = tr('ui.safe.granted', 'ACCESS GRANTED');
       startSafeFilm(src);
     });
   }
@@ -1405,12 +1405,12 @@
 
   function finishSafeAttempt(key, display) {
     if (key) {
-      display.textContent = 'ACCESS GRANTED';
+      display.textContent = tr('ui.safe.granted', 'ACCESS GRANTED');
       display.classList.add('granted');
       WaveSystem.trackEngagement('safe', key);
       setTimeout(playSafeOpening, 1000);
     } else {
-      display.textContent = 'ACCESS DENIED';
+      display.textContent = tr('ui.safe.denied', 'ACCESS DENIED');
       display.classList.add('denied');
       // Flash door red
       document.getElementById('safe-door').classList.add('denied-flash');
@@ -1419,7 +1419,7 @@
         display.classList.remove('denied');
         safeCodeEntries = [];
         updateSafeDigitDisplay();
-        display.textContent = 'PULL HANDLE\nTO CONFIRM';
+        display.textContent = tr('ui.safe.pull', 'PULL HANDLE\nTO CONFIRM');
       }, 2000);
     }
   }
@@ -1444,21 +1444,37 @@
   let dossierInk = 0.6;       // widest line, in em per sheet — sets the font size
 
   // What a typewriter has: straight quotes, two hyphens for a dash
-  const typed = t => String(t)
+  const typed = t => KanaputzText.chinese ? String(t) : String(t)
     .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
     .replace(/\s*\u2014\s*/g, ' -- ').replace(/\u2013/g, '-').replace(/\u2026/g, '...')
     .replace(/\u00a0/g, ' ');
+
+  const CJK = '\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef';
+  const CJK_CLOSE = '，。！？；：、」』）》〉…—”’·';
+  const CJK_OPEN = '「『（《〈“‘';
+  // a run of Latin letters, or one Chinese character with the marks that must stay with it
+  const TYPED_PARTS = new RegExp('[' + CJK_OPEN + ']*(?:[' + CJK + '\u3000-\u303f]|[^' + CJK + '\u3000-\u303f' + CJK_OPEN + CJK_CLOSE + ']+)[' + CJK_CLOSE + ']*|[' + CJK_OPEN + CJK_CLOSE + ']+', 'g');
+  const CJK_WIDE = new RegExp('[' + CJK + '\u3000-\u303f' + CJK_OPEN + CJK_CLOSE + ']', 'g');
+  const typedCols = s => s.length + (s.match(CJK_WIDE) || []).length;
 
   function wrapTyped(text, cols, first, rest) {
     first = first || ''; rest = rest || '';
     const lines = [];
     let line = first, empty = true;
+    // Chinese: a character takes two columns and a line may end after any of them, but
+    // never starts with closing punctuation, nor ends with an opening mark
+    const pieces = [];
     typed(text).split(/\s+/).filter(Boolean).forEach(word => {
-      if (!empty && line.length + 1 + word.length > cols) {
+      const parts = word.match(TYPED_PARTS) || [word];
+      parts.forEach((t, i) => pieces.push({ t, gap: i === 0 }));
+    });
+    pieces.forEach(({ t, gap }) => {
+      const sp = (gap && !empty) ? ' ' : '';
+      if (!empty && typedCols(line) + sp.length + typedCols(t) > cols) {
         lines.push(line);
         line = rest; empty = true;
       }
-      line += (empty ? '' : ' ') + word;
+      line += (empty ? '' : sp) + t;
       empty = false;
     });
     if (!empty) lines.push(line);
@@ -1557,7 +1573,7 @@
       { t: '', cls: '' },
       { t: typed(dossierDoc.subtitle || ''), cls: 'dz-center' },
       { t: '', cls: '' }, { t: '', cls: '' }, { t: '', cls: '' },
-      { t: 'CONTENTS', cls: 'dz-h2' }, { t: '', cls: '' },
+      { t: tr('ui.dossier.contents', 'CONTENTS'), cls: 'dz-h2' }, { t: '', cls: '' },
     ];
     dossierToc.forEach(entry => {
       const num = String(entry.page + 1);
@@ -1856,10 +1872,10 @@
     const calmPct = Math.min(100, calm / data.calmMax * 100);
 
     coherenceEl.innerHTML = `
-      <div class="source-reading-line">SOURCE READING, <strong>${coherence}%</strong><span class="source-status">${data.status}</span></div>
+      <div class="source-reading-line">${tr('source.reading', 'SOURCE READING')}, <strong>${coherence}%</strong><span class="source-status">${data.status}</span></div>
       <div class="source-stage">
         <div class="source-gauge source-gauge-world ${world < 0 ? 'is-negative' : 'is-positive'}">
-          <div class="source-gauge-label">THE WORLD’S<br>MOOD</div>
+          <div class="source-gauge-label">${KanaputzText.chinese ? tr('source.mood', '') : 'THE WORLD’S<br>MOOD'}</div>
           <div class="source-gauge-track">
             <div class="source-gauge-fill" style="height:${worldPct}%"></div>
             <div class="source-gauge-zero"><span>0</span></div>
@@ -1868,7 +1884,7 @@
         </div>
         <div class="source-crystal" id="source-crystal" aria-hidden="true"></div>
         <div class="source-gauge source-gauge-calm">
-          <div class="source-gauge-label">SHARED<br>CALM</div>
+          <div class="source-gauge-label">${KanaputzText.chinese ? tr('source.calm', '') : 'SHARED<br>CALM'}</div>
           <div class="source-gauge-track">
             <div class="source-gauge-fill" style="height:${calmPct}%"></div>
           </div>
@@ -1888,7 +1904,7 @@
     feedEl.innerHTML = `<div class="source-feed-text">${data.feed}</div>` + (data.action
       ? `<div class="source-calm${calmTimer ? ' is-running' : ''}${done ? ' is-done' : ''}" id="source-calm">
           <button class="source-calm-btn" id="source-calm-btn">[ ${data.action} ]</button>
-          <div class="calm-word" id="calm-word">${done ? 'ONE MINUTE ADDED' : ''}</div>
+          <div class="calm-word" id="calm-word">${done ? tr('source.minute.added', 'ONE MINUTE ADDED') : ''}</div>
           <div class="calm-ring"><div class="calm-circle"></div><div class="calm-count" id="calm-count">${done ? '+1' : ''}</div></div>
         </div>` : '');
     feedEl.classList.toggle('has-calm', !!data.action);
@@ -1922,7 +1938,7 @@
     clearTimeout(calmDoneTimer);
     box.classList.remove('is-done');
     box.classList.add('is-running');
-    document.getElementById('calm-word').textContent = 'BREATHE IN';
+    document.getElementById('calm-word').textContent = tr('source.breathe.in', 'BREATHE IN');
     document.getElementById('calm-count').textContent = '60';
     SourceCrystal.setBreathing(true);
     let left = 60;
@@ -1930,7 +1946,7 @@
       left--;
       const word = document.getElementById('calm-word');
       const count = document.getElementById('calm-count');
-      if (word) word.textContent = ((60 - left) % 10) < 4 ? 'BREATHE IN' : 'BREATHE OUT';
+      if (word) word.textContent = ((60 - left) % 10) < 4 ? tr('source.breathe.in', 'BREATHE IN') : tr('source.breathe.out', 'BREATHE OUT');
       if (count) count.textContent = left;
       if (left <= 0) {
         clearInterval(calmTimer);

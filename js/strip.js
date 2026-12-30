@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  // Texts by language (only English exists; the others fall back to it)
+  // The English texts; the Chinese ones come from js/i18n.js under strip.<key>
   const TEXT = {
     en: {
       soon: 'NEW CONTENT IN {t}',
@@ -26,12 +26,15 @@
   // still while SIGN IN (or SIGNED IN) stands beside the line
   const maxList = () => {
     const b = document.getElementById('strip-save');
-    return (b && !b.hidden) ? 20 : 34;
+    const max = (b && !b.hidden) ? 20 : 34;
+    return (window.KanaputzText && KanaputzText.chinese) ? Math.round(max * 0.6) : max;   // Chinese characters are wider
   };
 
   function texts() {
-    const lang = (window.KanaputzLang && KanaputzLang.get()) || 'en';
-    return TEXT[lang] || TEXT.en;
+    if (!window.KanaputzText || !KanaputzText.chinese) return TEXT.en;
+    const t = KanaputzText.table('strip', TEXT.en);
+    if (t.more !== TEXT.en.more) t.more = ' · ' + t.more;      // the table holds the words only
+    return t;
   }
 
   // Minutes below one hour, hours up to 48, days beyond

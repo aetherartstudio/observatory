@@ -21,6 +21,10 @@
   --font-mono: 'DM Mono', monospace;
 }
 
+/* Chinese: the handwriting fonts have no Chinese characters, so those fall to a brush-like
+   font of the visitor's own system until the Chinese web fonts are chosen */
+html[data-lang^="zh"] { --font-handwriting: 'Caveat', 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', 'STKaiti', 'Kaiti SC', cursive; }
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {

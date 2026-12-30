@@ -89,7 +89,9 @@ const Signin = (function () {
       signOut: 'Sign out'
     }
   };
-  const t = () => TEXT[(window.KanaputzLang && KanaputzLang.get()) || 'en'] || TEXT.en;
+  // the Chinese texts come from js/i18n.js under signin.<key>
+  let texts = null;
+  const t = () => texts || (texts = (window.KanaputzText && KanaputzText.chinese) ? KanaputzText.table('signin', TEXT.en) : TEXT.en);
 
   // The browsers built into these apps often forget a visitor between two visits
   function inAppBrowser() {
