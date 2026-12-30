@@ -58,7 +58,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v69.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v70.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -153,7 +153,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - Never enlarge anything with `transform: scale()` above 1: every iPhone/iPad browser (Safari and Chrome share Apple's engine) stretches the small drawing and it comes out blurred. Lay it out at its real size instead — an opened pinboard item multiplies its sizes by `--z` (4 for post-its; pictures become 48cqw wide)
 - Notebook: touch devices and windows up to 768 px get ONE-PAGE MODE (`.single-page` on `.notebook-outer`, `.one-page` on `#notepad-detail`): the right-hand page of the picture across the full width, scrolled vertically, with the two-page layout's own proportions (so a page that fits there fits here)
 - `@media (max-height: 520px)` holds the phone-only adjustments (safe nearly full height, tapes in two columns)
-- THE DESK IS TRIMMED ON A PHONE HELD SIDEWAYS (user's decision of 31 Dec 2026; `@media (max-height: 520px) and (orientation: landscape)` after `.desk-strip` in style.css): `.room-scene` is drawn up to 1/0.86 larger, never wider than the screen, cutting at most 9% of the picture at the top and 5% at the bottom (`--h`, `--over`), and the strip is raised by the part cut at the bottom. Nothing clickable may sit in the top 9% or the bottom 5% of the desk picture (the tape player ends at 92%)
+- THE DESK IS TRIMMED ON A PHONE HELD SIDEWAYS (user's decision of 31 Dec 2026; `@media (max-height: 520px) and (orientation: landscape)` after `.desk-strip` in style.css): `.room-scene` is drawn up to 1/0.86 larger, never wider than the screen, cutting at most 9% of the picture at the top and 5% at the bottom (`--h`, `--over`), and the strip is raised by the part cut at the bottom, plus 14px or the phone's bottom safe area if larger (`env(safe-area-inset-bottom)`): the iPhone draws its home bar, a white line, over the page's last pixels, and it hid the strip's text (31 Dec 2026). Nothing clickable may sit in the top 9% or the bottom 5% of the desk picture (the tape player ends at 92%)
 - SCREEN HEIGHT IS `dvh`, NEVER `vh` ALONE: on a phone `100vh` includes the part hidden behind the browser's tab bar or address bar (Safari, Chrome), which cut off the foot of the desk with the strip (found 31 Dec 2026). Every declaration that uses `vh` is followed by the same line in `dvh` (the `vh` line stays as the fallback for old browsers); a custom property goes in `@supports (height: 100dvh)` instead
 - `touch-action: manipulation` on body: quick taps never zoom the page, pinching still does
 

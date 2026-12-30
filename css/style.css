@@ -350,7 +350,9 @@ body {
       width: calc(var(--h) * 3840 / 2160);
       top: calc(var(--over) * -0.143);     /* centred would cut 7% and 7%: moved up to 9% and 5% */
     }
-    .desk-strip { bottom: calc(var(--over) * 0.357 - 5px); }
+    /* raised above the iPhone's home bar, the white line that iOS draws over the page's last
+       pixels when the phone is held sideways (the text could not be read, 31 Dec 2026) */
+    .desk-strip { bottom: calc(var(--over) * 0.357 - 5px + max(14px, env(safe-area-inset-bottom, 0px))); }
   }
 }
 
