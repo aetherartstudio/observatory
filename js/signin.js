@@ -64,6 +64,9 @@ const Signin = (function () {
       codeUsed: 'That code was already used. If you opened the link in the mail, you are signed in in that window. Otherwise ask for a new one.',
       codeTries: 'Too many wrong codes. Ask for a new one.',
       tooMany: 'Too many requests. Please try again in an hour.',
+      linkTitle: 'Finish signing in',
+      linkWhy: 'Press the button to sign in on this device.',
+      linkGo: 'SIGN IN',
       checking: 'One moment…',
       robot: 'The check that you are not a robot did not finish. If a box appeared above, tick it; if not, switch off your content blocker for this page or try another browser, then press the button again.',
       saved: 'Your progress is saved.',
@@ -161,7 +164,8 @@ const Signin = (function () {
     q('.signin-card').addEventListener('submit', (e) => {
       e.preventDefault();
       const c = q('.signin-card').classList;
-      if (c.contains('signin-done')) close();
+      if (c.contains('signin-link')) useLink();
+      else if (c.contains('signin-done')) close();
       else if (c.contains('signin-sent')) sendCode();
       else submit();
     });
@@ -196,7 +200,7 @@ const Signin = (function () {
     build();
     const x = t(), q = (s) => card.querySelector(s);
     const inApp = app || inAppBrowser();
-    q('.signin-card').classList.remove('signin-done', 'signin-sent', 'signin-account');
+    q('.signin-card').classList.remove('signin-done', 'signin-sent', 'signin-account', 'signin-link');
     q('.signin-title').textContent = x.title;
     q('.signin-why').textContent = x.why.replace('{where}', inApp ? x.inApp.replace('{app}', inApp) : x.here);
     q('.signin-offer').textContent = x.offer;
@@ -427,21 +431,49 @@ const Signin = (function () {
     }
   }
 
-  // The link of the sign-in mail: ?signin=<key>. The key is used once and leaves the address bar.
-  async function arriveByLink() {
+  // The link of the sign-in mail: ?signin=<key>. THE KEY IS USED ONLY WHEN THE VISITOR PRESSES
+  // THE BUTTON, never when the page loads: a company's mail filter opens every link of a mail
+  // to test it, scripts included, before the mail reaches its reader, and a key used on
+  // arrival was then already spent (found 31 Dec 2026). The key leaves the address bar and
+  // waits in sessionStorage, so that a reload keeps it.
+  const LINK_KEY = 'kanaputz_signin_key';
+  function linkKey() { try { return sessionStorage.getItem(LINK_KEY); } catch (e) { return null; } }
+  function arriveByLink() {
     const url = new URL(location.href);
     const key = url.searchParams.get('signin');
-    if (!key) return false;
-    url.searchParams.delete('signin');
-    history.replaceState(null, '', url.pathname + url.search + url.hash);
-    if (!ACCOUNT_API) return false;
+    if (key) {
+      try { sessionStorage.setItem(LINK_KEY, key); } catch (e) { /* asked again below */ }
+      url.searchParams.delete('signin');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+    const k = key || linkKey();
+    if (!k || !ACCOUNT_API) return false;
     if (!ACCOUNT_OPEN) beTester();        // a key can only come from a sign-in mail
+    arrivedKey = k;
+    openForm();
+    const x = t(), q = (sel) => card.querySelector(sel);
+    q('.signin-card').classList.add('signin-done', 'signin-link');
+    q('.signin-title').textContent = x.linkTitle;
+    q('.signin-why').textContent = x.linkWhy;
+    q('.signin-offer').textContent = ''; q('.signin-offer').hidden = true;
+    q('.signin-save').textContent = x.linkGo;
+    say('');
+    q('.signin-save').focus();
+    return true;
+  }
+  let arrivedKey = null;
+  async function useLink() {
+    const x = t(), btn = card.querySelector('.signin-save'), key = arrivedKey;
+    if (!key) { open(); return; }
+    btn.disabled = true;
     try {
       const r = await api('/confirm', { token: key, rehearsal: WaveSystem.getRehearsal() });
-      if (r.ok) { signedIn(r.data); showDone(); return true; }
-      mem.pending = null; save(); openForm(); say(t().expired, 'bad');
-    } catch (e) { /* the desk works without it */ }
-    return false;
+      arrivedKey = null;
+      try { sessionStorage.removeItem(LINK_KEY); } catch (e) { /* ignore */ }
+      if (r.ok) { signedIn(r.data); showDone(); }
+      else { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); }
+    } catch (e) { say(x.failed, 'bad'); }      // offline: the key is kept, the button tries again
+    btn.disabled = false;
   }
 
   // A signed-in browser: a visit, and what was opened since the last exchange
@@ -507,7 +539,7 @@ const Signin = (function () {
     // debug mode switches the preview on and off
     const room = document.getElementById('room');
     if (room) new MutationObserver(paintStrip).observe(room, { attributes: true, attributeFilter: ['class'] });
-    if (await arriveByLink()) return;
+    if (arriveByLink()) return;
     if (mem.device) { sync(); return; }
     // The first return visit, not signed in: once, a moment after the desk is there
     if (live() && !mem.signedIn && !mem.askedReturn && !WaveSystem.isFirstVisit()) {
