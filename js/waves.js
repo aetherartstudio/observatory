@@ -675,6 +675,7 @@ const WaveSystem = (function() {
         if (!r.testClock) parts.push('no test clock on the account');
         parts.push(r.due ? 'DUE NOW: ' + (r.due === 'final' ? 'the last mail' : 'a reminder') : 'nothing due — ' + r.why);
       }
+      if (r.hook && r.hook.on) parts.push('POSTMARK NOTICES: ' + (r.hook.error ? r.hook.error : 'in place'));
       if (r.news) parts.push('NEWS LIST (BREVO): ' + (!r.news.on ? 'not set up in the service' : r.news.error ? r.news.error : r.news.sent ? 'you were added to the list' : r.news.state === 'subscribed' ? 'you are on the list' : r.news.state === 'unsubscribed' ? 'you unsubscribed' : 'news box not ticked'));
       if (r.crm) parts.push('AIRTABLE: ' + (!r.crm.on ? 'not set up in the service' : r.crm.error ? r.crm.error : r.crm.sent ? 'your record was updated' : 'your record is up to date'));
       if (send) parts.push(r.sentNow ? 'MAIL SENT: look in your inbox and spam' : 'NOT SENT' + (r.refused ? ' — ' + r.refused : ''));
