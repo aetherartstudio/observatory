@@ -665,11 +665,11 @@ const WaveSystem = (function() {
       box.textContent = 'Asking the service…';
       const r = await Signin.reminder(send);
       if (!r || r.error) { box.textContent = r && r.error === 404 ? 'The service does not know this yet: paste its newest code into Cloudflare.' : 'The service did not answer.'; return; }
-      const parts = ['Reminders are ' + (r.on ? 'ON' : 'OFF (setting REMINDERS)')];
+      const parts = ['The service’s switch for all visitors is ' + (r.on ? 'ON' : 'OFF (setting REMINDERS)')];
       if (!r.mail) parts.push('mail service not set up');
       if (!r.schedule) parts.push('the release schedule could not be read');
       else {
-        parts.push('last visit ' + r.away + ' days ago, on story day ' + r.seen);
+        parts.push('YOUR ACCOUNT: last visit ' + r.away + ' days ago, on story day ' + r.seen);
         parts.push('now story day ' + r.today + ': ' + r.fresh + ' new observations');
         parts.push(r.sent + ' reminder' + (r.sent === 1 ? '' : 's') + ' sent since that visit');
         if (!r.testClock) parts.push('no test clock on the account');
