@@ -431,10 +431,13 @@ const Signin = (function () {
     }
   }
 
-  // The link of the sign-in mail: ?signin=<key>. THE KEY IS USED ONLY WHEN THE VISITOR PRESSES
-  // THE BUTTON, never when the page loads: a company's mail filter opens every link of a mail
-  // to test it, scripts included, before the mail reaches its reader, and a key used on
-  // arrival was then already spent (found 31 Dec 2026). The key leaves the address bar and
+  // The link of the sign-in mail: ?signin=<key>. A company's mail filter opens every link of a
+  // mail to test it, scripts included, before the mail reaches its reader, and a key used on
+  // arrival by anyone was then already spent (found 31 Dec 2026). So THE KEY IS USED AT ONCE
+  // ONLY IN A BROWSER THAT KNOWS THE VISITOR: one that asked for a sign-in mail in the last 30
+  // minutes, or that is or was signed in (a reminder's link). A filter's browser knows nothing;
+  // like any browser that never asked (the mail read on another device), it gets the card
+  // "Finish signing in" and the key is used on its button. The key leaves the address bar and
   // waits in sessionStorage, so that a reload keeps it.
   const LINK_KEY = 'kanaputz_signin_key';
   function linkKey() { try { return sessionStorage.getItem(LINK_KEY); } catch (e) { return null; } }
@@ -450,6 +453,11 @@ const Signin = (function () {
     if (!k || !ACCOUNT_API) return false;
     if (!ACCOUNT_OPEN) beTester();        // a key can only come from a sign-in mail
     arrivedKey = k;
+    if (pending() || mem.device || mem.email) useLink(true);   // this browser asked: no second click
+    else showLinkCard();
+    return true;
+  }
+  function showLinkCard() {
     openForm();
     const x = t(), q = (sel) => card.querySelector(sel);
     q('.signin-card').classList.add('signin-done', 'signin-link');
@@ -459,21 +467,25 @@ const Signin = (function () {
     q('.signin-save').textContent = x.linkGo;
     say('');
     q('.signin-save').focus();
-    return true;
   }
   let arrivedKey = null;
-  async function useLink() {
-    const x = t(), btn = card.querySelector('.signin-save'), key = arrivedKey;
+  // quiet = used on arrival, with no card on screen until the answer is there
+  async function useLink(quiet) {
+    const x = t(), key = arrivedKey;
     if (!key) { open(); return; }
-    btn.disabled = true;
+    const btn = quiet ? null : card.querySelector('.signin-save');
+    if (btn) btn.disabled = true;
     try {
       const r = await api('/confirm', { token: key, rehearsal: WaveSystem.getRehearsal() });
       arrivedKey = null;
       try { sessionStorage.removeItem(LINK_KEY); } catch (e) { /* ignore */ }
       if (r.ok) { signedIn(r.data); showDone(); }
       else { mem.pending = null; save(); openForm(); say(x.expired, 'bad'); }
-    } catch (e) { say(x.failed, 'bad'); }      // offline: the key is kept, the button tries again
-    btn.disabled = false;
+    } catch (e) {                               // offline: the key is kept, the button tries again
+      if (quiet) showLinkCard();
+      say(x.failed, 'bad');
+    }
+    if (btn) btn.disabled = false;
   }
 
   // A signed-in browser: a visit, and what was opened since the last exchange
