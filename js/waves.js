@@ -675,6 +675,7 @@ const WaveSystem = (function() {
         if (!r.testClock) parts.push('no test clock on the account');
         parts.push(r.due ? 'DUE NOW: ' + (r.due === 'final' ? 'the last mail' : 'a reminder') : 'nothing due — ' + r.why);
       }
+      if (r.crm) parts.push('AIRTABLE: ' + (!r.crm.on ? 'not set up in the service' : r.crm.error ? r.crm.error : r.crm.sent ? 'your record was updated' : 'your record is up to date'));
       if (send) parts.push(r.sentNow ? 'MAIL SENT: look in your inbox and spam' : 'NOT SENT' + (r.refused ? ' — ' + r.refused : ''));
       box.textContent = parts.join(' · ');
     };
