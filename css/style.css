@@ -436,6 +436,9 @@ body {
   cursor: pointer;
 }
 .signin-privacy { font-size: 12px; color: rgba(255, 232, 190, 0.62); margin-left: 24px !important; }
+/* the robot check: empty for most visitors, one tick box for a few */
+.signin-robot { max-width: 100%; overflow: hidden; }
+.signin-robot:empty { display: none; }
 .signin-msg { font-size: 12px; color: #e9a36b; }
 .signin-msg[data-kind="ok"] { color: #a9d18e; }
 .signin-done .signin-email, .signin-done .signin-news, .signin-done .signin-privacy-link,

@@ -64,6 +64,8 @@ const Signin = (function () {
       codeUsed: 'That code was already used. If you opened the link in the mail, you are signed in in that window. Otherwise ask for a new one.',
       codeTries: 'Too many wrong codes. Ask for a new one.',
       tooMany: 'Too many requests. Please try again in an hour.',
+      checking: 'One moment…',
+      robot: 'The check that you are not a robot did not finish. If a box appeared above, tick it; if not, switch off your content blocker for this page or try another browser, then press the button again.',
       saved: 'Your progress is saved.',
       doneTitle: 'You are signed up',
       doneWhy: 'Your progress is now saved under {email}. What you open is kept, even if the browser clears its data.',
@@ -131,6 +133,7 @@ const Signin = (function () {
         <label class="signin-news"><input type="checkbox" name="news"> <span></span></label>
         <button type="button" class="signin-privacy-link"></button>
         <p class="signin-privacy" hidden></p>
+        <div class="signin-robot"></div>
         <p class="signin-msg" role="status" hidden></p>
         <div class="signin-code" hidden>
           <span class="signin-code-ask"></span>
@@ -214,6 +217,7 @@ const Signin = (function () {
     q('.signin-code-in').value = '';
     say('');
     card.hidden = false;
+    if (live()) mountRobotCheck();
   }
   function close() { if (card) card.hidden = true; }
 
@@ -226,6 +230,60 @@ const Signin = (function () {
     q('.signin-why').textContent = x.sentWhy.replace('{email}', w ? w.email : '');
     q('.signin-later').textContent = x.closeBtn;
     q('.signin-code').hidden = false;
+  }
+
+  // ----- the robot check (Cloudflare Turnstile) -----
+  // Every sign-in request carries a token from Cloudflare's check, which the account service
+  // verifies: without it a script could have mails sent to thousands of addresses. The check
+  // shows nothing to most visitors and one tick box (in .signin-robot) to a few. The key below
+  // is the public one. '' switches the check off on the site.
+  const TURNSTILE_KEY = '0x4AAAAAAHIsyAAKUaiskXCA';
+  const robot = { id: null, token: '', wait: null, loading: null };
+  function loadRobotCheck() {
+    if (!TURNSTILE_KEY) return Promise.resolve(false);
+    if (!robot.loading) robot.loading = new Promise((done) => {
+      const el = document.createElement('script');
+      el.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      el.async = true;
+      el.onload = () => done(!!window.turnstile);
+      el.onerror = () => { robot.loading = null; done(false); };
+      document.head.appendChild(el);
+    });
+    return robot.loading;
+  }
+  async function mountRobotCheck() {
+    if (!(await loadRobotCheck()) || robot.id !== null || !card) return;
+    try {
+      robot.id = window.turnstile.render(card.querySelector('.signin-robot'), {
+        sitekey: TURNSTILE_KEY, appearance: 'interaction-only', theme: 'dark', size: 'flexible',
+        callback: (tok) => { robot.token = tok; if (robot.wait) robot.wait(tok); },
+        'expired-callback': () => { robot.token = ''; try { window.turnstile.reset(robot.id); } catch (e) {} },
+        'error-callback': () => { robot.token = ''; return true; }
+      });
+    } catch (e) { robot.id = null; }
+    // when the tick box appears the card grows: on a phone the button below it must stay in view
+    if (robot.id !== null && window.ResizeObserver && !robot.watch) {
+      robot.watch = new ResizeObserver(() => {
+        const box = card.querySelector('.signin-robot'), btn = card.querySelector('.signin-save');
+        if (!card.hidden && box.offsetHeight > 10 && btn.getBoundingClientRect().bottom > window.innerHeight - 8) btn.scrollIntoView({ block: 'end' });
+      });
+      robot.watch.observe(card.querySelector('.signin-robot'));
+    }
+  }
+  // The token for one request: waits for the check (and for the visitor's tick), 20 s at most
+  async function robotToken() {
+    if (!TURNSTILE_KEY) return '';
+    await mountRobotCheck();
+    if (robot.token || robot.id === null) return robot.token;
+    return new Promise((done) => {
+      const timer = setTimeout(() => { robot.wait = null; done(''); }, 20000);
+      robot.wait = (tok) => { clearTimeout(timer); robot.wait = null; done(tok); };
+    });
+  }
+  // a token works once: the check is asked for the next one
+  function spendRobotToken() {
+    robot.token = '';
+    if (robot.id !== null && window.turnstile) try { window.turnstile.reset(robot.id); } catch (e) {}
   }
 
   // ----- talking to the account service -----
@@ -248,8 +306,11 @@ const Signin = (function () {
     const btn = card.querySelector('.signin-save');
     btn.disabled = true;
     try {
+      let slow = setTimeout(() => say(x.checking), 600);
+      const turnstile = await robotToken();
+      clearTimeout(slow);
       const r = await api('/signin', Object.assign({
-        email,
+        email, turnstile,
         news: again ? !!again.news : card.querySelector('[name=news]').checked,
         firstVisit: WaveSystem.getFirstVisit(),
         opened: WaveSystem.getOpened(),
@@ -261,10 +322,11 @@ const Signin = (function () {
         save();
         showSent();
         if (again) say(x.resent);
-      } else say(r.status === 429 ? x.tooMany : x.failed, 'bad');
+      } else say(r.status === 429 ? x.tooMany : r.data.error === 'robot check' ? x.robot : x.failed, 'bad');
     } catch (e) {
       say(x.failed, 'bad');
     }
+    spendRobotToken();
     btn.disabled = false;
   }
 
