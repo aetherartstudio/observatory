@@ -181,11 +181,13 @@ const Signin = (function () {
   const PENDING_MS = 30 * 60 * 1000;
   const pending = () => (mem.pending && Date.now() - mem.pending.at < PENDING_MS) ? mem.pending : null;
 
-  // `app` forces the in-app wording (debug). While a mail is on its way the card shows where
-  // to type its code, also after it was closed or the page reloaded
+  // `app` forces the in-app wording (debug). SIGN IN ALWAYS OPENS THE FORM, and sending it
+  // always sends a new mail (user's decision of 31 Dec 2026): "a link was sent" must never
+  // mean an older mail. The last address asked for is filled in, to be sent again or changed
   function open(app) {
-    if (!app && pending() && !mem.signedIn) { showSent(); return; }
     openForm(app);
+    const w = pending(), box = card.querySelector('.signin-email');
+    if (w && !box.value) box.value = w.email;
   }
   function openForm(app) {
     build();
