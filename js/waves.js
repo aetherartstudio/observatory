@@ -671,7 +671,7 @@ const WaveSystem = (function() {
       else {
         parts.push('last visit ' + r.away + ' days ago, on story day ' + r.seen);
         parts.push('now story day ' + r.today + ': ' + r.fresh + ' new observations');
-        parts.push(r.sent + ' reminder' + (r.sent === 1 ? '' : 's') + ' sent');
+        parts.push(r.sent + ' reminder' + (r.sent === 1 ? '' : 's') + ' sent since that visit');
         if (!r.testClock) parts.push('no test clock on the account');
         parts.push(r.due ? 'DUE NOW: ' + (r.due === 'final' ? 'the last mail' : 'a reminder') : 'nothing due — ' + r.why);
       }
