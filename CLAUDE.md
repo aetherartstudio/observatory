@@ -60,7 +60,7 @@ D:/Dropbox/Kanaputz/observatory-v2/
 - CONTENT SOURCES OF TRUTH: `pinboard-content-map.xlsx`, `notepad-content-map.docx`,
   `map-dots.xlsx` in `D:/Dropbox/Kanaputz/viral marketing/observatory design/text assets
   for observatory/` — edit those and regenerate data.js blocks, don't hand-edit texts
-- DESIGN GUIDELINE: `observatory_design_brief_v75.docx` (observatory design folder; use
+- DESIGN GUIDELINE: `observatory_design_brief_v76.docx` (observatory design folder; use
   the highest version there) — Section 6 (the role of each object) and Section 7 (wave
   by wave, incl. "what must not appear yet") govern all content writing; the appendix
   lists what changed from the previous version
@@ -179,7 +179,7 @@ All zones are positioned as percentage-based overlays on the room background ima
 - **Pinboard background:** `pinboard-bg.webp`, a real `<img class="pinboard-bg-img" decoding="sync">` in index.html whose address is set from `DETAIL_BGS` in app.js (not a CSS background: a browser may draw text before a big CSS background it has already downloaded). Each pinboard item is hidden until its own picture has arrived (`holdUntilPictured`, class `.paper-wait`), so the order on screen is board, paper, text
 - **Handwriting fonts (design brief 5.3/5.4):** researcher = Festigan everywhere
   (journal, post-its); M. = Catlove, pinboard post-its ONLY
-  (never the journal), on her exclusive papers `postit-1.webp` / `postit-6.webp`;
+  (never the journal), on her own letter paper `m-note.webp` (one small pale sheet folded once, the same for her five notes, since 31 Dec 2026: her notes come by mail, so they are not post-its; the file is a STAND-IN drawn by a script until the user's picture replaces it under the same name, 1000×1300 px);
   tape labels = Quentin (baked into the tape images; not shipped). Only Festigan
   and Catlove live in `assets/fonts/` — Quentin and the other trial fonts are kept
   in `Kanaputz/backup observatory assets/assets/fonts not used on site/`
