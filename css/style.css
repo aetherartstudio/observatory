@@ -2542,11 +2542,12 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 
 /* ===== SOURCE MONITOR ===== */
 /* Everything fits the screen: no scrolling. Gauges left and right of the Source.
-   The view is drawn on the photo of the third monitor (3rdMonitor.webp, a 2048 px square). In that
-   square the screen is at 10.40% / 14.65% and measures 78.125% x 48.61% (3200 x 1991, ratio 1.6072);
-   the monitor's frame (bezel) runs from 3.6% to 96.2% across and from 6.9% to 70.0% down.
+   The view is drawn on the photo of the third monitor (3rdMonitor.webp, a 2048 px square; the wide
+   view of 31 Dec 2026). In that square the screen is at 18.433% / 27.148% and measures
+   62.207% x 38.916% (2548 x 1594 of 4096, ratio 1.5985); the monitor's frame (bezel) runs from
+   13.0% to 86.7% across and from 21.5% to 71.7% down.
    THE WHOLE FRAME IS ALWAYS IN THE WINDOW (the user asked for it): the photo is sized so that the
-   frame, with a small margin (93.4% x 64.3% of the square), fits the window, and the frame is what
+   frame, with a small margin (74.5% x 51.4% of the square), fits the window, and the frame is what
    is centred. .source-monitor IS the screen; the photo is laid around it (::before).
    Change the figures below if the photo changes. */
 #source-detail {
@@ -2560,8 +2561,8 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   pointer-events: none;                           /* a click beside the screen closes the view */
   --wh: 100vh;
   /* the whole square photo: the frame fits the window, the screen is 860 px wide at most */
-  --sq: min(100vw / 0.934, var(--wh) / 0.643, 860px / 0.78125);
-  --sw: calc(var(--sq) * 0.78125);                /* the screen's width */
+  --sq: min(100vw / 0.745, var(--wh) / 0.514, 860px / 0.62207);
+  --sw: calc(var(--sq) * 0.62207);                /* the screen's width */
 }
 @supports (height: 100dvh) {
   #source-detail { --wh: 100dvh; }
@@ -2574,27 +2575,26 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 .source-monitor {
   position: relative;
   flex: none;
-  /* the frame is centred, not the screen: the screen's centre is 0.435% left of and 0.505% below the frame's */
-  left: calc(-0.00435 * var(--sq));
-  top: calc(0.00505 * var(--sq));
+  /* the frame is centred, not the screen: the screen's centre is 0.31% left of the frame's, and level with it */
+  left: calc(-0.0031 * var(--sq));
   width: var(--sw);
-  height: calc(var(--sw) / 1.6072);
+  height: calc(var(--sw) / 1.5985);
   pointer-events: auto;
 }
 .source-monitor::before {
   content: '';
   position: absolute;
-  left: calc(-0.1040 * var(--sq));
-  top: calc(-0.1465 * var(--sq));
+  left: calc(-0.18433 * var(--sq));
+  top: calc(-0.27148 * var(--sq));
   width: var(--sq);
   height: var(--sq);
-  background: url('../assets/3rdMonitor.webp') center / 100% 100% no-repeat;
+  background: url('../assets/3rdMonitor.webp?v=2') center / 100% 100% no-repeat;
   pointer-events: none;
   /* where the window shows the photo's own edges, they fade into the dark instead of ending in a
-     line; the fade stays outside the frame (which begins at 3.6% / 6.9%) */
-  -webkit-mask: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 5%, #000 94%, transparent 100%);
+     line; the fade stays well outside the frame */
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 5%, #000 94%, transparent 100%);
+  mask: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
   mask-composite: intersect;
 }
 .source-screen {
