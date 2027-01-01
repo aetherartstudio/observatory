@@ -1970,6 +1970,10 @@
 
   // ===== UV LAMP =====
   let uvActive = false;
+  let uvTouch = false;          // the light is moved by a finger
+  const UV_RADIUS = 0.18, UV_RADIUS_TOUCH = 0.44;   // of the board's smaller side
+  // the lit circle: a thin violet veil (the papers themselves are darkened in style.css), dark outside
+  const UV_LIGHT = 'rgba(70,50,210,0.14) 0%, rgba(80,55,225,0.22) 70%, rgba(40,20,180,0.12) 95%, rgba(0,0,0,0.85) 100%';
   let lastUVEvent = null; // track last mouse position for immediate mask on zoom
 
   // Hidden UV lamp clickable in the desk scene
@@ -2043,8 +2047,9 @@
     const uvTarget = pinboardDetail || pinboardFull;
     let uvRafPending = false;
 
-    function scheduleUVUpdate(event) {
+    function scheduleUVUpdate(event, touch) {
       if (!uvActive) return;
+      uvTouch = !!touch;
       lastUVEvent = event;
       if (uvRafPending) return;
       uvRafPending = true;
@@ -2055,8 +2060,8 @@
     }
 
     uvTarget.addEventListener('mousemove', (e) => scheduleUVUpdate(e));
-    uvTarget.addEventListener('touchmove', (e) => scheduleUVUpdate(e.touches[0]), { passive: true });
-    uvTarget.addEventListener('touchstart', (e) => scheduleUVUpdate(e.touches[0]), { passive: true });
+    uvTarget.addEventListener('touchmove', (e) => scheduleUVUpdate(e.touches[0], true), { passive: true });
+    uvTarget.addEventListener('touchstart', (e) => scheduleUVUpdate(e.touches[0], true), { passive: true });
   }
 
   function activateUV() {
@@ -2069,7 +2074,7 @@
     pinboardFull.classList.add('uv-mode');
     uvMask.classList.add('active');
     // Set initial mask to center
-    uvMask.style.background = 'radial-gradient(circle 0px at 50% 50%, rgba(60,50,200,0.25) 0%, rgba(70,55,220,0.35) 70%, rgba(40,20,180,0.15) 95%, rgba(0,0,0,0.85) 100%)';
+    uvMask.style.background = 'radial-gradient(circle 0px at 50% 50%, ' + UV_LIGHT + ')';
   }
 
   function deactivateUV() {
@@ -2087,16 +2092,18 @@
 
   function updateUVRadius(event, container) {
     const rect = container.getBoundingClientRect();
+    // Under a finger the light is much larger than under a mouse pointer and stands a little
+    // above the finger, which would otherwise hide what it lights (asked for on 1 Jan 2027)
+    const radiusPx = Math.min(rect.width, rect.height) * (uvTouch ? UV_RADIUS_TOUCH : UV_RADIUS);
     const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    const y = Math.max(0, event.clientY - rect.top - (uvTouch ? radiusPx * 0.3 : 0));
     const xPct = (x / rect.width) * 100;
     const yPct = (y / rect.height) * 100;
-    const radiusPx = Math.min(rect.width, rect.height) * 0.18;
 
     // Update pinboard-level mask — this single mask handles both normal and
     // zoomed states. When zoomed, CSS raises uv-mask above the zoomed element.
     const uvMask = document.getElementById('uv-mask');
-    uvMask.style.background = `radial-gradient(circle ${radiusPx}px at ${xPct}% ${yPct}%, rgba(60,50,200,0.25) 0%, rgba(70,55,220,0.35) 70%, rgba(40,20,180,0.15) 95%, rgba(0,0,0,0.85) 100%)`;
+    uvMask.style.background = `radial-gradient(circle ${radiusPx}px at ${xPct}% ${yPct}%, ${UV_LIGHT})`;
 
     // Show/hide UV content embedded in post-its
     document.querySelectorAll('.full-postit[data-has-uv]').forEach(postit => {

@@ -1493,11 +1493,13 @@ body {
   text-transform: uppercase;
   letter-spacing: calc(0.3px * var(--z, 1));
   line-height: 1.2;
-  color: #88aaff;
+  /* bright on the darkened paper; the glow is sized on the letters (em), so on a phone's small
+     board it stays a glow and does not drown the writing, as a glow in px did */
+  color: #e6f0ff;
   text-shadow:
-    0 0 calc(4px * var(--z, 1)) #6090ff,
-    0 0 calc(10px * var(--z, 1)) #4070ff,
-    0 0 calc(20px * var(--z, 1)) rgba(50,60,255,0.6);
+    0 0 0.1em #b9d2ff,
+    0 0 0.45em #4d7dff,
+    0 0 1.1em rgba(60,80,255,0.75);
   opacity: 0;
   transition: opacity 0.15s ease;
   pointer-events: none;
@@ -1509,6 +1511,10 @@ body {
 /* Dark overlay for UV mode — the UV mask handles dimming via its
    dark radial gradient. No filter on surface so UV text inside
    post-its is not dimmed. */
+/* Under the lamp the papers go dark, as paper does in UV light, and the UV writing stands out
+   on them. Only the paper picture is darkened, never the writing */
+.pinboard-full.uv-mode .full-postit .postit-bg { filter: brightness(0.42) saturate(0.75); }
+.pinboard-full.uv-mode .full-postit.zoomed .postit-bg { filter: brightness(0.55) saturate(0.75); }
 .pinboard-full.uv-mode .pinboard-header {
   opacity: 0.3;
 }
