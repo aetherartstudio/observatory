@@ -25,13 +25,16 @@
    font behind it (files made by tools/chinese-fonts.py: only the characters the site uses).
    The researcher writes in Yozai; M. in ChenYuluoyan (Traditional) or Long Cang (Simplified).
    A character the files do not have falls to a brush-like font of the visitor's own system */
-@font-face { font-family: 'KanaputzHandTC'; src: url('../assets/fonts/zh-hand-tw.woff2?v=1') format('woff2'); font-display: swap; }
-@font-face { font-family: 'KanaputzHandSC'; src: url('../assets/fonts/zh-hand-cn.woff2?v=1') format('woff2'); font-display: swap; }
+@font-face { font-family: 'KanaputzHandTC'; src: url('../assets/fonts/zh-hand-tw.woff2?v=1') format('woff2'); font-display: swap; size-adjust: 90%; }
+@font-face { font-family: 'KanaputzHandSC'; src: url('../assets/fonts/zh-hand-cn.woff2?v=1') format('woff2'); font-display: swap; size-adjust: 90%; }
 @font-face { font-family: 'KanaputzMTC'; src: url('../assets/fonts/zh-m-tw.woff2?v=1') format('woff2'); font-display: swap; }
 @font-face { font-family: 'KanaputzMSC'; src: url('../assets/fonts/zh-m-cn.woff2?v=1') format('woff2'); font-display: swap; }
 html[data-lang="zh-TW"] { --font-handwriting: 'Caveat', 'KanaputzHandTC', 'Kaiti TC', 'BiauKai', 'DFKai-SB', cursive; --font-m-zh: 'KanaputzMTC'; }
 html[data-lang="zh-CN"] { --font-handwriting: 'Caveat', 'KanaputzHandSC', 'KaiTi', 'STKaiti', 'Kaiti SC', cursive; --font-m-zh: 'KanaputzMSC'; }
 
+/* A Chinese character fills its whole square, so it is drawn at 90% (size-adjust above) and the
+   notebook's text is raised a little: the characters then stand on the ruled lines */
+html[data-lang^="zh"] .notebook-date, html[data-lang^="zh"] .notebook-text { position: relative; top: -0.13em; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
