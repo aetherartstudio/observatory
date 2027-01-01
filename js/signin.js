@@ -301,6 +301,8 @@ const Signin = (function () {
     try { data = await r.json(); } catch (e) { /* ignore */ }
     return { status: r.status, ok: r.ok, data };
   }
+  // the language the site is shown in (KanaputzLang is a top-level const of lang.js: not a property of window)
+  const siteLang = () => { try { return (typeof KanaputzLang !== 'undefined' && KanaputzLang.get()) || 'en'; } catch (e) { return 'en'; } };
   const safeNotes = () => ({ safe: WaveSystem.isSafeOpened(), dossier: WaveSystem.isOpened('safe-dossier') });
 
   // `again` = the waiting request, when the visitor asks for the mail once more
@@ -320,7 +322,7 @@ const Signin = (function () {
         news: again ? !!again.news : card.querySelector('[name=news]').checked,
         firstVisit: WaveSystem.getFirstVisit(),
         opened: WaveSystem.getOpened(),
-        lang: (window.KanaputzLang && KanaputzLang.get()) || 'en',
+        lang: siteLang(),
         origin: inAppBrowser() || (document.referrer ? 'site' : 'direct')
       }, safeNotes()));
       if (r.ok) {
@@ -502,7 +504,7 @@ const Signin = (function () {
       const mark = clockMark();           // the change being told; a later one keeps its own mark
       const setClock = !!mark;
       const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit(),
-        rehearsal: WaveSystem.getRehearsal(), lang: (window.KanaputzLang && KanaputzLang.get()) || 'en' },
+        rehearsal: WaveSystem.getRehearsal(), lang: siteLang() },
         setClock ? { setClock: true } : {}, safeNotes()), mem.device);
       if (r.ok) {
         if (setClock && clockMark() === mark) { try { localStorage.removeItem('kanaputz_rehearsal_dirty'); } catch (e) { /* ignore */ } }
