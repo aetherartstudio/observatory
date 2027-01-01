@@ -166,7 +166,7 @@
       // The handwriting fonts, so the post-its are written once, in the right hand
       if (document.fonts && document.fonts.load) {
         document.fonts.load("16px 'Festigan'"); document.fonts.load("16px 'Catlove'");
-        const zh = { 'zh-TW': ['KanaputzHandTC', 'KanaputzMTC'], 'zh-CN': ['KanaputzHandSC', 'KanaputzMSC'] }[document.documentElement.getAttribute('data-lang')];
+        const zh = { 'zh-TW': ['KanaputzHandTC', 'KanaputzMTC', 'KanaputzScreenTC'], 'zh-CN': ['KanaputzHandSC', 'KanaputzMSC', 'KanaputzScreenSC'] }[document.documentElement.getAttribute('data-lang')];
         if (zh) zh.forEach(f => document.fonts.load(`16px '${f}'`, '\u4ed6\u4e00'));
       }
       for (const id of VIEW_ORDER) {
@@ -1431,6 +1431,8 @@
   // fixed number of characters per line and of lines per sheet. Pages are cut
   // by counting characters, never by measuring pixels, so every screen of the
   // same shape gets the same pages and the contents list can give page numbers.
+  // the Chinese font behind the typewriter face (declared in style.css), or '' in English
+  const ZH_TYPED = { 'zh-TW': 'KanaputzTypedTC', 'zh-CN': 'KanaputzTypedSC' }[document.documentElement.getAttribute('data-lang')] || '';
   const DOSSIER_FORMATS = {
     wide:   { cols: 54, rows: 36 },   // desks, tablets, phones held sideways
     narrow: { cols: 40, rows: 36 },   // narrow upright windows: bigger type, more pages
@@ -1561,7 +1563,7 @@
     }
     // Font size: the widest typed line must fit the text column
     const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '100px "Special Elite", "Courier New", monospace';
+    ctx.font = '100px "Special Elite", ' + (ZH_TYPED ? '"' + ZH_TYPED + '", ' : '') + '"Courier New", monospace';
     let widest = fmt.cols * 0.5;
     dossierPages.forEach(pg => pg.lines.forEach(l => { widest = Math.max(widest, ctx.measureText(l.t).width / 100); }));
     dossierInk = widest;
@@ -1729,7 +1731,7 @@
     fitDossier();
     // The typewriter face may still be on its way: measure and fit again once it is here
     if (document.fonts && document.fonts.load) {
-      document.fonts.load('16px "Special Elite"').then(() => {
+      Promise.all([document.fonts.load('16px "Special Elite"'), ZH_TYPED ? document.fonts.load('16px "' + ZH_TYPED + '"', '\u4ed6\u4e00') : 0]).then(() => {
         if (dossierDoc !== doc) return;
         const at = dossierIndex;
         buildDossier(); dossierIndex = at;

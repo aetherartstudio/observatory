@@ -1,4 +1,4 @@
-The Chinese handwriting fonts in this folder are cut-down copies (only the characters the site
+The Chinese fonts in this folder are cut-down copies (only the characters the site
 uses, under another family name) of fonts published under the SIL Open Font License, Version 1.1:
 https://openfontlicense.org
 
@@ -11,5 +11,14 @@ zh-m-tw.woff2  from  ChenYuluoyan 2.0 Thin
 
 zh-m-cn.woff2  from  Long Cang
     Copyright 2018 The LongCang Project Authors (https://github.com/googlefonts/longcang)
+
+zh-screen-tw.woff2  from  Fusion Pixel 12px Prop zh-Hant
+    Copyright (c) 2022, TakWolf (https://takwolf.com)
+
+zh-screen-cn.woff2  from  Fusion Pixel 12px Prop zh-Hans
+    Copyright (c) 2022, TakWolf (https://takwolf.com)
+
+zh-typed-tw.woff2  from  Zhuque Fangsong (technical preview)
+    Copyright 2023 JadeFoci
 
 Made by tools/chinese-fonts.py.

@@ -29,6 +29,14 @@
 @font-face { font-family: 'KanaputzHandSC'; src: url('../assets/fonts/zh-hand-cn.woff2?v=1') format('woff2'); font-display: swap; size-adjust: 90%; }
 @font-face { font-family: 'KanaputzMTC'; src: url('../assets/fonts/zh-m-tw.woff2?v=1') format('woff2'); font-display: swap; }
 @font-face { font-family: 'KanaputzMSC'; src: url('../assets/fonts/zh-m-cn.woff2?v=1') format('woff2'); font-display: swap; }
+/* The screens (terminal, map, Monitor C, the safe's plate) in Fusion Pixel, the typed pages in Zhuque
+   Fangsong, each behind the English font, so Latin letters and figures stay as they are */
+@font-face { font-family: 'KanaputzScreenTC'; src: url('../assets/fonts/zh-screen-tw.woff2?v=1') format('woff2'); font-display: swap; size-adjust: 84%; }
+@font-face { font-family: 'KanaputzScreenSC'; src: url('../assets/fonts/zh-screen-cn.woff2?v=1') format('woff2'); font-display: swap; size-adjust: 84%; }
+@font-face { font-family: 'KanaputzTypedTC'; src: url('../assets/fonts/zh-typed-tw.woff2?v=1') format('woff2'); font-display: swap; }
+@font-face { font-family: 'KanaputzTypedSC'; src: url('../assets/fonts/zh-typed-cn.woff2?v=1') format('woff2'); font-display: swap; }
+html[data-lang="zh-TW"] { --font-terminal: 'VT323', 'KanaputzScreenTC', monospace; --font-typewriter: 'Special Elite', 'KanaputzTypedTC', 'FangSong', 'STFangsong', serif; }
+html[data-lang="zh-CN"] { --font-terminal: 'VT323', 'KanaputzScreenSC', monospace; --font-typewriter: 'Special Elite', 'KanaputzTypedSC', 'FangSong', 'STFangsong', serif; }
 html[data-lang="zh-TW"] { --font-handwriting: 'Caveat', 'KanaputzHandTC', 'Kaiti TC', 'BiauKai', 'DFKai-SB', cursive; --font-m-zh: 'KanaputzMTC'; }
 html[data-lang="zh-CN"] { --font-handwriting: 'Caveat', 'KanaputzHandSC', 'KaiTi', 'STKaiti', 'Kaiti SC', cursive; --font-m-zh: 'KanaputzMSC'; }
 
