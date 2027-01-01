@@ -502,7 +502,8 @@ const Signin = (function () {
       const mark = clockMark();           // the change being told; a later one keeps its own mark
       const setClock = !!mark;
       const r = await api('/sync', Object.assign({ opened: fresh, firstVisit: WaveSystem.getFirstVisit(),
-        rehearsal: WaveSystem.getRehearsal() }, setClock ? { setClock: true } : {}, safeNotes()), mem.device);
+        rehearsal: WaveSystem.getRehearsal(), lang: (window.KanaputzLang && KanaputzLang.get()) || 'en' },
+        setClock ? { setClock: true } : {}, safeNotes()), mem.device);
       if (r.ok) {
         if (setClock && clockMark() === mark) { try { localStorage.removeItem('kanaputz_rehearsal_dirty'); } catch (e) { /* ignore */ } }
         fresh.forEach(u => sentUids.add(u));
