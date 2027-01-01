@@ -177,8 +177,8 @@ const PINBOARD_ITEMS = [
   { uid: 'pin-40', wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-tadaputz-chicago.webp', position: { top: '2%', left: '46%' }, rotation: 2, label: 'Chicago' },
   { uid: 'pin-47', wave: 1, releaseDay: 11, type: 'photo', size: 'small', image: 'polaroid-fizzaputz-newyork.webp', position: { top: '2%', left: '28%' }, rotation: -3, label: 'New York' },
   // Wave 2
-  { uid: 'pin-10', wave: 2, releaseDay: 1, type: 'postit', asset: 'm-note.webp', text: 'What they take from us stays in them. They were not made for it.', rotation: -2, position: { top: '14%', left: '18%' }, author: 'm' },
-  { uid: 'pin-11', wave: 2, releaseDay: 4, type: 'postit', asset: 'm-note.webp', text: 'They rest more and more… but never recover.', rotation: 5, position: { top: '23.5%', left: '70.5%' }, author: 'm' },
+  { uid: 'pin-10', wave: 2, releaseDay: 1, type: 'postit', asset: 'm-note-1.webp', text: 'What they take from us stays in them. They were not made for it.', rotation: -2, position: { top: '14%', left: '18%' }, author: 'm' },
+  { uid: 'pin-11', wave: 2, releaseDay: 4, type: 'postit', asset: 'm-note-2.webp', text: 'They rest more and more… but never recover.', rotation: 5, position: { top: '23.5%', left: '70.5%' }, author: 'm' },
   // Wave 1
   { uid: 'pin-12', wave: 1, releaseDay: 6, type: 'postit', asset: 'postit-28.webp', id: 'everywhere', text: 'The same four everywhere? Or are there more?', rotation: 2, position: { top: '24%', left: '48%' }, author: 'researcher' },
   { uid: 'pin-43', wave: 1, releaseDay: 3, type: 'postit', asset: 'postit-7.webp', text: 'Is it EATING the arguments?', rotation: -2, position: { top: '28.5%', left: '25.5%' }, author: 'researcher' },
@@ -193,12 +193,12 @@ const PINBOARD_ITEMS = [
   { uid: 'pin-17', wave: 2, releaseDay: 6, type: 'postit', asset: 'postit-10.webp', text: 'Tadaputz left without his victory pose. He NEVER skips the pose. Why?', rotation: -3, position: { top: '2%', left: '40%' }, author: 'researcher' },
   { uid: 'pin-19', wave: 2, releaseDay: 2, type: 'photo', size: 'small', image: 'polaroid-woobaputz-istanbul.jpg', position: { top: '34%', left: '56%' }, rotation: -2, label: 'Istanbul' },
   { uid: 'pin-45', wave: 2, releaseDay: 7, type: 'postit', asset: 'postit-18.webp', id: 'light', text: 'A lantern. A billboard. A street light. They stop for LIGHT now. What are they looking for?', rotation: 2, position: { top: '72%', left: '61%' }, author: 'researcher' },
-  { uid: 'pin-20', wave: 2, releaseDay: 7, type: 'postit', asset: 'm-note.webp', id: 'm-not-from-here', text: 'They cannot recharge here. Home is too far.', rotation: -2, position: { top: '55%', left: '22%' }, author: 'm' },
+  { uid: 'pin-20', wave: 2, releaseDay: 7, type: 'postit', asset: 'm-note-2.webp', id: 'm-not-from-here', text: 'They cannot recharge here. Home is too far.', rotation: -2, position: { top: '55%', left: '22%' }, author: 'm' },
   // Wave 4
   { uid: 'pin-21', wave: 4, releaseDay: 0, type: 'postit', asset: 'postit-19.webp', id: 'dusk-dawn', text: 'They go in at dusk. They come out at dawn. Where do they spend the night?', rotation: 1, position: { top: '24%', left: '37%' }, author: 'researcher' },
   // Wave 3
   { uid: 'pin-22', wave: 3, releaseDay: 1, type: 'photo', size: 'medium', image: 'diagram-directions.webp', position: { top: '6%', left: '90.5%' }, rotation: -1, label: 'Directions since November 4' },
-  { uid: 'pin-24', wave: 3, releaseDay: 2, type: 'postit', asset: 'm-note.webp', id: 'm-source', text: 'The Source.', rotation: 3, position: { top: '21%', left: '82%' }, author: 'm' },
+  { uid: 'pin-24', wave: 3, releaseDay: 2, type: 'postit', asset: 'm-note-3.webp', id: 'm-source', text: 'The Source.', rotation: 3, position: { top: '21%', left: '82%' }, author: 'm' },
   { uid: 'pin-46', wave: 3, releaseDay: 3, type: 'postit', asset: 'postit-24.webp', id: 'what-source', text: '“The Source.” Nothing else. What does she mean?', rotation: -2, position: { top: '72%', left: '83%' }, author: 'researcher' },
   { uid: 'pin-48', wave: 3, releaseDay: 1, type: 'photo', size: 'small', image: 'polaroid-tadaputz-fukuoka.jpg', position: { top: '2%', left: '54%' }, rotation: 2, label: 'Fukuoka' },
   { uid: 'pin-49', wave: 3, releaseDay: 6, type: 'photo', size: 'small', image: 'polaroid-fizzaputz-taipei.jpg', position: { top: '70%', left: '74%' }, rotation: -2, label: 'Taipei' },
@@ -210,7 +210,7 @@ const PINBOARD_ITEMS = [
   { uid: 'pin-29', wave: 4, releaseDay: 3, type: 'photo', size: 'small', image: 'sketch-source.jpg', position: { top: '2%', left: '11%' }, rotation: 2, label: 'The Source' },
   { uid: 'pin-30', wave: 4, releaseDay: 4, type: 'postit', asset: 'postit-5.webp', id: 'crystal-not', text: 'The four are recovering. The Source is NOT.', rotation: 3, position: { top: '45%', left: '54%' }, author: 'researcher' },
   // Wave 5
-  { uid: 'pin-31', wave: 5, releaseDay: 0, type: 'postit', asset: 'm-note.webp', text: 'I sat with it. Eleven minutes. It likes company.', rotation: -3, position: { top: '39%', left: '77.5%' }, author: 'm' },
+  { uid: 'pin-31', wave: 5, releaseDay: 0, type: 'postit', asset: 'm-note-1.webp', text: 'I sat with it. Eleven minutes. It likes company.', rotation: -3, position: { top: '39%', left: '77.5%' }, author: 'm' },
   { uid: 'pin-51', wave: 5, releaseDay: 2, type: 'photo', size: 'small', image: 'photo-sitting-with-it.jpg', position: { top: '42%', left: '3%' }, rotation: -2, label: 'The Source' },
 ];
 

@@ -1961,6 +1961,8 @@ body {
 
 /* M.'s post-its — distinct handwriting style */
 .postit-m {
+  /* her notes are small sheets of letter paper, a little smaller than his post-its */
+  --pw: 8.6cqw;
   /* M.'s hand — distinct font per design brief 5.4 ("distinct paper, distinct hand") */
   font-family: 'Catlove', var(--font-m-zh, 'Catlove'), var(--font-handwriting);
   color: #4a2233;
