@@ -1951,16 +1951,31 @@
     clearTimeout(calmDoneTimer);
     box.classList.remove('is-done');
     box.classList.add('is-running');
-    document.getElementById('calm-word').textContent = tr('source.breathe.in', 'BREATHE IN');
+    const wordIn = tr('source.breathe.in', 'BREATHE IN');
+    const wordOut = tr('source.breathe.out', 'BREATHE OUT');
+    document.getElementById('calm-word').textContent = wordIn;
     document.getElementById('calm-count').textContent = '60';
     SourceCrystal.setBreathing(true);
-    let left = 60;
+    // The words, the seconds and the Source follow the sphere's own clock. Its animation starts a
+    // moment after the tap (longer on a phone), so a clock counted from the tap changed the word
+    // before the sphere had turned: `lag` is how far the sphere is behind the tap
+    const t0 = performance.now();
+    let lag = 0, crystalSet = false, shownWord = wordIn, shownLeft = 60;
     calmTimer = setInterval(() => {
-      left--;
+      const circle = document.querySelector('#source-calm .calm-circle');
+      const anim = circle && circle.getAnimations
+        ? circle.getAnimations().find(a => a.animationName === 'calmBreath') : null;
+      if (anim && anim.currentTime != null && !document.hidden) {
+        lag = performance.now() - t0 - anim.currentTime;
+        if (!crystalSet && anim.currentTime > 0) { crystalSet = true; SourceCrystal.setBreathing(true, anim.currentTime); }
+      }
+      const t = Math.max(0, performance.now() - t0 - lag);
+      const left = Math.max(0, 60 - Math.floor(t / 1000));
+      const now = (t % 10000) < 4000 ? wordIn : wordOut;      // in for 4 s, out for 6 s, as the sphere
       const word = document.getElementById('calm-word');
       const count = document.getElementById('calm-count');
-      if (word) word.textContent = ((60 - left) % 10) < 4 ? tr('source.breathe.in', 'BREATHE IN') : tr('source.breathe.out', 'BREATHE OUT');
-      if (count) count.textContent = left;
+      if (word && now !== shownWord && left > 0) { word.textContent = now; shownWord = now; }
+      if (count && left !== shownLeft) { count.textContent = left; shownLeft = left; }
       if (left <= 0) {
         clearInterval(calmTimer);
         calmTimer = null;
@@ -1969,7 +1984,7 @@
         populateSource();
         SourceCrystal.spark(1);
       }
-    }, 1000);
+    }, 50);
   }
 
   // ===== UV LAMP =====

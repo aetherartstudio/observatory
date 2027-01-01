@@ -327,9 +327,10 @@ void main(){
     start();
   }
 
-  function setBreathing(on) {
+  /* `elapsed` (ms): how long the breath has already run, to follow the breathing sphere's clock */
+  function setBreathing(on, elapsed) {
     breathing = !!on;
-    if (on) breathStart = performance.now();
+    if (on) breathStart = performance.now() - (elapsed || 0);
   }
 
   /* A minute of calm has been added: n waves of brightness (1 to 3) climb the stone, 0.6 s apart.
