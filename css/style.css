@@ -21,9 +21,16 @@
   --font-mono: 'DM Mono', monospace;
 }
 
-/* Chinese: the handwriting fonts have no Chinese characters, so those fall to a brush-like
-   font of the visitor's own system until the Chinese web fonts are chosen */
-html[data-lang^="zh"] { --font-handwriting: 'Caveat', 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', 'STKaiti', 'Kaiti SC', cursive; }
+/* Chinese: the English handwriting fonts have no Chinese characters, so each hand has a Chinese
+   font behind it (files made by tools/chinese-fonts.py: only the characters the site uses).
+   The researcher writes in Yozai; M. in ChenYuluoyan (Traditional) or Long Cang (Simplified).
+   A character the files do not have falls to a brush-like font of the visitor's own system */
+@font-face { font-family: 'KanaputzHandTC'; src: url('../assets/fonts/zh-hand-tw.woff2?v=1') format('woff2'); font-display: swap; }
+@font-face { font-family: 'KanaputzHandSC'; src: url('../assets/fonts/zh-hand-cn.woff2?v=1') format('woff2'); font-display: swap; }
+@font-face { font-family: 'KanaputzMTC'; src: url('../assets/fonts/zh-m-tw.woff2?v=1') format('woff2'); font-display: swap; }
+@font-face { font-family: 'KanaputzMSC'; src: url('../assets/fonts/zh-m-cn.woff2?v=1') format('woff2'); font-display: swap; }
+html[data-lang="zh-TW"] { --font-handwriting: 'Caveat', 'KanaputzHandTC', 'Kaiti TC', 'BiauKai', 'DFKai-SB', cursive; --font-m-zh: 'KanaputzMTC'; }
+html[data-lang="zh-CN"] { --font-handwriting: 'Caveat', 'KanaputzHandSC', 'KaiTi', 'STKaiti', 'Kaiti SC', cursive; --font-m-zh: 'KanaputzMSC'; }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -1955,7 +1962,7 @@ body {
 /* M.'s post-its — distinct handwriting style */
 .postit-m {
   /* M.'s hand — distinct font per design brief 5.4 ("distinct paper, distinct hand") */
-  font-family: 'Catlove', var(--font-handwriting);
+  font-family: 'Catlove', var(--font-m-zh, 'Catlove'), var(--font-handwriting);
   color: #4a2233;
   letter-spacing: calc(0.3px * var(--z, 1));
   /* Slightly different pen look — darker, more deliberate */

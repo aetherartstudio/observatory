@@ -166,6 +166,8 @@
       // The handwriting fonts, so the post-its are written once, in the right hand
       if (document.fonts && document.fonts.load) {
         document.fonts.load("16px 'Festigan'"); document.fonts.load("16px 'Catlove'");
+        const zh = { 'zh-TW': ['KanaputzHandTC', 'KanaputzMTC'], 'zh-CN': ['KanaputzHandSC', 'KanaputzMSC'] }[document.documentElement.getAttribute('data-lang')];
+        if (zh) zh.forEach(f => document.fonts.load(`16px '${f}'`, '\u4ed6\u4e00'));
       }
       for (const id of VIEW_ORDER) {
         await ensureViewBackgrounds(id, true);

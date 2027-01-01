@@ -1,0 +1,15 @@
+The Chinese handwriting fonts in this folder are cut-down copies (only the characters the site
+uses, under another family name) of fonts published under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org
+
+zh-hand-tw.woff2  from  Yozai
+    Copyright 2020, 2024 LXGW (https://github.com/lxgw/yozai-font)
+    Original Font Data Copyright (C) Y.OzVox.
+
+zh-m-tw.woff2  from  ChenYuluoyan 2.0 Thin
+    Copyright (c) 2022, Wang, Li-Yu & Liu, Wei-Chen.
+
+zh-m-cn.woff2  from  Long Cang
+    Copyright 2018 The LongCang Project Authors (https://github.com/googlefonts/longcang)
+
+Made by tools/chinese-fonts.py.
