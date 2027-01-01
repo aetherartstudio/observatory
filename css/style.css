@@ -1472,6 +1472,16 @@ body {
 /* In a window where the board reaches the right edge, the UV button would lie under the close
    button (fixed, 30px from the right, 44px wide): it moves left of it */
 @media (max-width: 1400px) { .uv-toggle { right: 72px; } }
+/* On a phone held sideways the board is narrower than the window and the close button stands beside
+   it: the UV button goes into the board's corner (it hid a part of the board, 1 Jan 2027), and only
+   as far left as the close button needs when the board is wide (8px clear of it) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .uv-toggle {
+    top: 5px;
+    right: max(5px, calc(min(96vw, 92vh * 1456 / 816) / 2 - 50vw + 82px));
+    right: max(5px, calc(min(96vw, 92dvh * 1456 / 816) / 2 - 50vw + 82px));
+  }
+}
 .uv-toggle:hover {
   background: rgba(0, 100, 200, 0.3);
   border-color: rgba(0, 200, 255, 0.6);
