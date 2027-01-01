@@ -687,7 +687,11 @@
       if (el.dataset.uid) WaveSystem.markOpened(el.dataset.uid);
       if (overlay) overlay.classList.add('active');
       if (uvActive) {
-        document.querySelector('.pinboard-full')?.classList.add('uv-has-zoom');
+        const board = document.querySelector('.pinboard-full');
+        board?.classList.add('uv-has-zoom');
+        // Under a finger the light goes onto the opened item (the middle of the screen): left where
+        // the finger tapped, the item opened in the dark and was not seen (1 Jan 2027). Touch only
+        if (board && uvTouch) updateUVRadius({ clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 }, board, true);
       }
     }
   }
@@ -2102,13 +2106,14 @@
     document.querySelectorAll('.postit-uv-content').forEach(el => el.classList.remove('uv-revealed'));
   }
 
-  function updateUVRadius(event, container) {
+  // exact: the light's centre is the given point itself, not raised above a finger
+  function updateUVRadius(event, container, exact) {
     const rect = container.getBoundingClientRect();
     // Under a finger the light is much larger than under a mouse pointer and stands a little
     // above the finger, which would otherwise hide what it lights (asked for on 1 Jan 2027)
     const radiusPx = Math.min(rect.width, rect.height) * (uvTouch ? UV_RADIUS_TOUCH : UV_RADIUS);
     const x = event.clientX - rect.left;
-    const y = Math.max(0, event.clientY - rect.top - (uvTouch ? radiusPx * 0.45 : 0));
+    const y = Math.max(0, event.clientY - rect.top - (uvTouch && !exact ? radiusPx * 0.45 : 0));
     const xPct = (x / rect.width) * 100;
     const yPct = (y / rect.height) * 100;
 
