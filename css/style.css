@@ -1469,6 +1469,9 @@ body {
   display: none;
   transition: background 0.2s, border-color 0.2s;
 }
+/* In a window where the board reaches the right edge, the UV button would lie under the close
+   button (fixed, 30px from the right, 44px wide): it moves left of it */
+@media (max-width: 1400px) { .uv-toggle { right: 72px; } }
 .uv-toggle:hover {
   background: rgba(0, 100, 200, 0.3);
   border-color: rgba(0, 200, 255, 0.6);

@@ -146,17 +146,30 @@
     const OBSERVATORY = '../';
     // The Discord invitation. Empty: the line stays hidden.
     const DISCORD = '';
-    // The page's own texts. Only English is written: a missing language shows English.
+    // The page's own texts in English. The Chinese ones are never written here: they are read
+    // from the Observatory's text tables (js/text.zh-*.js, made from the translation check
+    // file), by the identifiers below. Until a table has arrived, or without it, English shows.
     const TEXT = {
       en: { enter: 'ENTER THE OBSERVATORY', others: 'Others are watching too.', find: 'Find them.' }
     };
+    const IDS = { enter: 'landing.enter', others: 'landing.discord.1', find: 'landing.discord.2' };
+    const TEXT_V = 1;   // the ?v= of js/text.<code>.js in the Observatory's index.html
+    const asked = {};
     // -------------------------------------------------------------------------
 
     function paint() {
-      const t = TEXT[KanaputzLang.get()] || TEXT.en;
+      const lang = KanaputzLang.get();
+      const table = (window.KANAPUTZ_TEXT || {})[lang];
+      if (lang !== 'en' && !table && !asked[lang]) {
+        asked[lang] = true;
+        const sc = document.createElement('script');
+        sc.src = OBSERVATORY + 'js/text.' + lang + '.js?v=' + TEXT_V;
+        sc.onload = paint;
+        document.head.appendChild(sc);
+      }
       document.querySelectorAll('[data-t]').forEach(el => {
         const k = el.getAttribute('data-t');
-        el.textContent = t[k] || TEXT.en[k];
+        el.textContent = (table && table[IDS[k]]) || TEXT.en[k];
       });
     }
     document.addEventListener('kanaputz:lang', paint);
