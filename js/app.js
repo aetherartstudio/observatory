@@ -1087,9 +1087,14 @@
 
   async function decryptDossierWith(rawKey) {
     const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
-    const plain = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(SAFE_DOSSIER_ENC.iv) }, key, b64ToBytes(SAFE_DOSSIER_ENC.data));
-    return JSON.parse(new TextDecoder().decode(plain));
+    const read = async (enc) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(enc.iv) }, key, b64ToBytes(enc.data))));
+    // The English dossier is the check of the combination; the Chinese one (same key) is shown
+    // in its place when the site is in Chinese and that version exists
+    const english = await read(SAFE_DOSSIER_ENC);
+    const zh = (typeof SAFE_DOSSIER_ZH !== 'undefined') && SAFE_DOSSIER_ZH[document.documentElement.getAttribute('data-lang')];
+    if (zh) { try { return await read(zh); } catch (e) { /* falls back to English */ } }
+    return english;
   }
 
   // Resolves to the derived key (base64) if the numbers open the safe, else null.
@@ -1563,7 +1568,7 @@
     }
     // Font size: the widest typed line must fit the text column
     const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '100px "Special Elite", ' + (ZH_TYPED ? '"' + ZH_TYPED + '", ' : '') + '"Courier New", monospace';
+    ctx.font = '100px ' + (ZH_TYPED ? '"' + ZH_TYPED.replace('Typed', 'TypedMarks') + '", ' : '') + '"Special Elite", ' + (ZH_TYPED ? '"' + ZH_TYPED + '", ' : '') + '"Courier New", monospace';
     let widest = fmt.cols * 0.5;
     dossierPages.forEach(pg => pg.lines.forEach(l => { widest = Math.max(widest, ctx.measureText(l.t).width / 100); }));
     dossierInk = widest;

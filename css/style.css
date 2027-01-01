@@ -35,8 +35,12 @@
 @font-face { font-family: 'KanaputzScreenSC'; src: url('../assets/fonts/zh-screen-cn.woff2?v=1') format('woff2'); font-display: swap; size-adjust: 84%; }
 @font-face { font-family: 'KanaputzTypedTC'; src: url('../assets/fonts/zh-typed-tw.woff2?v=1') format('woff2'); font-display: swap; }
 @font-face { font-family: 'KanaputzTypedSC'; src: url('../assets/fonts/zh-typed-cn.woff2?v=1') format('woff2'); font-display: swap; }
-html[data-lang="zh-TW"] { --font-terminal: 'VT323', 'KanaputzScreenTC', monospace; --font-typewriter: 'Special Elite', 'KanaputzTypedTC', 'FangSong', 'STFangsong', serif; }
-html[data-lang="zh-CN"] { --font-terminal: 'VT323', 'KanaputzScreenSC', monospace; --font-typewriter: 'Special Elite', 'KanaputzTypedSC', 'FangSong', 'STFangsong', serif; }
+/* Chinese dashes, ellipses and quotation marks on the typed pages come from the Chinese font too
+   (the typewriter face would draw them narrow, as for English) */
+@font-face { font-family: 'KanaputzTypedMarksTC'; src: url('../assets/fonts/zh-typed-tw.woff2?v=1') format('woff2'); font-display: swap; unicode-range: U+2014, U+2026, U+00B7, U+2018-2019, U+201C-201D; }
+@font-face { font-family: 'KanaputzTypedMarksSC'; src: url('../assets/fonts/zh-typed-cn.woff2?v=1') format('woff2'); font-display: swap; unicode-range: U+2014, U+2026, U+00B7, U+2018-2019, U+201C-201D; }
+html[data-lang="zh-TW"] { --font-terminal: 'VT323', 'KanaputzScreenTC', monospace; --font-typewriter: 'KanaputzTypedMarksTC', 'Special Elite', 'KanaputzTypedTC', 'FangSong', 'STFangsong', serif; }
+html[data-lang="zh-CN"] { --font-terminal: 'VT323', 'KanaputzScreenSC', monospace; --font-typewriter: 'KanaputzTypedMarksSC', 'Special Elite', 'KanaputzTypedSC', 'FangSong', 'STFangsong', serif; }
 html[data-lang="zh-TW"] { --font-handwriting: 'Caveat', 'KanaputzHandTC', 'Kaiti TC', 'BiauKai', 'DFKai-SB', cursive; --font-m-zh: 'KanaputzMTC'; }
 html[data-lang="zh-CN"] { --font-handwriting: 'Caveat', 'KanaputzHandSC', 'KaiTi', 'STKaiti', 'Kaiti SC', cursive; --font-m-zh: 'KanaputzMSC'; }
 
