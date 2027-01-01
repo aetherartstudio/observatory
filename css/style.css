@@ -2809,7 +2809,6 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
 .source-calm {
   display: flex;
   align-items: center;
-  gap: 14px;
   margin: 12px 0 2px;
 }
 .source-calm-btn {
@@ -2830,24 +2829,31 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   background: rgba(255, 150, 50, 0.14);
   border-color: rgba(255, 180, 90, 0.6);
 }
-.source-calm.is-running .source-calm-btn { opacity: 0.4; cursor: default; pointer-events: none; }
-/* BREATHE IN / OUT, then ONE MINUTE ADDED: beside the sphere, its width reserved */
+/* BREATHE IN / OUT, then ONE MINUTE ADDED, TAKE THE BUTTON'S PLACE, in large letters: during the
+   minute and the few seconds of the confirmation the button is not needed, and small words beside
+   it were not seen (the user, 1 Jan 2027). The words stand where the visitor has just pressed. */
+.source-calm.is-running .source-calm-btn,
+.source-calm.is-done .source-calm-btn { display: none; }
 .calm-word {
   flex: none;
-  width: 132px;
+  width: 0;
   height: 34px;              /* the button's height: the row never grows, whatever is written here */
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  text-align: right;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
   font-family: var(--font-terminal);
-  font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: 2.5px;
-  color: rgba(255, 215, 130, 0.95);
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: 5px;
+  color: rgba(255, 222, 150, 1);
+  text-shadow: 0 0 10px rgba(255, 170, 70, 0.45);
 }
-/* the confirmation takes two lines: smaller, so that both fit in the row */
-.source-calm.is-done .calm-word { font-size: 13px; line-height: 1.2; letter-spacing: 2px; }
+.source-calm.is-running .calm-word,
+.source-calm.is-done .calm-word { flex: 1; width: auto; }
+.source-calm.is-done .calm-word { font-size: 23px; letter-spacing: 4px; }
 /* the breathing sphere in the right corner (placed on .source-feed), the seconds left in its centre */
 .calm-ring {
   position: absolute;
@@ -2913,10 +2919,10 @@ button.dz-toc:hover, button.dz-toc:focus-visible { color: #7a1f14; outline: none
   .source-feed { margin-top: 5px; }
   .source-feed-text { font-size: 10.5px; line-height: 1.3; padding: 2px 6px; }
   .source-feed.has-calm { --ring: 50px; padding-right: calc(var(--ring) + 10px); }
-  .source-calm { gap: 8px; margin: 5px 0 0; }
+  .source-calm { margin: 5px 0 0; }
   .source-calm-btn { font-size: 12px; letter-spacing: 1px; padding: 5px 8px; }
-  .calm-word { width: 84px; height: 26px; font-size: 11px; letter-spacing: 1px; }
-  .source-calm.is-done .calm-word { font-size: 10px; line-height: 1.15; letter-spacing: 0.5px; }
+  .calm-word { height: 26px; font-size: 21px; letter-spacing: 3px; }
+  .source-calm.is-done .calm-word { font-size: 18px; letter-spacing: 2px; }
   .calm-ring { right: 2px; }
   .calm-count { font-size: 12px; }
 }
