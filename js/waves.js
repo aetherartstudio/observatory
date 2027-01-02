@@ -679,6 +679,9 @@ const WaveSystem = (function() {
       if (r.hook && r.hook.on) parts.push('POSTMARK NOTICES: ' + (r.hook.error ? r.hook.error : 'in place'));
       if (r.news) parts.push('NEWS LIST (BREVO): ' + (!r.news.on ? 'not set up in the service' : r.news.error ? r.news.error : r.news.sent ? 'you were added to the list' : r.news.state === 'subscribed' ? 'you are on the list' : r.news.state === 'unsubscribed' ? 'you unsubscribed' : 'news box not ticked'));
       if (r.crm) parts.push('AIRTABLE: ' + (!r.crm.on ? 'not set up in the service' : r.crm.error ? r.crm.error : r.crm.sent ? 'your record was updated' : 'your record is up to date'));
+      // what the user ticked or set in the Fans table (Remove, Category, VIP); a service that does not answer this is the version before 2 Jan 2027
+      if (r.fans) parts.push('FANS TABLE: ' + (!r.fans.on ? 'not set up in the service' : r.fans.error ? r.fans.error : r.fans.wait ? 'read less than a minute ago: wait, then CHECK again' : r.fans.read + ' marked lines read, ' + r.fans.removed + ' removed, ' + r.fans.groups + ' sent to Brevo'));
+      else if (r.crm) parts.push('FANS TABLE: the service online is the older version (paste the new one into Cloudflare)');
       if (send) parts.push(r.sentNow ? 'MAIL SENT: look in your inbox and spam' : 'NOT SENT' + (r.refused ? ' — ' + r.refused : ''));
       box.textContent = parts.join(' · ');
     };
